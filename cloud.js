@@ -2,8 +2,8 @@
   const SUPABASE_URL = 'https://' + 'bnzrhylsnogglhdmsufa' + '.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_ch8e0PkEMsCnrcgWU4TFTQ__kOWjSZx';
 
-  const style = document.createElement('style');
-  style.textContent = `
+  const css = document.createElement('style');
+  css.textContent = `
     body.viewer-mode .admin-only,
     body.viewer-mode #sec-setup input,
     body.viewer-mode #sec-setup select,
@@ -11,220 +11,111 @@
     body.viewer-mode .sets input,
     body.viewer-mode .mfoot button,
     body.viewer-mode button[data-act="edit"],
-    body.viewer-mode button[data-act="save"] {
-      display: none !important;
-    }
-    #spinday-auth-bar {
-      background: #083d6e;
-      color: #fff;
-      padding: 8px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.9rem;
-    }
-    #spinday-auth-bar button {
-      background: #fff;
-      color: #0b5394;
-      border: none;
-      padding: 5px 12px;
-      border-radius: 5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    #spinday-login-modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(17,24,39,.55);
-      z-index: 9999;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    #spinday-login-box {
-      background: #fff;
-      padding: 22px;
-      border-radius: 10px;
-      width: 100%;
-      max-width: 360px;
-      box-shadow: 0 10px 25px rgba(0,0,0,.25);
-    }
-    #spinday-login-box input {
-      display: block !important;
-      width: 100%;
-      padding: 10px;
-      margin: 10px 0;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
-      font-size: 1rem;
-    }
+    body.viewer-mode button[data-act="save"] { display: none !important; }
+    #sd-bar { position: relative; z-index: 99999; background: #083d6e; color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+    #sd-bar button { background: #fff; color: #0b5394; border: none; padding: 6px 12px; border-radius: 5px; font-weight: 700; cursor: pointer; }
+    #sd-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 100000; align-items: center; justify-content: center; padding: 16px; }
+    #sd-box { background: #fff; padding: 20px; border-radius: 10px; width: 100%; max-width: 350px; }
+    #sd-box input { display: block !important; width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
   `;
-  document.head.appendChild(style);
+  document.head.appendChild(css);
 
   const bar = document.createElement('div');
-  bar.id = 'spinday-auth-bar';
-  bar.innerHTML = `
-    <span id="spinday-role-label">👀 Zuschauer-Modus (Live)</span>
-    <div>
-      <button id="spinday-login-btn" type="button">🔐 Spielleiter-Login</button>
-      <button id="spinday-logout-btn" type="button" style="display:none;">Abmelden</button>
-    </div>
-  `;
-  document.body.insertBefore(bar, document.body.firstChild);
+  bar.id = 'sd-bar';
+  bar.innerHTML = `<span id="sd-lbl">👀 Zuschauer (lädt...)</span><div><button id="sd-in" type="button">🔐 Login</button><button id="sd-out" type="button" style="display:none">Abmelden</button></div>`;
+  document.body.prepend(bar);
 
   const modal = document.createElement('div');
-  modal.id = 'spinday-login-modal';
-  modal.innerHTML = `
-    <div id="spinday-login-box">
-      <h3 style="margin-top:0; color:#0b5394;">Spielleiter-Login</h3>
-      <input type="email" id="admin-email" placeholder="Admin E-Mail">
-      <input type="password" id="admin-password" placeholder="Passwort">
-      <p id="login-error" style="color:#b3261e; font-size:0.85rem; display:none;"></p>
-      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
-        <button id="spinday-cancel-btn" type="button" style="background:#f3f4f6; border:1px solid #d1d5db; padding:8px 14px; border-radius:6px; cursor:pointer;">Abbrechen</button>
-        <button id="spinday-submit-btn" type="button" style="background:#0b5394; color:#fff; border:none; padding:8px 14px; border-radius:6px; font-weight:600; cursor:pointer;">Anmelden</button>
-      </div>
-    </div>
-  `;
+  modal.id = 'sd-modal';
+  modal.innerHTML = `<div id="sd-box"><h3 style="margin:0 0 8px;color:#0b5394">Spielleiter-Login</h3><input id="sd-mail" type="email" placeholder="E-Mail"><input id="sd-pass" type="password" placeholder="Passwort"><div id="sd-err" style="color:red;font-size:13px"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button id="sd-cls" type="button" style="padding:8px 12px">Abbrechen</button><button id="sd-go" type="button" style="background:#0b5394;color:#fff;border:none;padding:8px 14px;border-radius:6px">Anmelden</button></div></div>`;
   document.body.appendChild(modal);
 
-  // Modal-Buttons sofort aktivieren
-  document.getElementById('spinday-login-btn').onclick = () => {
-    document.getElementById('spinday-login-modal').style.display = 'flex';
-  };
-  document.getElementById('spinday-cancel-btn').onclick = () => {
-    document.getElementById('spinday-login-modal').style.display = 'none';
-  };
+  document.getElementById('sd-in').addEventListener('click', () => { document.getElementById('sd-modal').style.display = 'flex'; });
+  document.getElementById('sd-cls').addEventListener('click', () => { document.getElementById('sd-modal').style.display = 'none'; });
 
-  // Supabase SDK laden
   const sdk = document.createElement('script');
   sdk.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/@supabase/supabase-js@2';
-  sdk.onload = initSupabase;
-  sdk.onerror = () => {
-    alert('Fehler beim Laden der Datenbank-Verbindung. Bitte Internet prüfen.');
-  };
+  sdk.onload = start;
+  sdk.onerror = () => { document.getElementById('sd-lbl').textContent = '⚠ Offline / SDK-Fehler'; };
   document.head.appendChild(sdk);
 
-  function initSupabase() {
+  function start() {
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    const urlParams = new URLSearchParams(window.location.search);
-    const TURNIER_ID = urlParams.get('t') || 'aktuelles-turnier';
+    const tid = new URLSearchParams(location.search).get('t') || 'aktuelles-turnier';
+    let isAdmin = false, syncing = false;
 
-    let isAdmin = false;
-    let isSyncing = false;
-
-    function tagAdminElements() {
-      document.querySelectorAll('.card').forEach(card => {
-        const h2 = card.querySelector('h2');
-        if (h2 && (h2.textContent.includes('Turnier anlegen') || h2.textContent.includes('Sichern & Laden'))) {
-          card.classList.add('admin-only');
-        }
+    const tag = () => {
+      document.querySelectorAll('.card').forEach(c => {
+        const h = c.querySelector('h2');
+        if (h && (h.textContent.includes('Turnier anlegen') || h.textContent.includes('Sichern & Laden'))) c.classList.add('admin-only');
       });
-      document.querySelectorAll('button').forEach(btn => {
-        const t = btn.textContent || '';
-        if (t.includes('Nächste Runde auslosen') || t.includes('Letzte Runde zurücknehmen')) {
-          btn.classList.add('admin-only');
-        }
+      document.querySelectorAll('button').forEach(b => {
+        if (b.textContent.includes('Nächste Runde') || b.textContent.includes('Letzte Runde')) b.classList.add('admin-only');
       });
-    }
-
-    function updateUI() {
-      tagAdminElements();
-      if (isAdmin) {
-        document.body.classList.remove('viewer-mode');
-        document.getElementById('spinday-role-label').textContent = '🛠️ Spielleiter-Modus (Admin)';
-        document.getElementById('spinday-login-btn').style.display = 'none';
-        document.getElementById('spinday-logout-btn').style.display = 'inline-block';
-      } else {
-        document.body.classList.add('viewer-mode');
-        document.getElementById('spinday-role-label').textContent = '👀 Zuschauer-Modus (Live)';
-        document.getElementById('spinday-login-btn').style.display = 'inline-block';
-        document.getElementById('spinday-logout-btn').style.display = 'none';
-      }
-    }
-
-    new MutationObserver(() => { if (!isAdmin) tagAdminElements(); })
-      .observe(document.body, { childList: true, subtree: true });
-
-    const origSetItem = localStorage.setItem.bind(localStorage);
-    localStorage.setItem = function(key, value) {
-      origSetItem(key, value);
-      if (isAdmin && !isSyncing && !key.startsWith('sb-')) {
-        syncUp();
-      }
     };
 
-    async function syncUp() {
-      const snapshot = {};
+    const ui = () => {
+      tag();
+      document.body.classList.toggle('viewer-mode', !isAdmin);
+      document.getElementById('sd-lbl').textContent = isAdmin ? '🛠️ Admin (Online)' : '👀 Zuschauer (Live)';
+      document.getElementById('sd-in').style.display = isAdmin ? 'none' : 'inline-block';
+      document.getElementById('sd-out').style.display = isAdmin ? 'inline-block' : 'none';
+    };
+
+    new MutationObserver(() => { if (!isAdmin) tag(); }).observe(document.body, { childList: true, subtree: true });
+
+    const origSet = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = (k, v) => { origSet(k, v); if (isAdmin && !syncing && !k.startsWith('sb-')) up(); };
+
+    async function up() {
+      const snap = {};
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (!k.startsWith('sb-')) snapshot[k] = localStorage.getItem(k);
+        if (!k.startsWith('sb-')) snap[k] = localStorage.getItem(k);
       }
-      await sb.from('turniere').upsert({
-        id: TURNIER_ID,
-        daten: snapshot,
-        updated_at: new Date().toISOString()
-      });
+      await sb.from('turniere').upsert({ id: tid, daten: snap, updated_at: new Date().toISOString() });
     }
 
-    async function syncDown(reload = false) {
-      const { data } = await sb.from('turniere').select('daten').eq('id', TURNIER_ID).single();
+    async function down(rel) {
+      const { data } = await sb.from('turniere').select('daten').eq('id', tid).single();
       if (data && data.daten) {
-        isSyncing = true;
-        Object.entries(data.daten).forEach(([k, v]) => origSetItem(k, v));
-        isSyncing = false;
-        if (reload) location.reload();
+        syncing = true;
+        Object.entries(data.daten).forEach(([k, v]) => origSet(k, v));
+        syncing = false;
+        if (rel) location.reload();
       }
     }
 
-    sb.channel('spinday-live')
-      .on('postgres_changes', {
-        event: '*',
-        schema: 'public',
-        table: 'turniere',
-        filter: `id=eq.${TURNIER_ID}`
-      }, payload => {
-        if (!isAdmin && payload.new && payload.new.daten) {
-          isSyncing = true;
-          Object.entries(payload.new.daten).forEach(([k, v]) => origSetItem(k, v));
-          isSyncing = false;
-          location.reload();
-        }
-      })
-      .subscribe();
-
-    document.getElementById('spinday-submit-btn').onclick = async function() {
-      const email = document.getElementById('admin-email').value.trim();
-      const password = document.getElementById('admin-password').value;
-      const errEl = document.getElementById('login-error');
-      errEl.style.display = 'none';
-
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        errEl.textContent = 'Login fehlgeschlagen: ' + error.message;
-        errEl.style.display = 'block';
-      } else {
-        document.getElementById('spinday-login-modal').style.display = 'none';
-        isAdmin = true;
-        updateUI();
-        await syncUp();
+    sb.channel('live').on('postgres_changes', { event: '*', schema: 'public', table: 'turniere', filter: 'id=eq.' + tid }, p => {
+      if (!isAdmin && p.new && p.new.daten) {
+        syncing = true;
+        Object.entries(p.new.daten).forEach(([k, v]) => origSet(k, v));
+        syncing = false;
+        location.reload();
       }
-    };
+    }).subscribe();
 
-    document.getElementById('spinday-logout-btn').onclick = async function() {
-      await sb.auth.signOut();
-      isAdmin = false;
-      updateUI();
-    };
+    document.getElementById('sd-go').addEventListener('click', async () => {
+      const email = document.getElementById('sd-mail').value.trim();
+      const password = document.getElementById('sd-pass').value;
+      const err = document.getElementById('sd-err');
+      err.textContent = 'Prüfe...';
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) { err.textContent = error.message; }
+      else { err.textContent = ''; document.getElementById('sd-modal').style.display = 'none'; isAdmin = true; ui(); await up(); }
+    });
+
+    document.getElementById('sd-out').addEventListener('click', async () => {
+      await sb.auth.signOut(); isAdmin = false; ui();
+    });
 
     (async () => {
       const { data: { session } } = await sb.auth.getSession();
       isAdmin = !!session;
-      updateUI();
+      ui();
       if (!isAdmin) {
-        const hasLocal = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).some(k => !k.startsWith('sb-'));
-        await syncDown(!hasLocal);
+        const has = Object.keys(localStorage).some(k => !k.startsWith('sb-'));
+        await down(!has);
       }
     })();
   }
