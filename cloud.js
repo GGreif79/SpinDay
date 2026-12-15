@@ -1,5 +1,5 @@
 (function() {
-  const SUPABASE_URL = 'https://supabase.co';
+  const SUPABASE_URL = 'https://' + 'bnzrhylsnogglhdmsufa' + '.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_ch8e0PkEMsCnrcgWU4TFTQ__kOWjSZx';
 
   const style = document.createElement('style');
@@ -67,8 +67,8 @@
   bar.innerHTML = `
     <span id="spinday-role-label">👀 Zuschauer-Modus (Live)</span>
     <div>
-      <button id="spinday-login-btn" onclick="openLoginModal()">🔐 Spielleiter-Login</button>
-      <button id="spinday-logout-btn" style="display:none;" onclick="adminLogout()">Abmelden</button>
+      <button id="spinday-login-btn" type="button">🔐 Spielleiter-Login</button>
+      <button id="spinday-logout-btn" type="button" style="display:none;">Abmelden</button>
     </div>
   `;
   document.body.insertBefore(bar, document.body.firstChild);
@@ -82,16 +82,28 @@
       <input type="password" id="admin-password" placeholder="Passwort">
       <p id="login-error" style="color:#b3261e; font-size:0.85rem; display:none;"></p>
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
-        <button onclick="closeLoginModal()" style="background:#f3f4f6; border:1px solid #d1d5db; padding:8px 14px; border-radius:6px; cursor:pointer;">Abbrechen</button>
-        <button onclick="adminLogin()" style="background:#0b5394; color:#fff; border:none; padding:8px 14px; border-radius:6px; font-weight:600; cursor:pointer;">Anmelden</button>
+        <button id="spinday-cancel-btn" type="button" style="background:#f3f4f6; border:1px solid #d1d5db; padding:8px 14px; border-radius:6px; cursor:pointer;">Abbrechen</button>
+        <button id="spinday-submit-btn" type="button" style="background:#0b5394; color:#fff; border:none; padding:8px 14px; border-radius:6px; font-weight:600; cursor:pointer;">Anmelden</button>
       </div>
     </div>
   `;
   document.body.appendChild(modal);
 
+  // Modal-Buttons sofort aktivieren
+  document.getElementById('spinday-login-btn').onclick = () => {
+    document.getElementById('spinday-login-modal').style.display = 'flex';
+  };
+  document.getElementById('spinday-cancel-btn').onclick = () => {
+    document.getElementById('spinday-login-modal').style.display = 'none';
+  };
+
+  // Supabase SDK laden
   const sdk = document.createElement('script');
-  sdk.src = 'https://jsdelivr.net';
+  sdk.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/@supabase/supabase-js@2';
   sdk.onload = initSupabase;
+  sdk.onerror = () => {
+    alert('Fehler beim Laden der Datenbank-Verbindung. Bitte Internet prüfen.');
+  };
   document.head.appendChild(sdk);
 
   function initSupabase() {
@@ -182,10 +194,7 @@
       })
       .subscribe();
 
-    window.openLoginModal = () => document.getElementById('spinday-login-modal').style.display = 'flex';
-    window.closeLoginModal = () => document.getElementById('spinday-login-modal').style.display = 'none';
-
-    window.adminLogin = async function() {
+    document.getElementById('spinday-submit-btn').onclick = async function() {
       const email = document.getElementById('admin-email').value.trim();
       const password = document.getElementById('admin-password').value;
       const errEl = document.getElementById('login-error');
@@ -196,14 +205,14 @@
         errEl.textContent = 'Login fehlgeschlagen: ' + error.message;
         errEl.style.display = 'block';
       } else {
-        closeLoginModal();
+        document.getElementById('spinday-login-modal').style.display = 'none';
         isAdmin = true;
         updateUI();
         await syncUp();
       }
     };
 
-    window.adminLogout = async function() {
+    document.getElementById('spinday-logout-btn').onclick = async function() {
       await sb.auth.signOut();
       isAdmin = false;
       updateUI();
