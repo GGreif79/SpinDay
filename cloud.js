@@ -103,7 +103,8 @@
     new MutationObserver(() => { if (!isAdmin) tag(); }).observe(document.body, { childList: true, subtree: true });
 
     async function loadTournamentList() {
-      const { data } = await sb.from('turniere').select('id, updated_at').order('updated_at', { ascending: false });
+      const { data, error } = await sb.from('turniere').select('id, updated_at').order('updated_at', { ascending: false });
+      if (error) alert('Lade-Fehler: ' + error.message);
       const sel = document.getElementById('sd-sel');
       const ids = new Set((data || []).map(r => r.id));
       ids.add(tid);
@@ -129,7 +130,10 @@
       syncing = false;
 
       const loaded = await down(false);
-      if (!loaded && isAdmin) await sb.from('turniere').upsert({ id: tid, daten: { _created: true }, updated_at: new Date().toISOString() });
+      if (!loaded && isAdmin) {
+        const { error } = await sb.from('turniere').upsert({ id: tid, daten: { _created: true }, updated_at: new Date().toISOString() });
+        if (error) alert('Anlege-Fehler: ' + error.message);
+      }
       location.reload();
     }
 
@@ -163,7 +167,8 @@
         const k = localStorage.key(i);
         if (!k.startsWith('sb-') && k !== 'sd_active_tid') snap[k] = localStorage.getItem(k);
       }
-      await sb.from('turniere').upsert({ id: tid, daten: snap, updated_at: new Date().toISOString() });
+      const { error } = await sb.from('turniere').upsert({ id: tid, daten: snap, updated_at: new Date().toISOString() });
+      if (error) alert('Speicher-Fehler: ' + error.message);
     }
 
     async function down(rel) {
