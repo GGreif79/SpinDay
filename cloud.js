@@ -13,8 +13,9 @@
     body.viewer-mode .mfoot button,
     body.viewer-mode button[data-act="edit"],
     body.viewer-mode button[data-act="save"] { display: none !important; }
-    #sd-bar { position: relative; z-index: 99999; background: #083d6e; color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
-    #sd-bar button { background: #fff; color: #0b5394; border: none; padding: 6px 12px; border-radius: 5px; font-weight: 700; cursor: pointer; }
+    #sd-bar { max-width: 1100px; margin: 24px auto 32px; padding: 12px 16px; background: #fff; border: 1px solid #d1d5db; border-radius: 10px; color: #374151; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+    #sd-bar button { background: #0b5394; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    #sd-bar button#sd-out { background: #fff; color: #b3261e; border: 1px solid #b3261e; }
     #sd-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 100000; align-items: center; justify-content: center; padding: 16px; }
     #sd-box { background: #fff; padding: 20px; border-radius: 10px; width: 100%; max-width: 350px; }
     #sd-box input { display: block !important; width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
@@ -23,8 +24,9 @@
 
   const bar = document.createElement('div');
   bar.id = 'sd-bar';
-  bar.innerHTML = `<span id="sd-lbl">👀 Zuschauer (lädt...)</span><div><button id="sd-in" type="button">🔐 Login</button><button id="sd-out" type="button" style="display:none">Abmelden</button></div>`;
-  document.body.prepend(bar);
+  bar.innerHTML = `<span id="sd-lbl">👀 Zuschauer (lädt...)</span><div><button id="sd-in" type="button">🔐 Spielleiter-Login</button><button id="sd-out" type="button" style="display:none">Abmelden</button></div>`;
+  const mainEl = document.querySelector('main');
+  if (mainEl) mainEl.appendChild(bar); else document.body.appendChild(bar);
 
   const modal = document.createElement('div');
   modal.id = 'sd-modal';
@@ -55,7 +57,7 @@
     const ui = () => {
       tag();
       document.body.classList.toggle('viewer-mode', !isAdmin);
-      document.getElementById('sd-lbl').textContent = isAdmin ? '🛠️ Admin (Online)' : '👀 Zuschauer (Live)';
+      document.getElementById('sd-lbl').textContent = isAdmin ? '🛠️ Spielleiter-Modus (Online)' : '👀 Zuschauer-Ansicht (Live)';
       document.getElementById('sd-in').style.display = isAdmin ? 'none' : 'inline-block';
       document.getElementById('sd-out').style.display = isAdmin ? 'inline-block' : 'none';
       if (!isAdmin) {
