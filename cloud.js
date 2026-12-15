@@ -5,9 +5,10 @@
   const css = document.createElement('style');
   css.textContent = `
     body.viewer-mode .admin-only,
-    body.viewer-mode #sec-setup input,
-    body.viewer-mode #sec-setup select,
-    body.viewer-mode #sec-setup button,
+    body.viewer-mode #sec-setup,
+    body.viewer-mode nav button:first-child,
+    body.viewer-mode details.help,
+    body.viewer-mode button[data-act="slips"],
     body.viewer-mode .sets input,
     body.viewer-mode .mfoot button,
     body.viewer-mode button[data-act="edit"],
@@ -45,12 +46,9 @@
     let isAdmin = false, syncing = false;
 
     const tag = () => {
-      document.querySelectorAll('.card').forEach(c => {
-        const h = c.querySelector('h2');
-        if (h && (h.textContent.includes('Turnier anlegen') || h.textContent.includes('Sichern & Laden'))) c.classList.add('admin-only');
-      });
       document.querySelectorAll('button').forEach(b => {
-        if (b.textContent.includes('Nächste Runde') || b.textContent.includes('Letzte Runde')) b.classList.add('admin-only');
+        const txt = b.textContent || '';
+        if (txt.includes('Nächste Runde') || txt.includes('Letzte Runde') || txt.includes('Ergebniszettel')) b.classList.add('admin-only');
       });
     };
 
@@ -60,6 +58,10 @@
       document.getElementById('sd-lbl').textContent = isAdmin ? '🛠️ Admin (Online)' : '👀 Zuschauer (Live)';
       document.getElementById('sd-in').style.display = isAdmin ? 'none' : 'inline-block';
       document.getElementById('sd-out').style.display = isAdmin ? 'inline-block' : 'none';
+      if (!isAdmin) {
+        const navBtns = document.querySelectorAll('nav button');
+        if (navBtns[0] && navBtns[0].classList.contains('active') && navBtns[1]) navBtns[1].click();
+      }
     };
 
     new MutationObserver(() => { if (!isAdmin) tag(); }).observe(document.body, { childList: true, subtree: true });
