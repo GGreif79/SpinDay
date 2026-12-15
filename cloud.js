@@ -129,7 +129,7 @@
       syncing = false;
 
       const loaded = await down(false);
-      if (!loaded && isAdmin) await up();
+      if (!loaded && isAdmin) await sb.from('turniere').upsert({ id: tid, daten: { _created: true }, updated_at: new Date().toISOString() });
       location.reload();
     }
 
