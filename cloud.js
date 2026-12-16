@@ -119,6 +119,24 @@
       return null;
     };
 
+    function extractStoredName() {
+      const inp = getNameInput();
+      if (inp && inp.value && inp.value.trim()) return inp.value.trim();
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k.startsWith('sb-') && k !== 'sd_active_tid') {
+          try {
+            const obj = JSON.parse(localStorage.getItem(k));
+            if (obj && typeof obj === 'object') {
+              const cand = obj.name || obj.title || obj.turniername || (obj.settings && (obj.settings.name || obj.settings.title));
+              if (cand && String(cand).trim()) return String(cand).trim();
+            }
+          } catch (e) {}
+        }
+      }
+      return '';
+    }
+
     function applyTitleValue(name) {
       const inp = getNameInput();
       if (!inp || !name || name === 'Aktuelles-Turnier') return false;
@@ -185,6 +203,23 @@
     };
     document.addEventListener('input', handleNameChange, true);
     document.addEventListener('change', handleNameChange, true);
+
+    // Datei-Import ("Turnier aus Datei laden") erkennen & sofort in Supabase + Dropdown übernehmen
+    document.addEventListener('change', e => {
+      if (!isAdmin || !e.target || e.target.type !== 'file') return;
+      setTimeout(async () => {
+        const loadedName = extractStoredName();
+        if (loadedName) {
+          tid = loadedName;
+          origSet('sd_active_tid', tid);
+          const url = new URL(location.href);
+          url.searchParams.set('t', tid);
+          history.replaceState(null, '', url.toString());
+        }
+        await up();
+        await loadTournamentList();
+      }, 450);
+    }, true);
 
     async function loadTournamentList() {
       if (!isAdmin) return;
@@ -259,12 +294,13 @@
       document.getElementById('sd-share-modal').style.display = 'flex';
     });
 
+    let syncTimer = null;
     localStorage.setItem = (k, v) => {
       origSet(k, v);
       if (isAdmin && !syncing && !k.startsWith('sb-') && k !== 'sd_active_tid') {
-        setTimeout(async () => {
-          const inp = getNameInput();
-          const loadedName = inp ? inp.value.trim() : '';
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(async () => {
+          const loadedName = extractStoredName();
           if (loadedName && loadedName !== tid) {
             tid = loadedName;
             origSet('sd_active_tid', tid);
@@ -274,7 +310,7 @@
           }
           await up();
           await loadTournamentList();
-        }, 150);
+        }, 200);
       }
     };
 
