@@ -25,12 +25,13 @@
     body.viewer-mode #sec-setup.has-roster .card:first-child { display: block !important; }
     body.viewer-mode #sec-setup.has-roster .card:first-child > *:not(h2):not(#plTable) { display: none !important; }
     body.viewer-mode #plTable input { border: none !important; background: transparent !important; padding: 4px !important; font-weight: 600; color: #111827 !important; pointer-events: none; }
-    #sd-bar { max-width: 1100px; margin: 24px auto 32px; padding: 12px 16px; background: #fff; border: 1px solid #d1d5db; border-radius: 10px; color: #374151; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; font-size: 14px; }
-    #sd-bar select { padding: 7px 10px; border: 1px solid #0b5394; border-radius: 6px; font-size: 14px; font-weight: 600; color: #0b5394; background: #fff; max-width: 220px; }
-    #sd-bar button { background: #0b5394; color: #fff; border: none; padding: 7px 12px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; }
+    #sd-bar { max-width: 1100px; margin: 20px auto 28px; padding: 10px 12px; background: #fff; border: 1px solid #d1d5db; border-radius: 10px; color: #374151; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
+    #sd-bar select { padding: 6px 8px; border: 1px solid #0b5394; border-radius: 6px; font-size: 13px; font-weight: 600; color: #0b5394; background: #fff; max-width: 165px; }
+    #sd-bar button { background: #0b5394; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 12.5px; white-space: nowrap; }
     #sd-bar button.sec { background: #e8f0fa; color: #0b5394; }
     #sd-bar button.del-sd { background: #fff; color: #b3261e; border: 1px solid #b3261e; }
-    #sd-bar button#sd-out { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
+    #sd-bar button#sd-out { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; margin-left: auto; }
+    #sd-bar button#sd-in { margin-left: auto; }
     .sd-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 100000; align-items: center; justify-content: center; padding: 16px; }
     .sd-dialog { background: #fff; padding: 20px; border-radius: 10px; width: 100%; max-width: 350px; box-shadow: 0 10px 25px rgba(0,0,0,.25); }
     .sd-dialog input { display: block !important; width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
@@ -40,17 +41,13 @@
   const bar = document.createElement('div');
   bar.id = 'sd-bar';
   bar.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-      <span id="sd-lbl">👀 Live-Ansicht</span>
-      <select id="sd-sel" title="SpinDay auswählen" style="display:none"></select>
-      <button id="sd-new" type="button" class="sec" style="display:none">+ New SpinDay</button>
-      <button id="sd-del" type="button" class="del-sd" style="display:none">🗑 Delete SpinDay</button>
-      <button id="sd-share" type="button" class="sec" style="display:none">🔗 Link</button>
-    </div>
-    <div>
-      <button id="sd-in" type="button">🔐 Spielleiter-Login</button>
-      <button id="sd-out" type="button" style="display:none">Abmelden</button>
-    </div>
+    <span id="sd-lbl" style="font-weight:600;">👀 Live-Ansicht</span>
+    <select id="sd-sel" title="SpinDay auswählen" style="display:none"></select>
+    <button id="sd-new" type="button" class="sec" style="display:none"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px;margin-right:4px"><circle cx="13" cy="9" r="7" fill="#0b5394"/><path d="M8.5 14.5L3 20l2.5 2.5 5.5-5.5z" fill="#9a5b00"/></svg>New SpinDay</button>
+    <button id="sd-del" type="button" class="del-sd" style="display:none">🗑 Delete SpinDay</button>
+    <button id="sd-share" type="button" class="sec" style="display:none">🔗 Link</button>
+    <button id="sd-in" type="button">🔐 Spielleiter-Login</button>
+    <button id="sd-out" type="button" style="display:none">Abmelden</button>
   `;
   const mainEl = document.querySelector('main');
   if (mainEl) mainEl.appendChild(bar); else document.body.appendChild(bar);
@@ -58,8 +55,14 @@
   const modal = document.createElement('div');
   modal.id = 'sd-modal';
   modal.className = 'sd-overlay';
-  modal.innerHTML = `<div class="sd-dialog"><h3 style="margin:0 0 8px;color:#0b5394">Spielleiter-Login</h3><input id="sd-mail" type="email" placeholder="E-Mail"><input id="sd-pass" type="password" placeholder="Passwort"><div id="sd-err" style="color:red;font-size:13px"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button id="sd-cls" type="button" style="padding:8px 12px">Abbrechen</button><button id="sd-go" type="button" style="background:#0b5394;color:#fff;border:none;padding:8px 14px;border-radius:6px">Anmelden</button></div></div>`;
+  modal.innerHTML = `<div class="sd-dialog"><h3 style="margin:0 0 8px;color:#0b5394;font-weight:800">Spielleiter-Login</h3><input id="sd-mail" type="email" placeholder="E-Mail"><input id="sd-pass" type="password" placeholder="Passwort"><div id="sd-err" style="color:red;font-size:13px"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button id="sd-cls" type="button" style="padding:8px 12px">Abbrechen</button><button id="sd-go" type="button" style="background:#0b5394;color:#fff;border:none;padding:8px 14px;border-radius:6px">Anmelden</button></div></div>`;
   document.body.appendChild(modal);
+
+  const newModal = document.createElement('div');
+  newModal.id = 'sd-new-modal';
+  newModal.className = 'sd-overlay';
+  newModal.innerHTML = `<div class="sd-dialog"><h3 style="margin:0 0 8px;color:#0b5394;font-weight:800">Neues SpinDay Turnier!</h3><input id="sd-new-name" type="text" placeholder="Turniername (z.B. Weihnachtsmarkt)"><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button id="sd-new-no" type="button" style="padding:8px 14px;border-radius:6px;border:1px solid #d1d5db;background:#f3f4f6">Abbrechen</button><button id="sd-new-yes" type="button" style="background:#0b5394;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:600">Anlegen</button></div></div>`;
+  document.body.appendChild(newModal);
 
   const delModal = document.createElement('div');
   delModal.id = 'sd-del-modal';
@@ -69,6 +72,7 @@
 
   document.getElementById('sd-in').addEventListener('click', () => { document.getElementById('sd-modal').style.display = 'flex'; });
   document.getElementById('sd-cls').addEventListener('click', () => { document.getElementById('sd-modal').style.display = 'none'; });
+  document.getElementById('sd-new-no').addEventListener('click', () => { document.getElementById('sd-new-modal').style.display = 'none'; });
   document.getElementById('sd-del-no').addEventListener('click', () => { document.getElementById('sd-del-modal').style.display = 'none'; });
 
   const sdk = document.createElement('script');
@@ -122,7 +126,7 @@
     const ui = () => {
       tag();
       document.body.classList.toggle('viewer-mode', !isAdmin);
-      document.getElementById('sd-lbl').textContent = isAdmin ? '🛠️ Admin:' : '👀 Live-Ansicht';
+      document.getElementById('sd-lbl').textContent = isAdmin ? '🛠️ Spielleiter:' : '👀 Live-Ansicht';
       document.getElementById('sd-in').style.display = isAdmin ? 'none' : 'inline-block';
       document.getElementById('sd-out').style.display = isAdmin ? 'inline-block' : 'none';
       document.getElementById('sd-sel').style.display = isAdmin ? 'inline-block' : 'none';
@@ -142,7 +146,6 @@
         }
       }
     };
-
     new MutationObserver(() => tag()).observe(document.body, { childList: true, subtree: true });
 
     let renameTimer = null;
@@ -205,10 +208,18 @@
 
     document.getElementById('sd-sel').addEventListener('change', e => switchTournament(e.target.value));
 
-    document.getElementById('sd-new').addEventListener('click', async () => {
-      const raw = prompt('Name für den neuen SpinDay (z.B. Weihnachtsmarkt):');
-      if (!raw || !raw.trim()) return;
-      await switchTournament(raw.trim());
+    document.getElementById('sd-new').addEventListener('click', () => {
+      const inp = document.getElementById('sd-new-name');
+      inp.value = '';
+      document.getElementById('sd-new-modal').style.display = 'flex';
+      setTimeout(() => inp.focus(), 50);
+    });
+
+    document.getElementById('sd-new-yes').addEventListener('click', async () => {
+      const val = document.getElementById('sd-new-name').value.trim();
+      if (!val) return;
+      document.getElementById('sd-new-modal').style.display = 'none';
+      await switchTournament(val);
     });
 
     document.getElementById('sd-del').addEventListener('click', () => {
@@ -333,4 +344,3 @@
     })();
   }
 })();
-
