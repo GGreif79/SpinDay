@@ -45,6 +45,7 @@
     <div class="sd-row">
       <span id="sd-lbl" style="font-weight:600;white-space:nowrap;">👀 Live-Ansicht</span>
       <button id="sd-share" type="button" class="sec">🔗 Link</button>
+      <button id="sd-poster" type="button" class="sec">🖨 Hallen-PDF</button>
       <div class="sd-right">
         <select id="sd-sel" title="SpinDay auswählen" style="display:none"></select>
         <button id="sd-in" type="button">🔐 Spielleiter-Login</button>
@@ -95,6 +96,10 @@
   sdk.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/@supabase/supabase-js@2';
   sdk.onload = start;
   document.head.appendChild(sdk);
+
+  const bwip = document.createElement('script');
+  bwip.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/bwip-js@4/dist/bwip-js-min.js';
+  document.head.appendChild(bwip);
   function start() {
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     const params = new URLSearchParams(location.search);
@@ -296,6 +301,28 @@
       }
       document.getElementById('sd-share-txt').textContent = shareUrl;
       document.getElementById('sd-share-modal').style.display = 'flex';
+    });
+
+    // Hallen-Aushang / PDF mit DataMatrix-Code erzeugen
+    document.getElementById('sd-poster').addEventListener('click', () => {
+      const shareUrl = location.origin + location.pathname + '?t=' + encodeURIComponent(tid);
+      const logoEl = document.querySelector('header .logo');
+      const logoSrc = logoEl ? logoEl.src : 'icon-512.png';
+      let svgCode = '';
+      if (window.bwipjs) {
+        try {
+          svgCode = window.bwipjs.toSVG({
+            bcid: 'qrcode',
+            text: shareUrl,
+            scale: 8,
+            includetext: false
+          });
+        } catch (e) {}
+      }
+      const w = window.open('', '_blank');
+      if (!w) { alert('Bitte Pop-ups erlauben, um das PDF zu erstellen.'); return; }
+      w.document.write(`<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>SpinDay – ${tid}</title><style>@page{size:A4 portrait;margin:18mm;}body{font-family:"Segoe UI",Roboto,Arial,sans-serif;margin:0;color:#111827;text-align:center;}.hdr{background:#0b5394;color:#fff;padding:22px 26px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:20px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}.hdr img{height:76px;width:auto;}.hdr-txt{text-align:left;border-left:2px solid rgba(255,255,255,.4);padding-left:20px;}.hdr h1{margin:0;font-size:32px;letter-spacing:.5px;}.hdr p{margin:4px 0 0;font-size:17px;font-weight:600;opacity:.95;}.tname{margin:34px 0 10px;font-size:34px;font-weight:800;color:#0b5394;}.sub{font-size:19px;color:#374151;margin:0 0 28px;}.codebox{display:inline-block;padding:24px;border:3px solid #0b5394;border-radius:18px;background:#fff;}.codebox svg{width:270px;height:270px;display:block;}.url{margin-top:26px;font-size:15px;color:#374151;word-break:break-all;background:#f3f4f6;padding:12px 16px;border-radius:8px;display:inline-block;max-width:90%;}.foot{margin-top:34px;font-size:15px;color:#6b7280;}</style></head><body><div class="hdr"><img src="${logoSrc}" alt="SpinDay"><div class="hdr-txt"><h1>SpinDay</h1><p>Let´s SPIN with PASSION</p></div></div><div class="tname">${tid}</div><p class="sub">Live-Ergebnisse, Paarungen &amp; Rangliste direkt auf deinem Smartphone:</p><div class="codebox">${svgCode || '<p>Code wird geladen...</p>'}</div><br><div class="url">${shareUrl}</div><div class="foot">Code mit der Smartphone-Kamera / Scanner-App scannen oder Link im Browser öffnen.</div><script>window.onload=()=>setTimeout(()=>window.print(),300);</script></body></html>`);
+      w.document.close();
     });
 
     let syncTimer = null;
