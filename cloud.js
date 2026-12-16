@@ -390,15 +390,20 @@
       }
       await loadTournamentList();
       ui();
-         if (!isAdmin) {
-     const before = JSON.stringify(localStorage);
-     await down(false);
-     if (JSON.stringify(localStorage) !== before) {
-       location.reload();
-       return;
-     }
-     ui();
-   } else {
+      if (!isAdmin) {
+        const before = JSON.stringify(localStorage);
+        await down(false);
+        if (JSON.stringify(localStorage) !== before) {
+          location.reload();
+          return;
+        }
+        ui();
+        setInterval(async () => {
+          const prev = JSON.stringify(localStorage);
+          await down(false);
+          if (JSON.stringify(localStorage) !== prev) location.reload();
+        }, 10000);
+      } else {
         const inp = getNameInput();
         if (inp) {
           if (!inp.value.trim() && tid !== 'Aktuelles-Turnier') {
