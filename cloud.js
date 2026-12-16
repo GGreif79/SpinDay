@@ -238,6 +238,11 @@
         ['#sec-rounds .card', '#sec-rank .card'].forEach(sel => {
           const box = document.querySelector(sel);
           if (!box) return;
+          Array.from(box.children).forEach(el => {
+            if (el.tagName !== 'H2' && !el.classList.contains('sd-empty-msg')) {
+              el.style.setProperty('display', hasRounds ? '' : 'none', 'important');
+            }
+          });
           let msg = box.querySelector('.sd-empty-msg');
           if (!hasRounds) {
             if (!msg) {
