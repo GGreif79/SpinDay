@@ -66,12 +66,22 @@
   function start() {
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     const params = new URLSearchParams(location.search);
-    let tid = params.get('t') || localStorage.getItem('sd_active_tid') || 'aktuelles-turnier';
+    let tid = params.get('t') || localStorage.getItem('sd_active_tid') || 'Aktuelles-Turnier';
     localStorage.setItem('sd_active_tid', tid);
 
-    let isAdmin = false, syncing = false;
+    let isAdmin = false, syncing = false, deleting = false;
     const origSet = localStorage.setItem.bind(localStorage);
     const origRemove = localStorage.removeItem.bind(localStorage);
+
+    const getNameInput = () => document.querySelector('#sec-setup input[type="text"]');
+
+    function syncNameToSetupInput(name) {
+      const inp = getNameInput();
+      if (inp && name && name !== 'Aktuelles-Turnier' && inp.value !== name) {
+        inp.value = name;
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
 
     const tag = () => {
       document.querySelectorAll('button').forEach(b => {
@@ -102,9 +112,50 @@
     };
     new MutationObserver(() => { if (!isAdmin) tag(); }).observe(document.body, { childList: true, subtree: true });
 
+    // 1. Wenn Admin im Feld "Turniername" tippt -> Dropdown & Supabase-ID angleichen
+    let renameTimer = null;
+    document.addEventListener('input', e => {
+      if (!isAdmin || syncing) return;
+      const inp = getNameInput();
+      if (e.target === inp) {
+        const clean = inp.value.trim();
+        if (!clean || clean === tid) return;
+        clearTimeout(renameTimer);
+        renameTimer = setTimeout(async () => {
+          const oldTid = tid;
+          tid = clean;
+          origSet('sd_active_tid', tid);
+          const url = new URL(location.href);
+          url.searchParams.set('t', tid);
+          history.replaceState(null, '', url.toString());
+          await sb.from('turniere').delete().eq('id', oldTid);
+          await up();
+          await loadTournamentList();
+        }, 700);
+      }
+    });
+
+    // 2. Wenn Admin auf "Neues Turnier (alles löschen)" klickt -> aus Supabase löschen
+    document.addEventListener('click', async e => {
+      if (!isAdmin) return;
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const txt = btn.textContent || '';
+      if (txt.includes('Neues Turnier')) {
+        deleting = true;
+        setTimeout(() => { deleting = false; }, 1500);
+      } else if (deleting && (txt.trim() === 'OK' || txt.includes('Löschen'))) {
+        deleting = false;
+        const deletedId = tid;
+        await sb.from('turniere').delete().eq('id', deletedId);
+        const { data } = await sb.from('turniere').select('id').order('updated_at', { ascending: false }).limit(1);
+        const nextId = (data && data[0]) ? data[0].id : 'Aktuelles-Turnier';
+        setTimeout(() => switchTournament(nextId), 200);
+      }
+    }, true);
+
     async function loadTournamentList() {
-      const { data, error } = await sb.from('turniere').select('id, updated_at').order('updated_at', { ascending: false });
-      if (error) alert('Lade-Fehler: ' + error.message);
+      const { data } = await sb.from('turniere').select('id, updated_at').order('updated_at', { ascending: false });
       const sel = document.getElementById('sd-sel');
       const ids = new Set((data || []).map(r => r.id));
       ids.add(tid);
@@ -131,8 +182,8 @@
 
       const loaded = await down(false);
       if (!loaded && isAdmin) {
-        const { error } = await sb.from('turniere').upsert({ id: tid, daten: { _created: true }, updated_at: new Date().toISOString() });
-        if (error) alert('Anlege-Fehler: ' + error.message);
+        syncNameToSetupInput(tid);
+        await up();
       }
       location.reload();
     }
@@ -142,8 +193,7 @@
     document.getElementById('sd-new').addEventListener('click', async () => {
       const raw = prompt('Name für das neue Turnier (z.B. Montag-Turnier):');
       if (!raw || !raw.trim()) return;
-      const cleanId = raw.trim().replace(/[^a-zA-Z0-9äöüÄÖÜß_-]/g, '-');
-      await switchTournament(cleanId);
+      await switchTournament(raw.trim());
     });
 
     document.getElementById('sd-share').addEventListener('click', async () => {
@@ -158,7 +208,7 @@
 
     localStorage.setItem = (k, v) => {
       origSet(k, v);
-      if (isAdmin && !syncing && !k.startsWith('sb-') && k !== 'sd_active_tid') up();
+      if (isAdmin && !syncing && !deleting && !k.startsWith('sb-') && k !== 'sd_active_tid') up();
     };
 
     async function up() {
@@ -167,8 +217,7 @@
         const k = localStorage.key(i);
         if (!k.startsWith('sb-') && k !== 'sd_active_tid') snap[k] = localStorage.getItem(k);
       }
-      const { error } = await sb.from('turniere').upsert({ id: tid, daten: snap, updated_at: new Date().toISOString() });
-      if (error) alert('Speicher-Fehler: ' + error.message);
+      await sb.from('turniere').upsert({ id: tid, daten: snap, updated_at: new Date().toISOString() });
     }
 
     async function down(rel) {
@@ -225,6 +274,8 @@
       if (!isAdmin) {
         await down(false);
         ui();
+      } else {
+        syncNameToSetupInput(tid);
       }
     })();
   }
