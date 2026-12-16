@@ -7,7 +7,6 @@
     .hide-old-reset { display: none !important; }
     body.viewer-mode .admin-only,
     body.viewer-mode #sd-sel,
-    body.viewer-mode #sd-share,
     body.viewer-mode nav button:first-child,
     body.viewer-mode details.help,
     body.viewer-mode button[data-act="slips"],
@@ -44,9 +43,9 @@
   bar.innerHTML = `
     <div class="sd-row">
       <span id="sd-lbl" style="font-weight:600;white-space:nowrap;">👀 Live-Ansicht</span>
+      <button id="sd-share" type="button" class="sec">🔗 Link</button>
       <div class="sd-right">
         <select id="sd-sel" title="SpinDay auswählen" style="display:none"></select>
-        <button id="sd-share" type="button" class="sec" style="display:none">🔗 Link</button>
         <button id="sd-in" type="button">🔐 Spielleiter-Login</button>
       </div>
     </div>
@@ -162,7 +161,6 @@
       document.getElementById('sd-lbl').textContent = isAdmin ? '🛠️ Spielleiter:' : '👀 Live-Ansicht';
       document.getElementById('sd-in').style.display = isAdmin ? 'none' : 'inline-block';
       document.getElementById('sd-sel').style.display = isAdmin ? 'inline-block' : 'none';
-      document.getElementById('sd-share').style.display = isAdmin ? 'inline-block' : 'none';
       document.getElementById('sd-admin-row').style.display = isAdmin ? 'flex' : 'none';
 
       if (!isAdmin) {
@@ -204,7 +202,6 @@
     document.addEventListener('input', handleNameChange, true);
     document.addEventListener('change', handleNameChange, true);
 
-    // Datei-Import ("Turnier aus Datei laden") erkennen & sofort in Supabase + Dropdown übernehmen
     document.addEventListener('change', e => {
       if (!isAdmin || !e.target || e.target.type !== 'file') return;
       setTimeout(async () => {
@@ -290,6 +287,12 @@
     document.getElementById('sd-share').addEventListener('click', async () => {
       const shareUrl = location.origin + location.pathname + '?t=' + encodeURIComponent(tid);
       try { await navigator.clipboard.writeText(shareUrl); } catch (e) {}
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'SpinDay – ' + tid, url: shareUrl });
+          return;
+        } catch (e) {}
+      }
       document.getElementById('sd-share-txt').textContent = shareUrl;
       document.getElementById('sd-share-modal').style.display = 'flex';
     });
