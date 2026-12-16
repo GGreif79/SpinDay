@@ -4,6 +4,7 @@
 
   const css = document.createElement('style');
   css.textContent = `
+    .hide-old-reset { display: none !important; }
     body.viewer-mode .admin-only,
     body.viewer-mode nav button:first-child,
     body.viewer-mode details.help,
@@ -26,7 +27,8 @@
     #sd-bar select { padding: 7px 10px; border: 1px solid #0b5394; border-radius: 6px; font-size: 14px; font-weight: 600; color: #0b5394; background: #fff; max-width: 220px; }
     #sd-bar button { background: #0b5394; color: #fff; border: none; padding: 7px 12px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; }
     #sd-bar button.sec { background: #e8f0fa; color: #0b5394; }
-    #sd-bar button#sd-out { background: #fff; color: #b3261e; border: 1px solid #b3261e; }
+    #sd-bar button.del-sd { background: #fff; color: #b3261e; border: 1px solid #b3261e; }
+    #sd-bar button#sd-out { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
     #sd-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 100000; align-items: center; justify-content: center; padding: 16px; }
     #sd-box { background: #fff; padding: 20px; border-radius: 10px; width: 100%; max-width: 350px; }
     #sd-box input { display: block !important; width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
@@ -37,9 +39,10 @@
   bar.id = 'sd-bar';
   bar.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-      <span id="sd-lbl">👀 Zuschauer</span>
-      <select id="sd-sel" title="Turnier auswählen"></select>
-      <button id="sd-new" type="button" class="sec" style="display:none">+ Turnier</button>
+      <span id="sd-lbl">👀 Turnier:</span>
+      <select id="sd-sel" title="SpinDay auswählen"></select>
+      <button id="sd-new" type="button" class="sec" style="display:none">+ New SpinDay</button>
+      <button id="sd-del" type="button" class="del-sd" style="display:none">🗑 Delete SpinDay</button>
       <button id="sd-share" type="button" class="sec">🔗 Link</button>
     </div>
     <div>
@@ -69,7 +72,7 @@
     let tid = params.get('t') || localStorage.getItem('sd_active_tid') || 'Aktuelles-Turnier';
     localStorage.setItem('sd_active_tid', tid);
 
-    let isAdmin = false, syncing = false, deleting = false;
+    let isAdmin = false, syncing = false;
     const origSet = localStorage.setItem.bind(localStorage);
     const origRemove = localStorage.removeItem.bind(localStorage);
 
@@ -86,6 +89,7 @@
     const tag = () => {
       document.querySelectorAll('button').forEach(b => {
         const txt = b.textContent || '';
+        if (txt.includes('Neues Turnier')) b.classList.add('hide-old-reset');
         if (txt.includes('Nächste Runde') || txt.includes('Letzte Runde') || txt.includes('Ergebniszettel')) b.classList.add('admin-only');
       });
     };
@@ -97,6 +101,7 @@
       document.getElementById('sd-in').style.display = isAdmin ? 'none' : 'inline-block';
       document.getElementById('sd-out').style.display = isAdmin ? 'inline-block' : 'none';
       document.getElementById('sd-new').style.display = isAdmin ? 'inline-block' : 'none';
+      document.getElementById('sd-del').style.display = isAdmin ? 'inline-block' : 'none';
 
       if (!isAdmin) {
         const hasRounds = document.querySelectorAll('#roundsList details.round').length > 0;
@@ -110,9 +115,8 @@
         }
       }
     };
-    new MutationObserver(() => { if (!isAdmin) tag(); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(() => tag()).observe(document.body, { childList: true, subtree: true });
 
-    // 1. Wenn Admin im Feld "Turniername" tippt -> Dropdown & Supabase-ID angleichen
     let renameTimer = null;
     document.addEventListener('input', e => {
       if (!isAdmin || syncing) return;
@@ -134,25 +138,6 @@
         }, 700);
       }
     });
-
-    // 2. Wenn Admin auf "Neues Turnier (alles löschen)" klickt -> aus Supabase löschen
-    document.addEventListener('click', async e => {
-      if (!isAdmin) return;
-      const btn = e.target.closest('button');
-      if (!btn) return;
-      const txt = btn.textContent || '';
-      if (txt.includes('Neues Turnier')) {
-        deleting = true;
-        setTimeout(() => { deleting = false; }, 1500);
-      } else if (deleting && (txt.trim() === 'OK' || txt.includes('Löschen'))) {
-        deleting = false;
-        const deletedId = tid;
-        await sb.from('turniere').delete().eq('id', deletedId);
-        const { data } = await sb.from('turniere').select('id').order('updated_at', { ascending: false }).limit(1);
-        const nextId = (data && data[0]) ? data[0].id : 'Aktuelles-Turnier';
-        setTimeout(() => switchTournament(nextId), 200);
-      }
-    }, true);
 
     async function loadTournamentList() {
       const { data } = await sb.from('turniere').select('id, updated_at').order('updated_at', { ascending: false });
@@ -191,9 +176,18 @@
     document.getElementById('sd-sel').addEventListener('change', e => switchTournament(e.target.value));
 
     document.getElementById('sd-new').addEventListener('click', async () => {
-      const raw = prompt('Name für das neue Turnier (z.B. Montag-Turnier):');
+      const raw = prompt('Name für den neuen SpinDay (z.B. Montag-Turnier):');
       if (!raw || !raw.trim()) return;
       await switchTournament(raw.trim());
+    });
+
+    document.getElementById('sd-del').addEventListener('click', async () => {
+      const currentName = document.getElementById('sd-sel').value || tid;
+      if (!confirm('Soll der SpinDay "' + currentName + '" wirklich endgültig gelöscht werden?')) return;
+      await sb.from('turniere').delete().eq('id', currentName);
+      const { data } = await sb.from('turniere').select('id').order('updated_at', { ascending: false }).limit(1);
+      const nextId = (data && data[0]) ? data[0].id : 'Aktuelles-Turnier';
+      await switchTournament(nextId);
     });
 
     document.getElementById('sd-share').addEventListener('click', async () => {
@@ -208,7 +202,7 @@
 
     localStorage.setItem = (k, v) => {
       origSet(k, v);
-      if (isAdmin && !syncing && !deleting && !k.startsWith('sb-') && k !== 'sd_active_tid') up();
+      if (isAdmin && !syncing && !k.startsWith('sb-') && k !== 'sd_active_tid') up();
     };
 
     async function up() {
