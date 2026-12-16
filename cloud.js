@@ -36,6 +36,13 @@
     body.viewer-mode #sec-setup .hint,
     body.viewer-mode #sec-setup .muted { display: none !important; }
     body.viewer-mode #plTable input { border: none !important; background: transparent !important; padding: 4px !important; font-weight: 600; color: #111827 !important; pointer-events: none; display: inline-block !important; }
+    body.viewer-mode .sd-empty-msg { font-weight: 800; font-size: 16px; color: #111827; padding: 18px 8px; text-align: center; }
+    body.viewer-mode.not-started #roundsList,
+    body.viewer-mode.not-started #sec-rounds p,
+    body.viewer-mode.not-started #sec-rounds .card > *:not(h2):not(.sd-empty-msg),
+    body.viewer-mode.not-started #sec-rank table,
+    body.viewer-mode.not-started #sec-rank p,
+    body.viewer-mode.not-started #sec-rank .card > *:not(h2):not(.sd-empty-msg) { display: none !important; }
     #sd-bar { max-width: 1100px; margin: 20px auto 28px; padding: 10px 12px; background: #fff; border: 1px solid #d1d5db; border-radius: 10px; color: #374151; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
     .sd-row { display: flex; align-items: center; gap: 6px; width: 100%; flex-wrap: nowrap; }
     .sd-right { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
@@ -78,7 +85,6 @@
   `;
   const mainEl = document.querySelector('main');
   if (mainEl) mainEl.appendChild(bar); else document.body.appendChild(bar);
-
   const modal = document.createElement('div');
   modal.id = 'sd-modal';
   modal.className = 'sd-overlay';
@@ -102,6 +108,7 @@
   shareModal.className = 'sd-overlay';
   shareModal.innerHTML = `<div class="sd-dialog"><h3 style="margin:0 0 8px;color:#0b5394;font-weight:800">Turnier Link kopiert!</h3><p id="sd-share-txt" style="margin:0 0 16px;color:#374151;font-size:13px;word-break:break-all;background:#f3f4f6;padding:8px;border-radius:6px"></p><div style="display:flex;justify-content:flex-end"><button id="sd-share-ok" type="button" style="background:#0b5394;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:600">OK</button></div></div>`;
   document.body.appendChild(shareModal);
+
   document.getElementById('sd-in').addEventListener('click', () => { document.getElementById('sd-modal').style.display = 'flex'; });
   document.getElementById('sd-cls').addEventListener('click', () => { document.getElementById('sd-modal').style.display = 'none'; });
   document.getElementById('sd-new-no').addEventListener('click', () => { document.getElementById('sd-new-modal').style.display = 'none'; });
@@ -141,7 +148,6 @@
   const bwip = document.createElement('script');
   bwip.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/bwip-js@4/dist/bwip-js-min.js';
   document.head.appendChild(bwip);
-
   function start() {
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     const params = new URLSearchParams(location.search);
@@ -194,6 +200,7 @@
       inp.dispatchEvent(new Event('change', { bubbles: true }));
       return true;
     }
+
     const tag = () => {
       document.querySelectorAll('.card, section > div').forEach(c => {
         const h = c.querySelector('h2, h3');
@@ -223,12 +230,29 @@
 
       if (!isAdmin) {
         const hasRounds = document.querySelectorAll('#roundsList details.round').length > 0;
+        document.body.classList.toggle('not-started', !hasRounds);
+        ['#sec-rounds .card', '#sec-rank .card'].forEach(sel => {
+          const box = document.querySelector(sel);
+          if (!box) return;
+          let msg = box.querySelector('.sd-empty-msg');
+          if (!hasRounds) {
+            if (!msg) {
+              msg = document.createElement('div');
+              msg.className = 'sd-empty-msg';
+              msg.textContent = 'Noch kein Turnier gestartet';
+              box.appendChild(msg);
+            }
+          } else if (msg) {
+            msg.remove();
+          }
+        });
         if (hasRounds && firstNav && firstNav.classList.contains('active') && navBtns.at(1)) {
           navBtns.at(1).click();
         }
+      } else {
+        document.body.classList.remove('not-started');
       }
     };
-
     new MutationObserver(() => tag()).observe(document.body, { childList: true, subtree: true });
 
     let renameTimer = null;
