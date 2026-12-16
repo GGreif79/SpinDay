@@ -26,10 +26,10 @@
     body.viewer-mode #sec-setup.has-roster .card:first-child > *:not(h2):not(#plTable) { display: none !important; }
     body.viewer-mode #plTable input { border: none !important; background: transparent !important; padding: 4px !important; font-weight: 600; color: #111827 !important; pointer-events: none; }
     #sd-bar { max-width: 1100px; margin: 20px auto 28px; padding: 10px 12px; background: #fff; border: 1px solid #d1d5db; border-radius: 10px; color: #374151; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
-    .sd-row { display: flex; align-items: center; gap: 6px; width: 100%; flex-wrap: wrap; }
-    .sd-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
-    #sd-bar select { padding: 6px 8px; border: 1px solid #0b5394; border-radius: 6px; font-size: 13px; font-weight: 600; color: #0b5394; background: #fff; max-width: 190px; }
-    #sd-bar button { background: #0b5394; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 12.5px; white-space: nowrap; }
+    .sd-row { display: flex; align-items: center; gap: 6px; width: 100%; flex-wrap: nowrap; }
+    .sd-right { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    #sd-bar select { padding: 6px 8px; border: 1px solid #0b5394; border-radius: 6px; font-size: 13px; font-weight: 600; color: #0b5394; background: #fff; max-width: 155px; }
+    #sd-bar button { background: #0b5394; color: #fff; border: none; padding: 6px 8px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 12px; white-space: nowrap; }
     #sd-bar button.sec { background: #e8f0fa; color: #0b5394; }
     #sd-bar button.del-sd { background: #fff; color: #b3261e; border: 1px solid #b3261e; }
     #sd-bar button#sd-out { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
@@ -43,7 +43,7 @@
   bar.id = 'sd-bar';
   bar.innerHTML = `
     <div class="sd-row">
-      <span id="sd-lbl" style="font-weight:600;">👀 Live-Ansicht</span>
+      <span id="sd-lbl" style="font-weight:600;white-space:nowrap;">👀 Live-Ansicht</span>
       <div class="sd-right">
         <select id="sd-sel" title="SpinDay auswählen" style="display:none"></select>
         <button id="sd-share" type="button" class="sec" style="display:none">🔗 Link</button>
@@ -51,7 +51,7 @@
       </div>
     </div>
     <div class="sd-row" id="sd-admin-row" style="display:none">
-      <button id="sd-new" type="button" class="sec"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px;margin-right:4px"><circle cx="13" cy="9" r="7" fill="#0b5394"/><path d="M8.5 14.5L3 20l2.5 2.5 5.5-5.5z" fill="#9a5b00"/></svg>New SpinDay</button>
+      <button id="sd-new" type="button" class="sec"><svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-2px;margin-right:3px"><circle cx="13" cy="9" r="7" fill="#0b5394"/><path d="M8.5 14.5L3 20l2.5 2.5 5.5-5.5z" fill="#9a5b00"/></svg>New SpinDay</button>
       <button id="sd-del" type="button" class="del-sd">🗑 Delete SpinDay</button>
       <div class="sd-right">
         <button id="sd-out" type="button">Abmelden</button>
