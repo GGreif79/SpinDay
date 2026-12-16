@@ -194,7 +194,6 @@
       inp.dispatchEvent(new Event('change', { bubbles: true }));
       return true;
     }
-
     const tag = () => {
       document.querySelectorAll('.card, section > div').forEach(c => {
         const h = c.querySelector('h2, h3');
@@ -225,8 +224,10 @@
       const plTbl = document.getElementById('plTable');
       const card1 = document.querySelector('#sec-setup .card:first-child');
       if (plTbl && card1) {
-        Array.from(card1.children).forEach(el => {
-          if (el !== setupH2 && el !== plTbl && !el.contains(plTbl)) {
+        card1.querySelectorAll('div, label, p, span').forEach(el => {
+          if (el === setupH2 || el === plTbl || el.contains(plTbl) || plTbl.contains(el)) return;
+          const t = el.textContent || '';
+          if (t.includes('Turniername') || t.includes('TTR-Werten') || t.includes('abgeschlossen') || el.querySelector('input:not(#plTable input)')) {
             el.style.setProperty('display', isAdmin ? '' : 'none', 'important');
           }
         });
@@ -235,11 +236,12 @@
       if (!isAdmin) {
         const hasRounds = document.querySelectorAll('#roundsList details.round').length > 0;
         document.body.classList.toggle('not-started', !hasRounds);
-        ['#sec-rounds .card', '#sec-rank .card'].forEach(sel => {
-          const box = document.querySelector(sel);
-          if (!box) return;
-          Array.from(box.children).forEach(el => {
-            if (el.tagName !== 'H2' && !el.classList.contains('sd-empty-msg')) {
+        ['#sec-rounds', '#sec-rank'].forEach(secSel => {
+          const sec = document.querySelector(secSel);
+          if (!sec) return;
+          const box = sec.querySelector('.card') || sec;
+          box.querySelectorAll('p, .muted, #roundsList, table, button').forEach(el => {
+            if (!el.classList.contains('sd-empty-msg')) {
               el.style.setProperty('display', hasRounds ? '' : 'none', 'important');
             }
           });
@@ -262,6 +264,9 @@
         document.body.classList.remove('not-started');
       }
     };
+
+
+
     let uiTimer = null;
     new MutationObserver(() => {
       tag();
