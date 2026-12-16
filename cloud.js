@@ -93,7 +93,6 @@
   shareModal.className = 'sd-overlay';
   shareModal.innerHTML = `<div class="sd-dialog"><h3 style="margin:0 0 8px;color:#0b5394;font-weight:800">Turnier Link kopiert!</h3><p id="sd-share-txt" style="margin:0 0 16px;color:#374151;font-size:13px;word-break:break-all;background:#f3f4f6;padding:8px;border-radius:6px"></p><div style="display:flex;justify-content:flex-end"><button id="sd-share-ok" type="button" style="background:#0b5394;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:600">OK</button></div></div>`;
   document.body.appendChild(shareModal);
-
   document.getElementById('sd-in').addEventListener('click', () => { document.getElementById('sd-modal').style.display = 'flex'; });
   document.getElementById('sd-cls').addEventListener('click', () => { document.getElementById('sd-modal').style.display = 'none'; });
   document.getElementById('sd-new-no').addEventListener('click', () => { document.getElementById('sd-new-modal').style.display = 'none'; });
@@ -101,13 +100,29 @@
   document.getElementById('sd-share-ok').addEventListener('click', () => { document.getElementById('sd-share-modal').style.display = 'none'; });
 
   document.getElementById('sd-save-btn').addEventListener('click', () => {
-    const b = Array.from(document.querySelectorAll('#sec-setup button')).find(x => x.textContent.includes('Datei sichern'));
+    const b = Array.from(document.querySelectorAll('button')).find(x => (x.textContent || '').includes('Datei sichern'));
     if (b) b.click();
   });
-  document.getElementById('sd-load-btn').addEventListener('click', () => {
-    const b = Array.from(document.querySelectorAll('#sec-setup button')).find(x => x.textContent.includes('Datei laden'));
-    if (b) b.click();
+
+  const loadBtn = document.getElementById('sd-load-btn');
+  loadBtn.style.position = 'relative';
+  loadBtn.style.overflow = 'hidden';
+  const proxyFile = document.createElement('input');
+  proxyFile.type = 'file';
+  proxyFile.accept = '.json,application/json';
+  proxyFile.style.cssText = 'position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;display:block!important;';
+  proxyFile.addEventListener('change', () => {
+    const origFile = document.querySelector('main input[type="file"]');
+    const picked = proxyFile.files ? proxyFile.files.item(0) : null;
+    if (origFile && picked) {
+      const dt = new DataTransfer();
+      dt.items.add(picked);
+      origFile.files = dt.files;
+      origFile.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    proxyFile.value = '';
   });
+  loadBtn.appendChild(proxyFile);
 
   const sdk = document.createElement('script');
   sdk.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/@supabase/supabase-js@2';
@@ -117,6 +132,7 @@
   const bwip = document.createElement('script');
   bwip.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/bwip-js@4/dist/bwip-js-min.js';
   document.head.appendChild(bwip);
+
   function start() {
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     const params = new URLSearchParams(location.search);
@@ -169,7 +185,6 @@
       inp.dispatchEvent(new Event('change', { bubbles: true }));
       return true;
     }
-
     const tag = () => {
       document.querySelectorAll('button').forEach(b => {
         const txt = b.textContent || '';
@@ -227,7 +242,7 @@
     document.addEventListener('change', handleNameChange, true);
 
     document.addEventListener('change', e => {
-      if (!isAdmin || !e.target || e.target.type !== 'file') return;
+      if (!isAdmin || !e.target || e.target.type !== 'file' || e.target === proxyFile) return;
       setTimeout(async () => {
         const loadedName = extractStoredName();
         if (loadedName) {
@@ -258,6 +273,7 @@
         sel.appendChild(opt);
       });
     }
+
     async function switchTournament(newId) {
       tid = newId;
       origSet('sd_active_tid', tid);
