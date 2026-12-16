@@ -14,7 +14,7 @@
     body.viewer-mode .mfoot button,
     body.viewer-mode button[data-act="edit"],
     body.viewer-mode button[data-act="save"],
-    body.viewer-mode #sec-setup .card:not(#sd-viewer-roster),
+    body.viewer-mode #sec-setup .card,
     body.viewer-mode #sec-setup input,
     body.viewer-mode #sec-setup select,
     body.viewer-mode #sec-setup button,
@@ -23,6 +23,7 @@
     body.viewer-mode #sec-setup.has-roster { display: block !important; }
     body.viewer-mode #sec-setup.has-roster .card:first-child { display: block !important; }
     body.viewer-mode #sec-setup.has-roster .card:first-child > *:not(h2):not(#plTable) { display: none !important; }
+    body.viewer-mode #sec-setup .card ~ .card { display: none !important; }
     body.viewer-mode #plTable input { border: none !important; background: transparent !important; padding: 4px !important; font-weight: 600; color: #111827 !important; pointer-events: none; }
     #sd-bar { max-width: 1100px; margin: 20px auto 28px; padding: 10px 12px; background: #fff; border: 1px solid #d1d5db; border-radius: 10px; color: #374151; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
     .sd-row { display: flex; align-items: center; gap: 6px; width: 100%; flex-wrap: nowrap; }
