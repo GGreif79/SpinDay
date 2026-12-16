@@ -26,14 +26,16 @@
     body.viewer-mode #sec-setup .chk,
     body.viewer-mode #sec-setup th:last-child,
     body.viewer-mode #sec-setup td:last-child,
-    body.viewer-mode #sec-setup .card:first-child > *:not(h2):not(#plTable):not(:has(#plTable)),
-    body.viewer-mode #sec-setup .card:first-child > *:has(#plTable) ~ *,
     body.viewer-mode #plTable ~ * { display: none !important; }
     body.viewer-mode #plTable input { border: none !important; background: transparent !important; padding: 4px !important; font-weight: 600; color: #111827 !important; pointer-events: none; display: inline-block !important; }
     .sd-empty-msg { font-weight: 800; font-size: 16px; color: #111827; padding: 18px 8px; text-align: center; }
     body.viewer-mode.not-started #sec-rounds .card > *:not(h2):not(.sd-empty-msg),
+    body.viewer-mode.not-started #sec-rounds .muted,
+    body.viewer-mode.not-started #sec-rounds p,
     body.viewer-mode.not-started #sec-rounds button,
     body.viewer-mode.not-started #sec-rank .card > *:not(h2):not(.sd-empty-msg),
+    body.viewer-mode.not-started #sec-rank .muted,
+    body.viewer-mode.not-started #sec-rank p,
     body.viewer-mode.not-started #sec-rank button { display: none !important; }
     #sd-bar { max-width: 1100px; margin: 20px auto 28px; padding: 10px 12px; background: #fff; border: 1px solid #d1d5db; border-radius: 10px; color: #374151; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
     .sd-row { display: flex; align-items: center; gap: 6px; width: 100%; flex-wrap: nowrap; }
@@ -219,6 +221,16 @@
       const setupH2 = document.querySelector('#sec-setup .card:first-child h2');
       if (firstNav) firstNav.textContent = isAdmin ? '1. Einstellungen' : '1. Teilnehmer';
       if (setupH2) setupH2.textContent = isAdmin ? 'Turnier anlegen' : 'Teilnehmerliste';
+
+      const plTbl = document.getElementById('plTable');
+      const card1 = document.querySelector('#sec-setup .card:first-child');
+      if (plTbl && card1) {
+        Array.from(card1.children).forEach(el => {
+          if (el !== setupH2 && el !== plTbl && !el.contains(plTbl)) {
+            el.style.setProperty('display', isAdmin ? '' : 'none', 'important');
+          }
+        });
+      }
 
       if (!isAdmin) {
         const hasRounds = document.querySelectorAll('#roundsList details.round').length > 0;
