@@ -261,7 +261,21 @@
 
     localStorage.setItem = (k, v) => {
       origSet(k, v);
-      if (isAdmin && !syncing && !k.startsWith('sb-') && k !== 'sd_active_tid') up();
+      if (isAdmin && !syncing && !k.startsWith('sb-') && k !== 'sd_active_tid') {
+        setTimeout(async () => {
+          const inp = getNameInput();
+          const loadedName = inp ? inp.value.trim() : '';
+          if (loadedName && loadedName !== tid) {
+            tid = loadedName;
+            origSet('sd_active_tid', tid);
+            const url = new URL(location.href);
+            url.searchParams.set('t', tid);
+            history.replaceState(null, '', url.toString());
+          }
+          await up();
+          await loadTournamentList();
+        }, 150);
+      }
     };
 
     async function up() {
