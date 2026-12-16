@@ -4,9 +4,12 @@
 
   const css = document.createElement('style');
   css.textContent = `
-    .hide-old-reset { display: none !important; }
+    .hide-old-reset,
+    #sec-setup .card ~ .card { display: none !important; }
     body.viewer-mode .admin-only,
     body.viewer-mode #sd-sel,
+    body.viewer-mode #sd-admin-r2,
+    body.viewer-mode #sd-out,
     body.viewer-mode nav button:first-child,
     body.viewer-mode details.help,
     body.viewer-mode button[data-act="slips"],
@@ -23,12 +26,11 @@
     body.viewer-mode #sec-setup.has-roster { display: block !important; }
     body.viewer-mode #sec-setup.has-roster .card:first-child { display: block !important; }
     body.viewer-mode #sec-setup.has-roster .card:first-child > *:not(h2):not(#plTable) { display: none !important; }
-    body.viewer-mode #sec-setup .card ~ .card { display: none !important; }
     body.viewer-mode #plTable input { border: none !important; background: transparent !important; padding: 4px !important; font-weight: 600; color: #111827 !important; pointer-events: none; }
     #sd-bar { max-width: 1100px; margin: 20px auto 28px; padding: 10px 12px; background: #fff; border: 1px solid #d1d5db; border-radius: 10px; color: #374151; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
-    .sd-row { display: flex; align-items: center; gap: 6px; width: 100%; flex-wrap: wrap; }
+    .sd-row { display: flex; align-items: center; gap: 6px; width: 100%; flex-wrap: nowrap; }
     .sd-right { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    #sd-bar select { padding: 6px 8px; border: 1px solid #0b5394; border-radius: 6px; font-size: 13px; font-weight: 600; color: #0b5394; background: #fff; max-width: 155px; }
+    #sd-bar select { padding: 6px 8px; border: 1px solid #0b5394; border-radius: 6px; font-size: 13px; font-weight: 600; color: #0b5394; background: #fff; max-width: 195px; }
     #sd-bar button { background: #0b5394; color: #fff; border: none; padding: 6px 8px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 12px; white-space: nowrap; }
     #sd-bar button.sec { background: #e8f0fa; color: #0b5394; }
     #sd-bar button.del-sd { background: #fff; color: #b3261e; border: 1px solid #b3261e; }
@@ -42,20 +44,26 @@
   const bar = document.createElement('div');
   bar.id = 'sd-bar';
   bar.innerHTML = `
-    <div class="sd-row">
+    <div class="sd-row" id="sd-r1">
       <span id="sd-lbl" style="font-weight:600;white-space:nowrap;">👀 Live-Ansicht</span>
+      <div class="sd-right">
+        <select id="sd-sel" title="SpinDay auswählen" style="display:none"></select>
+      </div>
+    </div>
+    <div class="sd-row" id="sd-admin-r2" style="display:none">
+      <button id="sd-new" type="button" class="sec"><svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-2px;margin-right:3px"><circle cx="13" cy="9" r="7" fill="#0b5394"/><path d="M8.5 14.5L3 20l2.5 2.5 5.5-5.5z" fill="#9a5b00"/></svg>New</button>
+      <button id="sd-del" type="button" class="del-sd">🗑 Delete</button>
+      <div class="sd-right">
+        <button id="sd-load-btn" type="button" class="sec">📂 Laden</button>
+        <button id="sd-save-btn" type="button" class="sec">💾 Sichern</button>
+      </div>
+    </div>
+    <div class="sd-row" id="sd-r3">
       <button id="sd-share" type="button" class="sec">🔗 Link</button>
       <button id="sd-poster" type="button" class="sec">🖨 Hallen-PDF</button>
       <div class="sd-right">
-        <select id="sd-sel" title="SpinDay auswählen" style="display:none"></select>
         <button id="sd-in" type="button">🔐 Spielleiter-Login</button>
-      </div>
-    </div>
-    <div class="sd-row" id="sd-admin-row" style="display:none">
-      <button id="sd-new" type="button" class="sec"><svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-2px;margin-right:3px"><circle cx="13" cy="9" r="7" fill="#0b5394"/><path d="M8.5 14.5L3 20l2.5 2.5 5.5-5.5z" fill="#9a5b00"/></svg>New SpinDay</button>
-      <button id="sd-del" type="button" class="del-sd">🗑 Delete SpinDay</button>
-      <div class="sd-right">
-        <button id="sd-out" type="button">Abmelden</button>
+        <button id="sd-out" type="button" style="display:none">Abmelden</button>
       </div>
     </div>
   `;
@@ -91,6 +99,15 @@
   document.getElementById('sd-new-no').addEventListener('click', () => { document.getElementById('sd-new-modal').style.display = 'none'; });
   document.getElementById('sd-del-no').addEventListener('click', () => { document.getElementById('sd-del-modal').style.display = 'none'; });
   document.getElementById('sd-share-ok').addEventListener('click', () => { document.getElementById('sd-share-modal').style.display = 'none'; });
+
+  document.getElementById('sd-save-btn').addEventListener('click', () => {
+    const b = Array.from(document.querySelectorAll('#sec-setup button')).find(x => x.textContent.includes('Datei sichern'));
+    if (b) b.click();
+  });
+  document.getElementById('sd-load-btn').addEventListener('click', () => {
+    const b = Array.from(document.querySelectorAll('#sec-setup button')).find(x => x.textContent.includes('Datei laden'));
+    if (b) b.click();
+  });
 
   const sdk = document.createElement('script');
   sdk.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/@supabase/supabase-js@2';
@@ -166,8 +183,9 @@
       document.body.classList.toggle('viewer-mode', !isAdmin);
       document.getElementById('sd-lbl').textContent = isAdmin ? '🛠️ Spielleiter:' : '👀 Live-Ansicht';
       document.getElementById('sd-in').style.display = isAdmin ? 'none' : 'inline-block';
+      document.getElementById('sd-out').style.display = isAdmin ? 'inline-block' : 'none';
       document.getElementById('sd-sel').style.display = isAdmin ? 'inline-block' : 'none';
-      document.getElementById('sd-admin-row').style.display = isAdmin ? 'flex' : 'none';
+      document.getElementById('sd-admin-r2').style.display = isAdmin ? 'flex' : 'none';
 
       if (!isAdmin) {
         const hasRounds = document.querySelectorAll('#roundsList details.round').length > 0;
@@ -306,7 +324,22 @@
     document.getElementById('sd-poster').addEventListener('click', () => {
       const shareUrl = location.origin + location.pathname + '?t=' + encodeURIComponent(tid);
       const logoEl = document.querySelector('header .logo');
-      const logoSrc = logoEl ? logoEl.src : 'icon-512.png';
+      let logoSrc = new URL('icon-512.png', location.href).href;
+      if (logoEl) {
+        if (logoEl.src && logoEl.src.startsWith('data:')) {
+          logoSrc = logoEl.src;
+        } else if (logoEl.complete && logoEl.naturalWidth > 0) {
+          try {
+            const c = document.createElement('canvas');
+            c.width = logoEl.naturalWidth;
+            c.height = logoEl.naturalHeight;
+            c.getContext('2d').drawImage(logoEl, 0, 0);
+            logoSrc = c.toDataURL('image/png');
+          } catch (e) {
+            logoSrc = new URL(logoEl.getAttribute('src') || 'icon-512.png', location.href).href;
+          }
+        }
+      }
       let svgCode = '';
       if (window.bwipjs) {
         try {
@@ -320,10 +353,9 @@
       }
       const w = window.open('', '_blank');
       if (!w) { alert('Bitte Pop-ups erlauben, um das PDF zu erstellen.'); return; }
-      w.document.write(`<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>SpinDay – ${tid}</title><style>@page{size:A4 portrait;margin:18mm;}body{font-family:"Segoe UI",Roboto,Arial,sans-serif;margin:0;color:#111827;text-align:center;}.hdr{background:#0b5394;color:#fff;padding:22px 26px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:20px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}.hdr img{height:76px;width:auto;}.hdr-txt{text-align:left;border-left:2px solid rgba(255,255,255,.4);padding-left:20px;}.hdr h1{margin:0;font-size:32px;letter-spacing:.5px;}.hdr p{margin:4px 0 0;font-size:17px;font-weight:600;opacity:.95;}.tname{margin:34px 0 10px;font-size:34px;font-weight:800;color:#0b5394;}.sub{font-size:19px;color:#374151;margin:0 0 28px;}.codebox{display:inline-block;padding:24px;border:3px solid #0b5394;border-radius:18px;background:#fff;}.codebox svg{width:270px;height:270px;display:block;}.url{margin-top:26px;font-size:15px;color:#374151;word-break:break-all;background:#f3f4f6;padding:12px 16px;border-radius:8px;display:inline-block;max-width:90%;}.foot{margin-top:34px;font-size:15px;color:#6b7280;}</style></head><body><div class="hdr"><img src="${logoSrc}" alt="SpinDay"><div class="hdr-txt"><h1>SpinDay</h1><p>Let´s SPIN with PASSION</p></div></div><div class="tname">${tid}</div><p class="sub">Live-Ergebnisse, Paarungen &amp; Rangliste direkt auf deinem Smartphone:</p><div class="codebox">${svgCode || '<p>QR-Code wird geladen...</p>'}</div><br><div class="url">${shareUrl}</div><div class="foot">QR-Code einfach mit der Smartphone-Kamera scannen oder Link im Browser öffnen.</div><script>window.onload=()=>setTimeout(()=>window.print(),300);</script></body></html>`);
+      w.document.write(`<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>SpinDay – ${tid}</title><style>@page{size:A4 portrait;margin:18mm;}body{font-family:"Segoe UI",Roboto,Arial,sans-serif;margin:0;color:#111827;text-align:center;}.hdr{background:#0b5394;color:#fff;padding:22px 26px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:20px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}.hdr img{height:76px;width:auto;display:block;}.hdr-txt{text-align:left;border-left:2px solid rgba(255,255,255,.4);padding-left:20px;}.hdr h1{margin:0;font-size:32px;letter-spacing:.5px;}.hdr p{margin:4px 0 0;font-size:17px;font-weight:600;opacity:.95;}.tname{margin:34px 0 10px;font-size:34px;font-weight:800;color:#0b5394;}.sub{font-size:19px;color:#374151;margin:0 0 28px;}.codebox{display:inline-block;padding:24px;border:3px solid #0b5394;border-radius:18px;background:#fff;}.codebox svg{width:270px;height:270px;display:block;}.url{margin-top:26px;font-size:15px;color:#374151;word-break:break-all;background:#f3f4f6;padding:12px 16px;border-radius:8px;display:inline-block;max-width:90%;}.foot{margin-top:34px;font-size:15px;color:#6b7280;}</style></head><body><div class="hdr"><img src="${logoSrc}" alt="SpinDay"><div class="hdr-txt"><h1>SpinDay</h1><p>Let´s SPIN with PASSION</p></div></div><div class="tname">${tid}</div><p class="sub">Live-Ergebnisse, Paarungen &amp; Rangliste direkt auf deinem Smartphone:</p><div class="codebox">${svgCode || '<p>QR-Code wird geladen...</p>'}</div><br><div class="url">${shareUrl}</div><div class="foot">QR-Code einfach mit der Smartphone-Kamera scannen oder Link im Browser öffnen.</div><script>window.onload=()=>setTimeout(()=>window.print(),300);</script></body></html>`);
       w.document.close();
     });
-
     let syncTimer = null;
     localStorage.setItem = (k, v) => {
       origSet(k, v);
