@@ -1,5 +1,5 @@
 // SpinDay – Offline-Cache. Bei neuer App-Version VERSION erhöhen.
-const VERSION = 'spinday-v51';
+const VERSION = 'spinday-v54';
 const FILES = ['./', './index.html', './cloud.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
