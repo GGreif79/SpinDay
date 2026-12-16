@@ -11,23 +11,22 @@
     body.viewer-mode #sd-sel,
     body.viewer-mode #sd-admin-r2,
     body.viewer-mode #sd-out,
-    body.viewer-mode nav button:first-child,
     body.viewer-mode details.help,
     body.viewer-mode button[data-act="slips"],
     body.viewer-mode .sets input,
     body.viewer-mode .mfoot button,
     body.viewer-mode button[data-act="edit"],
     body.viewer-mode button[data-act="save"],
-    body.viewer-mode #sec-setup .card,
-    body.viewer-mode #sec-setup input,
+    body.viewer-mode #sec-setup input:not(#plTable input),
     body.viewer-mode #sec-setup select,
+    body.viewer-mode #sec-setup label,
     body.viewer-mode #sec-setup button,
     body.viewer-mode #sec-setup .del,
-    body.viewer-mode #sec-setup .chk { display: none !important; }
-    body.viewer-mode #sec-setup.has-roster { display: block !important; }
-    body.viewer-mode #sec-setup.has-roster .card:first-child { display: block !important; }
-    body.viewer-mode #sec-setup.has-roster .card:first-child > *:not(h2):not(#plTable) { display: none !important; }
-    body.viewer-mode #plTable input { border: none !important; background: transparent !important; padding: 4px !important; font-weight: 600; color: #111827 !important; pointer-events: none; }
+    body.viewer-mode #sec-setup .chk,
+    body.viewer-mode #sec-setup th:last-child,
+    body.viewer-mode #sec-setup td:last-child { display: none !important; }
+    body.viewer-mode #sec-setup .card:first-child > *:not(h2):not(#plTable):not(.count):not(#plCount) { display: none !important; }
+    body.viewer-mode #plTable input { border: none !important; background: transparent !important; padding: 4px !important; font-weight: 600; color: #111827 !important; pointer-events: none; display: inline-block !important; }
     #sd-bar { max-width: 1100px; margin: 20px auto 28px; padding: 10px 12px; background: #fff; border: 1px solid #d1d5db; border-radius: 10px; color: #374151; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
     .sd-row { display: flex; align-items: center; gap: 6px; width: 100%; flex-wrap: nowrap; }
     .sd-right { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
@@ -207,15 +206,16 @@
       document.getElementById('sd-sel').style.display = isAdmin ? 'inline-block' : 'none';
       document.getElementById('sd-admin-r2').style.display = isAdmin ? 'flex' : 'none';
 
+      const navBtns = Array.from(document.querySelectorAll('nav button'));
+      const firstNav = navBtns.at(0);
+      const setupH2 = document.querySelector('#sec-setup .card:first-child h2');
+      if (firstNav) firstNav.textContent = isAdmin ? '1. Einstellungen' : '1. Teilnehmer';
+      if (setupH2) setupH2.textContent = isAdmin ? 'Turnier anlegen' : 'Teilnehmerliste';
+
       if (!isAdmin) {
         const hasRounds = document.querySelectorAll('#roundsList details.round').length > 0;
-        const setupSec = document.getElementById('sec-setup');
-        const navBtns = Array.from(document.querySelectorAll('nav button'));
-        if (hasRounds) {
-          if (setupSec) setupSec.classList.remove('has-roster');
-          if (navBtns.at(0) && navBtns.at(0).classList.contains('active') && navBtns.at(1)) navBtns.at(1).click();
-        } else if (setupSec) {
-          setupSec.classList.add('has-roster');
+        if (hasRounds && firstNav && firstNav.classList.contains('active') && navBtns.at(1)) {
+          navBtns.at(1).click();
         }
       }
     };
