@@ -5,7 +5,8 @@
   const css = document.createElement('style');
   css.textContent = `
     .hide-old-reset,
-    #sec-setup .card ~ .card { display: none !important; }
+    #sec-setup .card:nth-of-type(2),
+    #sec-setup .card ~ .card { display: none !important; visibility: hidden !important; height: 0 !important; overflow: hidden !important; margin: 0 !important; padding: 0 !important; }
     body.viewer-mode .admin-only,
     body.viewer-mode #sd-sel,
     body.viewer-mode #sd-admin-r2,
@@ -186,6 +187,10 @@
       return true;
     }
     const tag = () => {
+      document.querySelectorAll('.card, section > div').forEach(c => {
+        const h = c.querySelector('h2, h3');
+        if (h && (h.textContent || '').includes('Sichern & Laden')) c.classList.add('hide-old-reset');
+      });
       document.querySelectorAll('button').forEach(b => {
         const txt = b.textContent || '';
         if (txt.includes('Neues Turnier')) b.classList.add('hide-old-reset');
