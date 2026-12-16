@@ -79,10 +79,17 @@
   delModal.innerHTML = `<div class="sd-dialog"><h3 style="margin:0 0 8px;color:#b3261e;font-weight:800">Sicher?</h3><p id="sd-del-txt" style="margin:0 0 16px;color:#374151;line-height:1.4"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button id="sd-del-no" type="button" style="padding:8px 14px;border-radius:6px;border:1px solid #d1d5db;background:#f3f4f6">Abbrechen</button><button id="sd-del-yes" type="button" style="background:#b3261e;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:600">Löschen</button></div></div>`;
   document.body.appendChild(delModal);
 
+  const shareModal = document.createElement('div');
+  shareModal.id = 'sd-share-modal';
+  shareModal.className = 'sd-overlay';
+  shareModal.innerHTML = `<div class="sd-dialog"><h3 style="margin:0 0 8px;color:#0b5394;font-weight:800">Turnier Link kopiert!</h3><p id="sd-share-txt" style="margin:0 0 16px;color:#374151;font-size:13px;word-break:break-all;background:#f3f4f6;padding:8px;border-radius:6px"></p><div style="display:flex;justify-content:flex-end"><button id="sd-share-ok" type="button" style="background:#0b5394;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:600">OK</button></div></div>`;
+  document.body.appendChild(shareModal);
+
   document.getElementById('sd-in').addEventListener('click', () => { document.getElementById('sd-modal').style.display = 'flex'; });
   document.getElementById('sd-cls').addEventListener('click', () => { document.getElementById('sd-modal').style.display = 'none'; });
   document.getElementById('sd-new-no').addEventListener('click', () => { document.getElementById('sd-new-modal').style.display = 'none'; });
   document.getElementById('sd-del-no').addEventListener('click', () => { document.getElementById('sd-del-modal').style.display = 'none'; });
+  document.getElementById('sd-share-ok').addEventListener('click', () => { document.getElementById('sd-share-modal').style.display = 'none'; });
 
   const sdk = document.createElement('script');
   sdk.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/@supabase/supabase-js@2';
@@ -247,12 +254,9 @@
 
     document.getElementById('sd-share').addEventListener('click', async () => {
       const shareUrl = location.origin + location.pathname + '?t=' + encodeURIComponent(tid);
-      try {
-        await navigator.clipboard.writeText(shareUrl);
-        alert('Link kopiert:\n' + shareUrl);
-      } catch (e) {
-        prompt('Link zum Kopieren:', shareUrl);
-      }
+      try { await navigator.clipboard.writeText(shareUrl); } catch (e) {}
+      document.getElementById('sd-share-txt').textContent = shareUrl;
+      document.getElementById('sd-share-modal').style.display = 'flex';
     });
 
     localStorage.setItem = (k, v) => {
