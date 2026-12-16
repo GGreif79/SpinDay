@@ -6,6 +6,8 @@
   css.textContent = `
     .hide-old-reset { display: none !important; }
     body.viewer-mode .admin-only,
+    body.viewer-mode #sd-sel,
+    body.viewer-mode #sd-share,
     body.viewer-mode nav button:first-child,
     body.viewer-mode details.help,
     body.viewer-mode button[data-act="slips"],
@@ -39,11 +41,11 @@
   bar.id = 'sd-bar';
   bar.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-      <span id="sd-lbl">👀 Turnier:</span>
-      <select id="sd-sel" title="SpinDay auswählen"></select>
+      <span id="sd-lbl">👀 Live-Ansicht</span>
+      <select id="sd-sel" title="SpinDay auswählen" style="display:none"></select>
       <button id="sd-new" type="button" class="sec" style="display:none">+ New SpinDay</button>
       <button id="sd-del" type="button" class="del-sd" style="display:none">🗑 Delete SpinDay</button>
-      <button id="sd-share" type="button" class="sec">🔗 Link</button>
+      <button id="sd-share" type="button" class="sec" style="display:none">🔗 Link</button>
     </div>
     <div>
       <button id="sd-in" type="button">🔐 Spielleiter-Login</button>
@@ -77,7 +79,8 @@
   function start() {
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     const params = new URLSearchParams(location.search);
-    let tid = params.get('t') || localStorage.getItem('sd_active_tid') || 'Aktuelles-Turnier';
+    const urlTid = params.get('t');
+    let tid = urlTid || localStorage.getItem('sd_active_tid') || 'Aktuelles-Turnier';
     localStorage.setItem('sd_active_tid', tid);
 
     let isAdmin = false, syncing = false;
@@ -85,6 +88,11 @@
     const origRemove = localStorage.removeItem.bind(localStorage);
 
     const getNameInput = () => {
+      const sec = document.getElementById('sec-setup');
+      if (sec) {
+        const inp = sec.querySelector('input[type="text"]');
+        if (inp && !inp.closest('#plTable')) return inp;
+      }
       const inputs = document.querySelectorAll('main input:not([type="checkbox"]):not([type="number"])');
       for (const inp of inputs) {
         if (!inp.closest('#plTable') && !inp.closest('#sd-bar')) return inp;
@@ -92,13 +100,15 @@
       return null;
     };
 
-    function syncNameToSetupInput(name) {
+    function applyTitleValue(name) {
       const inp = getNameInput();
-      if (inp && name && name !== 'Aktuelles-Turnier' && inp.value !== name) {
-        inp.value = name;
-        inp.dispatchEvent(new Event('input', { bubbles: true }));
-        inp.dispatchEvent(new Event('change', { bubbles: true }));
-      }
+      if (!inp || !name || name === 'Aktuelles-Turnier') return false;
+      if (inp.value.trim() === name) return true;
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(inp, name);
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      inp.dispatchEvent(new Event('change', { bubbles: true }));
+      return true;
     }
 
     const tag = () => {
@@ -112,11 +122,13 @@
     const ui = () => {
       tag();
       document.body.classList.toggle('viewer-mode', !isAdmin);
-      document.getElementById('sd-lbl').textContent = isAdmin ? '🛠️ Admin:' : '👀 Turnier:';
+      document.getElementById('sd-lbl').textContent = isAdmin ? '🛠️ Admin:' : '👀 Live-Ansicht';
       document.getElementById('sd-in').style.display = isAdmin ? 'none' : 'inline-block';
       document.getElementById('sd-out').style.display = isAdmin ? 'inline-block' : 'none';
+      document.getElementById('sd-sel').style.display = isAdmin ? 'inline-block' : 'none';
       document.getElementById('sd-new').style.display = isAdmin ? 'inline-block' : 'none';
       document.getElementById('sd-del').style.display = isAdmin ? 'inline-block' : 'none';
+      document.getElementById('sd-share').style.display = isAdmin ? 'inline-block' : 'none';
 
       if (!isAdmin) {
         const hasRounds = document.querySelectorAll('#roundsList details.round').length > 0;
@@ -130,6 +142,7 @@
         }
       }
     };
+
     new MutationObserver(() => tag()).observe(document.body, { childList: true, subtree: true });
 
     let renameTimer = null;
@@ -157,6 +170,7 @@
     document.addEventListener('change', handleNameChange, true);
 
     async function loadTournamentList() {
+      if (!isAdmin) return;
       const { data } = await sb.from('turniere').select('id, updated_at').order('updated_at', { ascending: false });
       const sel = document.getElementById('sd-sel');
       const ids = new Set((data || []).map(r => r.id));
@@ -184,8 +198,7 @@
 
       const loaded = await down(false);
       if (!loaded && isAdmin) {
-        syncNameToSetupInput(tid);
-        await up();
+        await sb.from('turniere').upsert({ id: tid, daten: { _presetName: tid }, updated_at: new Date().toISOString() });
       }
       location.reload();
     }
@@ -242,7 +255,9 @@
       if (data && data.daten && Object.keys(data.daten).length > 0) {
         syncing = true;
         Object.keys(localStorage).forEach(k => { if (!k.startsWith('sb-') && k !== 'sd_active_tid') origRemove(k); });
-        Object.entries(data.daten).forEach(([k, v]) => origSet(k, v));
+        Object.entries(data.daten).forEach(([k, v]) => {
+          if (k !== '_presetName') origSet(k, v);
+        });
         syncing = false;
         if (rel) location.reload();
         return true;
@@ -253,7 +268,9 @@
     sb.channel('live').on('postgres_changes', { event: '*', schema: 'public', table: 'turniere', filter: 'id=eq.' + tid }, p => {
       if (!isAdmin && p.new && p.new.daten) {
         syncing = true;
-        Object.entries(p.new.daten).forEach(([k, v]) => origSet(k, v));
+        Object.entries(p.new.daten).forEach(([k, v]) => {
+          if (k !== '_presetName') origSet(k, v);
+        });
         syncing = false;
         location.reload();
       }
@@ -286,6 +303,13 @@
     (async () => {
       const { data: { session } } = await sb.auth.getSession();
       isAdmin = !!session;
+      if (!isAdmin && !urlTid) {
+        const { data } = await sb.from('turniere').select('id').order('updated_at', { ascending: false }).limit(1);
+        if (data && data[0]) {
+          tid = data[0].id;
+          origSet('sd_active_tid', tid);
+        }
+      }
       await loadTournamentList();
       ui();
       if (!isAdmin) {
@@ -293,16 +317,20 @@
         ui();
       } else {
         const inp = getNameInput();
-        if (inp && inp.value.trim() && tid === 'Aktuelles-Turnier') {
-          tid = inp.value.trim();
-          origSet('sd_active_tid', tid);
-          await sb.from('turniere').delete().eq('id', 'Aktuelles-Turnier');
-          await up();
-          await loadTournamentList();
-        } else {
-          syncNameToSetupInput(tid);
+        if (inp) {
+          if (!inp.value.trim() && tid !== 'Aktuelles-Turnier') {
+            applyTitleValue(tid);
+            await up();
+          } else if (inp.value.trim() && tid === 'Aktuelles-Turnier') {
+            tid = inp.value.trim();
+            origSet('sd_active_tid', tid);
+            await sb.from('turniere').delete().eq('id', 'Aktuelles-Turnier');
+            await up();
+            await loadTournamentList();
+          }
         }
       }
     })();
   }
 })();
+
