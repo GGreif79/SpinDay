@@ -25,13 +25,14 @@
     body.viewer-mode #sec-setup.has-roster .card:first-child { display: block !important; }
     body.viewer-mode #sec-setup.has-roster .card:first-child > *:not(h2):not(#plTable) { display: none !important; }
     body.viewer-mode #plTable input { border: none !important; background: transparent !important; padding: 4px !important; font-weight: 600; color: #111827 !important; pointer-events: none; }
-    #sd-bar { max-width: 1100px; margin: 20px auto 28px; padding: 10px 12px; background: #fff; border: 1px solid #d1d5db; border-radius: 10px; color: #374151; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
-    #sd-bar select { padding: 6px 8px; border: 1px solid #0b5394; border-radius: 6px; font-size: 13px; font-weight: 600; color: #0b5394; background: #fff; max-width: 165px; }
+    #sd-bar { max-width: 1100px; margin: 20px auto 28px; padding: 10px 12px; background: #fff; border: 1px solid #d1d5db; border-radius: 10px; color: #374151; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+    .sd-row { display: flex; align-items: center; gap: 6px; width: 100%; flex-wrap: wrap; }
+    .sd-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+    #sd-bar select { padding: 6px 8px; border: 1px solid #0b5394; border-radius: 6px; font-size: 13px; font-weight: 600; color: #0b5394; background: #fff; max-width: 190px; }
     #sd-bar button { background: #0b5394; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 12.5px; white-space: nowrap; }
     #sd-bar button.sec { background: #e8f0fa; color: #0b5394; }
     #sd-bar button.del-sd { background: #fff; color: #b3261e; border: 1px solid #b3261e; }
-    #sd-bar button#sd-out { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; margin-left: auto; }
-    #sd-bar button#sd-in { margin-left: auto; }
+    #sd-bar button#sd-out { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
     .sd-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 100000; align-items: center; justify-content: center; padding: 16px; }
     .sd-dialog { background: #fff; padding: 20px; border-radius: 10px; width: 100%; max-width: 350px; box-shadow: 0 10px 25px rgba(0,0,0,.25); }
     .sd-dialog input { display: block !important; width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
@@ -41,13 +42,21 @@
   const bar = document.createElement('div');
   bar.id = 'sd-bar';
   bar.innerHTML = `
-    <span id="sd-lbl" style="font-weight:600;">👀 Live-Ansicht</span>
-    <select id="sd-sel" title="SpinDay auswählen" style="display:none"></select>
-    <button id="sd-new" type="button" class="sec" style="display:none"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px;margin-right:4px"><circle cx="13" cy="9" r="7" fill="#0b5394"/><path d="M8.5 14.5L3 20l2.5 2.5 5.5-5.5z" fill="#9a5b00"/></svg>New SpinDay</button>
-    <button id="sd-del" type="button" class="del-sd" style="display:none">🗑 Delete SpinDay</button>
-    <button id="sd-share" type="button" class="sec" style="display:none">🔗 Link</button>
-    <button id="sd-in" type="button">🔐 Spielleiter-Login</button>
-    <button id="sd-out" type="button" style="display:none">Abmelden</button>
+    <div class="sd-row">
+      <span id="sd-lbl" style="font-weight:600;">👀 Live-Ansicht</span>
+      <div class="sd-right">
+        <select id="sd-sel" title="SpinDay auswählen" style="display:none"></select>
+        <button id="sd-share" type="button" class="sec" style="display:none">🔗 Link</button>
+        <button id="sd-in" type="button">🔐 Spielleiter-Login</button>
+      </div>
+    </div>
+    <div class="sd-row" id="sd-admin-row" style="display:none">
+      <button id="sd-new" type="button" class="sec"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px;margin-right:4px"><circle cx="13" cy="9" r="7" fill="#0b5394"/><path d="M8.5 14.5L3 20l2.5 2.5 5.5-5.5z" fill="#9a5b00"/></svg>New SpinDay</button>
+      <button id="sd-del" type="button" class="del-sd">🗑 Delete SpinDay</button>
+      <div class="sd-right">
+        <button id="sd-out" type="button">Abmelden</button>
+      </div>
+    </div>
   `;
   const mainEl = document.querySelector('main');
   if (mainEl) mainEl.appendChild(bar); else document.body.appendChild(bar);
@@ -79,7 +88,6 @@
   sdk.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/@supabase/supabase-js@2';
   sdk.onload = start;
   document.head.appendChild(sdk);
-
   function start() {
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     const params = new URLSearchParams(location.search);
@@ -128,24 +136,23 @@
       document.body.classList.toggle('viewer-mode', !isAdmin);
       document.getElementById('sd-lbl').textContent = isAdmin ? '🛠️ Spielleiter:' : '👀 Live-Ansicht';
       document.getElementById('sd-in').style.display = isAdmin ? 'none' : 'inline-block';
-      document.getElementById('sd-out').style.display = isAdmin ? 'inline-block' : 'none';
       document.getElementById('sd-sel').style.display = isAdmin ? 'inline-block' : 'none';
-      document.getElementById('sd-new').style.display = isAdmin ? 'inline-block' : 'none';
-      document.getElementById('sd-del').style.display = isAdmin ? 'inline-block' : 'none';
       document.getElementById('sd-share').style.display = isAdmin ? 'inline-block' : 'none';
+      document.getElementById('sd-admin-row').style.display = isAdmin ? 'flex' : 'none';
 
       if (!isAdmin) {
         const hasRounds = document.querySelectorAll('#roundsList details.round').length > 0;
         const setupSec = document.getElementById('sec-setup');
-        const navBtns = document.querySelectorAll('nav button');
+        const navBtns = Array.from(document.querySelectorAll('nav button'));
         if (hasRounds) {
           if (setupSec) setupSec.classList.remove('has-roster');
-          if (navBtns[0] && navBtns[0].classList.contains('active') && navBtns[1]) navBtns[1].click();
+          if (navBtns.at(0) && navBtns.at(0).classList.contains('active') && navBtns.at(1)) navBtns.at(1).click();
         } else if (setupSec) {
           setupSec.classList.add('has-roster');
         }
       }
     };
+
     new MutationObserver(() => tag()).observe(document.body, { childList: true, subtree: true });
 
     let renameTimer = null;
@@ -176,7 +183,8 @@
       if (!isAdmin) return;
       const { data } = await sb.from('turniere').select('id, updated_at').order('updated_at', { ascending: false });
       const sel = document.getElementById('sd-sel');
-      const ids = new Set((data || []).map(r => r.id));
+      const rows = Array.isArray(data) ? data : new Array();
+      const ids = new Set(rows.map(r => r.id));
       ids.add(tid);
       sel.innerHTML = '';
       ids.forEach(id => {
@@ -187,7 +195,6 @@
         sel.appendChild(opt);
       });
     }
-
     async function switchTournament(newId) {
       tid = newId;
       origSet('sd_active_tid', tid);
@@ -233,7 +240,8 @@
       const currentName = document.getElementById('sd-sel').value || tid;
       await sb.from('turniere').delete().eq('id', currentName);
       const { data } = await sb.from('turniere').select('id').order('updated_at', { ascending: false }).limit(1);
-      const nextId = (data && data[0]) ? data[0].id : 'Aktuelles-Turnier';
+      const firstRow = Array.isArray(data) ? data.at(0) : null;
+      const nextId = firstRow ? firstRow.id : 'Aktuelles-Turnier';
       await switchTournament(nextId);
     });
 
@@ -316,8 +324,9 @@
       isAdmin = !!session;
       if (!isAdmin && !urlTid) {
         const { data } = await sb.from('turniere').select('id').order('updated_at', { ascending: false }).limit(1);
-        if (data && data[0]) {
-          tid = data[0].id;
+        const firstRow = Array.isArray(data) ? data.at(0) : null;
+        if (firstRow) {
+          tid = firstRow.id;
           origSet('sd_active_tid', tid);
         }
       }
