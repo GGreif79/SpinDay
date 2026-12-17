@@ -206,6 +206,8 @@
         if (txt.includes('Nächste Runde') || txt.includes('Letzte Runde') || txt.includes('Ergebniszettel')) b.classList.add('admin-only');
       });
     };
+    
+let autoSwitched = false;
 
     const ui = () => {
       tag();
@@ -256,10 +258,12 @@
           } else if (msg) {
             msg.remove();
           }
-        });
-        if (hasRounds && firstNav && firstNav.classList.contains('active') && navBtns.at(1)) {
-          navBtns.at(1).click();
-        }
+        })
+           if (hasRounds && !autoSwitched && firstNav && firstNav.classList.contains('active') && navBtns.at(1)) {
+       autoSwitched = true;
+       navBtns.at(1).click();
+     }
+
       } else {
         document.body.classList.remove('not-started');
       }
