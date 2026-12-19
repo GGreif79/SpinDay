@@ -275,28 +275,37 @@ let autoSwitched = false;
       uiTimer = setTimeout(ui, 60);
     }).observe(document.body, { childList: true, subtree: true });
 
-    let renameTimer = null;
-    const handleNameChange = e => {
-      if (!isAdmin || syncing) return;
+    let renaming = false;
+    const handleNameChange = async e => {
+      if (!isAdmin || syncing || renaming) return;
       const inp = getNameInput();
-      if (e.target === inp) {
-        const clean = inp.value.trim();
-        if (!clean || clean === tid) return;
-        clearTimeout(renameTimer);
-        renameTimer = setTimeout(async () => {
-          const oldTid = tid;
-          tid = clean;
-          origSet('sd_active_tid', tid);
-          const url = new URL(location.href);
-          url.searchParams.set('t', tid);
-          history.replaceState(null, '', url.toString());
-          await sb.from('turniere').delete().eq('id', oldTid);
-          await up();
-          await loadTournamentList();
-        }, 600);
+      if (!inp || e.target !== inp) return;
+      const clean = inp.value.trim();
+      if (!clean || clean === tid) return;
+      renaming = true;
+      try {
+        const { data: exists, error: chkErr } = await sb.from('turniere').select('id').eq('id', clean).maybeSingle();
+        if (chkErr) { sdWarn('Umbenennen fehlgeschlagen: ' + chkErr.message); return; }
+        if (exists) {
+          alert('Ein Turnier mit dem Namen „' + clean + '“ gibt es bereits. Bitte anderen Namen wählen.');
+          if (tid !== 'Aktuelles-Turnier') applyTitleValue(tid);
+          return;
+        }
+        const oldTid = tid;
+        tid = clean;
+        if (!(await up())) { tid = oldTid; return; }
+        origSet('sd_active_tid', tid);
+        const url = new URL(location.href);
+        url.searchParams.set('t', tid);
+        history.replaceState(null, '', url.toString());
+        const { error: delErr } = await sb.from('turniere').delete().eq('id', oldTid);
+        if (delErr) sdWarn('Alter Turniername konnte nicht entfernt werden: ' + delErr.message);
+        await loadTournamentList();
+      } finally {
+        renaming = false;
       }
     };
-    document.addEventListener('input', handleNameChange, true);
+    // nur 'change' = Feld verlassen oder Enter, nicht bei jedem Tastendruck
     document.addEventListener('change', handleNameChange, true);
 
     document.addEventListener('change', e => {
@@ -436,19 +445,30 @@ let autoSwitched = false;
       if (isAdmin && !syncing && !k.startsWith('sb-') && k !== 'sd_active_tid') {
         clearTimeout(syncTimer);
         syncTimer = setTimeout(async () => {
-          const loadedName = extractStoredName();
-          if (loadedName && loadedName !== tid) {
-            tid = loadedName;
-            origSet('sd_active_tid', tid);
-            const url = new URL(location.href);
-            url.searchParams.set('t', tid);
-            history.replaceState(null, '', url.toString());
-          }
+          if (renaming) return;
           await up();
-          await loadTournamentList();
         }, 200);
       }
     };
+
+    function sdWarn(msg) {
+      let box = document.getElementById('sd-warn');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'sd-warn';
+        box.setAttribute('role', 'alert');
+        box.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;max-width:92%;background:#b91c1c;color:#fff;padding:10px 14px;border-radius:8px;font-weight:700;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer';
+        box.title = 'Zum Schließen antippen';
+        box.addEventListener('click', () => { box.style.display = 'none'; });
+        document.body.appendChild(box);
+      }
+      box.textContent = '⚠ ' + msg;
+      box.style.display = 'block';
+    }
+    function sdWarnClear() {
+      const box = document.getElementById('sd-warn');
+      if (box) box.style.display = 'none';
+    }
 
     async function up() {
       const snap = {};
@@ -456,7 +476,18 @@ let autoSwitched = false;
         const k = localStorage.key(i);
         if (!k.startsWith('sb-') && k !== 'sd_active_tid') snap[k] = localStorage.getItem(k);
       }
-      await sb.from('turniere').upsert({ id: tid, daten: snap, updated_at: new Date().toISOString() });
+      try {
+        const { error } = await sb.from('turniere').upsert({ id: tid, daten: snap, updated_at: new Date().toISOString() });
+        if (error) {
+          sdWarn('Speichern in der Cloud fehlgeschlagen: ' + error.message);
+          return false;
+        }
+      } catch (e) {
+        sdWarn('Speichern fehlgeschlagen – keine Internetverbindung? Daten bleiben auf diesem Gerät.');
+        return false;
+      }
+      sdWarnClear();
+      return true;
     }
 
     async function down(rel) {
@@ -474,7 +505,10 @@ let autoSwitched = false;
       return false;
     }
 
-    sb.channel('live').on('postgres_changes', { event: '*', schema: 'public', table: 'turniere', filter: 'id=eq.' + tid }, p => {
+    let liveCh = null;
+    function subscribeLive() {
+      if (liveCh) sb.removeChannel(liveCh);
+      liveCh = sb.channel('live-' + tid).on('postgres_changes', { event: '*', schema: 'public', table: 'turniere', filter: 'id=eq.' + tid }, p => {
       if (!isAdmin && p.new && p.new.daten) {
         syncing = true;
         Object.entries(p.new.daten).forEach(([k, v]) => {
@@ -484,6 +518,7 @@ let autoSwitched = false;
         location.reload();
       }
     }).subscribe();
+    }
 
     document.getElementById('sd-go').addEventListener('click', async () => {
       const email = document.getElementById('sd-mail').value.trim();
@@ -522,6 +557,7 @@ let autoSwitched = false;
       }
       await loadTournamentList();
       ui();
+      subscribeLive();
       if (!isAdmin) {
         const before = JSON.stringify(localStorage);
         await down(false);
