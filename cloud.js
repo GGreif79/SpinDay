@@ -259,11 +259,14 @@
     
 let autoSwitched = false;
 
+    let sessionKnown = false;
+    const setTxt = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
     const ui = () => {
       tag();
+      if (!sessionKnown) return;
       document.body.classList.toggle('viewer-mode', !isAdmin);
       if (localStorage.getItem('sd_mode') !== (isAdmin ? 'admin' : 'viewer')) origSet('sd_mode', isAdmin ? 'admin' : 'viewer');
-      document.getElementById('sd-lbl').textContent = isAdmin ? '🛠️ Spielleiter:' : '👀 Live-Ansicht';
+      setTxt(document.getElementById('sd-lbl'), isAdmin ? '🛠️ Spielleiter:' : '👀 Live-Ansicht');
       document.getElementById('sd-in').style.display = isAdmin ? 'none' : 'inline-block';
       document.getElementById('sd-out').style.display = isAdmin ? 'inline-block' : 'none';
       document.getElementById('sd-sel').style.display = isAdmin ? 'inline-block' : 'none';
@@ -272,8 +275,8 @@ let autoSwitched = false;
       const navBtns = Array.from(document.querySelectorAll('nav button'));
       const firstNav = navBtns.at(0);
       const setupH2 = document.querySelector('#view-setup .card:first-child h2');
-      if (firstNav) firstNav.textContent = isAdmin ? '1. Einstellungen' : '1. Teilnehmer';
-      if (setupH2) setupH2.textContent = isAdmin ? 'Turnier anlegen' : 'Teilnehmerliste';
+      setTxt(firstNav, isAdmin ? '1. Einstellungen' : '1. Teilnehmer');
+      setTxt(setupH2, isAdmin ? 'Turnier anlegen' : 'Teilnehmerliste');
 
       const plTbl = document.getElementById('plTable');
       const card1 = document.querySelector('#view-setup .card:first-child');
@@ -593,9 +596,11 @@ let autoSwitched = false;
         }
         const at = new Date().toISOString();
         lastSentAt = at;
-        const { error } = await sb.from('turniere').upsert({ id: tid, daten: snap, updated_at: at });
+        const { data: saved, error } = await sb.from('turniere').upsert({ id: tid, daten: snap, updated_at: at }).select('updated_at').maybeSingle();
         if (error) throw error;
-        markSynced(at);
+        const realAt = (saved && saved.updated_at) || at;
+        lastSentAt = realAt;
+        markSynced(realAt);
         pending = false;
         sdWarnClear();
         return true;
@@ -643,7 +648,7 @@ let autoSwitched = false;
           if (k !== '_presetName') origSet(k, v);
         });
         syncing = false;
-        if (rel) location.reload();
+        if (rel) safeReload();
         updateInfo();
         return true;
       }
@@ -671,13 +676,26 @@ let autoSwitched = false;
       }
       el.textContent = '· ' + txt;
     }
+    function reloadAllowed() {
+      const now = Date.now();
+      let list = [];
+      try { list = JSON.parse(sessionStorage.getItem('sd_reloads') || '[]').filter(t => now - t < 30000); } catch (e) {}
+      if (list.length >= 3) {
+        sdWarn('Automatisches Aktualisieren pausiert. Bitte Seite manuell neu laden.');
+        return false;
+      }
+      list.push(now);
+      try { sessionStorage.setItem('sd_reloads', JSON.stringify(list)); } catch (e) {}
+      return true;
+    }
+    function safeReload() { if (reloadAllowed()) location.reload(); }
     function softReload() {
       try {
         const nav = document.querySelector('nav button.active');
         const open = Array.from(document.querySelectorAll('#roundsList details.round')).map(d => d.open);
         sessionStorage.setItem('sd_view', JSON.stringify({ y: window.scrollY, view: nav ? nav.dataset.view : null, open }));
       } catch (e) {}
-      location.reload();
+      safeReload();
     }
     function restoreView() {
       let v = null;
@@ -771,6 +789,7 @@ let autoSwitched = false;
     (async () => {
       const { data: { session } } = await sb.auth.getSession();
       isAdmin = !!session;
+      sessionKnown = true;
       if (!isAdmin && !urlTid) {
         const { data } = await sb.from('turniere').select('id').order('updated_at', { ascending: false }).limit(1);
         const firstRow = Array.isArray(data) ? data.at(0) : null;
