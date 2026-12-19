@@ -162,11 +162,21 @@
 
   const sdk = document.createElement('script');
   sdk.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/@supabase/supabase-js@2';
+  // Falls Supabase zu lange lädt: als Zuschauer einblenden, nie die Spielleiter-Ansicht zeigen
+  function revealAsViewer() {
+    const h = document.documentElement;
+    if (!h.classList.contains('sd-pending')) return;
+    document.body.classList.add('viewer-mode');
+    const n0 = document.querySelector('nav button');
+    if (n0 && n0.textContent !== '1. Teilnehmer') n0.textContent = '1. Teilnehmer';
+    h.classList.remove('sd-pending');
+  }
+  setTimeout(revealAsViewer, 6000);
   let started = false;
   const runStart = () => { updateNet(); if (!started && window.supabase) { started = true; start(); } };
   sdk.onload = runStart;
   sdk.onerror = () => {
-    document.documentElement.classList.remove('sd-pending');
+    revealAsViewer();
     updateNet();
     const retry = () => {
       window.removeEventListener('online', retry);
@@ -303,9 +313,10 @@ let autoSwitched = false;
         });
       }
 
-      if (!isAdmin) {
+      {
+        // Hinweis "Noch kein Turnier gestartet" – für Zuschauer UND Spielleiter
         const hasRounds = document.querySelectorAll('#roundsList details.round').length > 0;
-        document.body.classList.toggle('not-started', !hasRounds);
+        document.body.classList.toggle('not-started', !hasRounds && !isAdmin);
         ['#view-rounds .card', '#view-table .card'].forEach(sel => {
           const box = document.querySelector(sel);
           if (!box) return;
@@ -326,13 +337,11 @@ let autoSwitched = false;
             msg.remove();
           }
         })
-           if (hasRounds && !autoSwitched && firstNav && firstNav.classList.contains('active') && navBtns.at(1)) {
+           if (!isAdmin && hasRounds && !autoSwitched && firstNav && firstNav.classList.contains('active') && navBtns.at(1)) {
        autoSwitched = true;
        navBtns.at(1).click();
      }
 
-      } else {
-        document.body.classList.remove('not-started');
       }
     };
     let uiTimer = null;
