@@ -166,6 +166,7 @@
   const runStart = () => { updateNet(); if (!started && window.supabase) { started = true; start(); } };
   sdk.onload = runStart;
   sdk.onerror = () => {
+    document.documentElement.classList.remove('sd-pending');
     updateNet();
     const retry = () => {
       window.removeEventListener('online', retry);
@@ -275,6 +276,7 @@ let autoSwitched = false;
     const ui = () => {
       tag();
       if (!sessionKnown) return;
+      document.documentElement.classList.remove('sd-pending');
       document.body.classList.toggle('viewer-mode', !isAdmin);
       if (localStorage.getItem('sd_mode') !== (isAdmin ? 'admin' : 'viewer')) origSet('sd_mode', isAdmin ? 'admin' : 'viewer');
       setTxt(document.getElementById('sd-lbl'), isAdmin ? '🛠️ Spielleiter:' : '👀 Live-Ansicht');
