@@ -189,7 +189,7 @@
 <script>
   // SpinDay: Bis der Login-Status geklärt ist, nichts anzeigen (verhindert Flackern Spielleiter/Zuschauer)
   try { if (localStorage.getItem('sd_mode') !== 'admin') document.documentElement.classList.add('sd-pending'); } catch (e) {}
-  setTimeout(function () { document.documentElement.classList.remove('sd-pending'); }, 4000);
+  setTimeout(function () { document.documentElement.classList.remove('sd-pending'); }, 15000); // letzte Notbremse
 </script>
 </head>
 <body>
