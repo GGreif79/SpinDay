@@ -213,7 +213,10 @@
   .slip + .slip { border-top:none; }
   .slip .stop { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; }
   .slip .stisch, .slip .srunde { font-size:15pt; font-weight:700; color:var(--blue); white-space:nowrap; }
-  .slip .srunde { text-align:right; }
+  .slip .srunde { text-align:right; line-height:1.1; }
+  .mhead .bo { font-size:.78em; font-weight:600; color:#0b5394; background:rgba(11,83,148,.1); border-radius:999px; padding:2px 8px; white-space:nowrap; }
+  @media (prefers-color-scheme: dark) { .mhead .bo { color:#9ecbff; background:rgba(158,203,255,.15); } }
+  .slip .srunde small { display:block; font-size:10pt; font-weight:600; color:#374151; }
   .slip .smid { display:flex; align-items:center; gap:2.5mm; font-size:15.5pt; font-weight:800; color:var(--blue); white-space:nowrap; }
   .slip .smid svg { width:11mm; height:11mm; }
   .slip table { width:100%; border-collapse:collapse; table-layout:fixed; }
@@ -344,13 +347,31 @@
           </select>
         </div>
         <div>
-          <label for="tSets">Gewinnsätze pro Spiel</label>
+          <label for="tSets" id="lSets">Gewinnsätze pro Spiel</label>
           <select id="tSets">
             <option value="1">1 (Best of 1 – ein Satz)</option>
             <option value="2">2 (Best of 3)</option>
             <option value="3" selected>3 (Best of 5)</option>
             <option value="4">4 (Best of 7)</option>
           </select>
+        </div>
+        <div id="wSetsKO" class="hidden">
+          <label for="tSetsKO">Gewinnsätze KO-Runde</label>
+          <select id="tSetsKO">
+            <option value="1">1 (Best of 1 – ein Satz)</option>
+            <option value="2">2 (Best of 3)</option>
+            <option value="3" selected>3 (Best of 5)</option>
+            <option value="4">4 (Best of 7)</option>
+          </select>
+        </div>
+        <div id="wSetsFin" class="hidden">
+          <label for="tSetsFin">Finale abweichend</label>
+          <select id="tSetsFin">
+            <option value="0" selected>Wie KO-Runde</option>
+            <option value="3">Best of 5</option>
+            <option value="4">Best of 7</option>
+          </select>
+          <div class="rbar" id="setsHint" aria-live="polite"></div>
         </div>
         <div id="wThird" class="hidden">
           <label for="tThird">Spiel um Platz 3</label>
@@ -377,6 +398,7 @@
           <label for="tTables">Anzahl Tische</label>
           <input type="number" id="tTables" min="1" inputmode="numeric" placeholder="leer = unbegrenzt">
           <div class="rbar" id="tableHint" aria-live="polite"></div>
+          <div class="rbar" id="durHint" aria-live="polite"></div>
         </div>
       </div>
 
@@ -436,7 +458,7 @@
       <ul>
         <li><b>Turniermodus</b> wählen: <b>Schweizer System</b> oder <b>KO-System</b> (Turnierbaum). Je nach Modus erscheinen nur die passenden Felder.</li>
         <li>Schweizer System: Anzahl Runden, Gewinnsätze (Best of 1/3/5/7), Wertungsreihenfolge und Auslosung für Runde 1 wählen.</li>
-        <li>KO-System: Setzliste/Auslosung, Gewinnsätze und „Spiel um Platz 3“ wählen. Die Größe des Turnierbaums und die Freilose berechnet die App selbst.</li>
+        <li>KO-System: Setzliste/Auslosung, Gewinnsätze (optional abweichend fürs Finale) und „Spiel um Platz 3“ wählen. Die Größe des Turnierbaums und die Freilose berechnet die App selbst.</li>
         <li>Direkt unter „Anzahl Runden“ zeigt die App bei jeder Eingabe Minimum, sinnvollen Bereich und Maximum: <b>grün</b> = passt, <b>orange</b> = riskant oder wenig aussagekräftig, <b>rot</b> = nicht möglich ohne gleiche Paarung.</li>
         <li><b>„Turnier starten“</b> lost Runde 1 aus. Danach sind Teilnehmer und Einstellungen gesperrt.</li>
       </ul>
@@ -639,9 +661,13 @@ const Core = (() => {
     for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
     return arr;
   }
+  // Gewinnsätze je Phase: Gruppe/Schweizer System = setsToWin, KO-Runde, Finale (0 = wie KO)
+  function koStw(st) { const s = st.settings; return s.mode === 'group' ? (s.setsKO || s.setsToWin) : s.setsToWin; }
+  function finStw(st) { return st.settings.setsFinal || koStw(st); }
+  function matchStw(m) { return m.stw || Math.max(1, Math.round(((m.raw || []).length + 1) / 2)); }
   function build(pairs, bye, setsToWin) {
     const n = 2 * setsToWin - 1;
-    const ms = pairs.map(([a, b]) => ({ a, b, raw: Array(n).fill(''), result: null, locked: false, table: null, printed: false, played: false }));
+    const ms = pairs.map(([a, b]) => ({ a, b, stw: setsToWin, raw: Array(n).fill(''), result: null, locked: false, table: null, printed: false, played: false }));
     if (bye !== null) ms.push({ a: bye, b: null, raw: [], result: null, locked: true });
     return ms;
   }
@@ -690,7 +716,7 @@ const Core = (() => {
     return o;
   }
   function newGame(a, b, setsToWin, extra) {
-    return Object.assign({ a, b, raw: Array(2 * setsToWin - 1).fill(''), result: null, locked: false, table: null, printed: false, played: false }, extra || {});
+    return Object.assign({ a, b, stw: setsToWin, raw: Array(2 * setsToWin - 1).fill(''), result: null, locked: false, table: null, printed: false, played: false }, extra || {});
   }
   function koFirstRound(state) {
     const ids = state.players.map(p => p.id), n = ids.length, size = koSize(n), draw = state.settings.draw;
@@ -702,7 +728,7 @@ const Core = (() => {
     for (let i = 0; i < size; i += 2) {
       const a = seeds[pos[i] - 1], b = seeds[pos[i + 1] - 1];
       if (b === undefined) round.push({ a, b: null, raw: [], result: null, locked: true });
-      else round.push(newGame(a, b, state.settings.setsToWin));
+      else round.push(newGame(a, b, size === 2 ? finStw(state) : koStw(state)));
     }
     return round;
   }
@@ -710,11 +736,11 @@ const Core = (() => {
   function winnerOf(m) { if (!m || m.a == null) return null; if (m.b === null) return m.a; if (!isDone(m)) return null; return m.result.sa > m.result.sb ? m.a : m.b; }
   function loserOf(m) { if (!m || m.b === null || !isDone(m)) return null; return m.result.sa > m.result.sb ? m.b : m.a; }
   function koNext(state) {
-    const R = state.rounds, last = R[R.length - 1], stw = state.settings.setsToWin;
+    const R = state.rounds, last = R[R.length - 1], stw = koStw(state);
     const main = last.filter(m => !m.p3);
     if (main.length < 2 || !main.every(isDone)) return null;
-    const round = [];
-    for (let i = 0; i < main.length; i += 2) round.push(newGame(winnerOf(main[i]), winnerOf(main[i + 1]), stw));
+    const round = [], fin = main.length === 2;
+    for (let i = 0; i < main.length; i += 2) round.push(newGame(winnerOf(main[i]), winnerOf(main[i + 1]), fin ? finStw(state) : stw));
     if (round.length === 1 && state.settings.third && main.every(m => m.b !== null))
       round.push(newGame(loserOf(main[0]), loserOf(main[1]), stw, { p3: true }));
     return round;
@@ -794,10 +820,14 @@ const Core = (() => {
     return pairs;
   }
   function koFromGroups(state) {
-    const G = state.settings.groups, adv = state.settings.adv, stw = state.settings.setsToWin;
+    const G = state.settings.groups, adv = state.settings.adv;
     if (!(state.rounds[0] || []).every(isDone)) return null;
     const t = []; for (let g = 0; g < G; g++) t.push(groupTable(state, g));
-    return koGroupPairs(G, adv).map(([x, y]) => newGame(t[x[0]][x[1] - 1].id, t[y[0]][y[1] - 1].id, stw));
+    const pairs = koGroupPairs(G, adv), stw = pairs.length === 1 ? finStw(state) : koStw(state);
+    const round = pairs.map(([x, y]) => newGame(t[x[0]][x[1] - 1].id, t[y[0]][y[1] - 1].id, stw));
+    // Sonderfall 2 Gruppen, 1 Aufsteiger: Spiel um Platz 3 zwischen den beiden Gruppenzweiten
+    if (pairs.length === 1 && state.settings.third && t[0][1] && t[1][1]) round.push(newGame(t[0][1].id, t[1][1].id, koStw(state), { p3: true }));
+    return round;
   }
 
   function koRanking(state) {
@@ -822,7 +852,7 @@ const Core = (() => {
     return list;
   }
 
-  return { parseSet, evalMatch, computeStats, ranking, nextRound, maxRounds, safeRounds, recRange, CRITERIA,
+  return { koStw, finStw, matchStw, parseSet, evalMatch, computeStats, ranking, nextRound, maxRounds, safeRounds, recRange, CRITERIA,
     koSize, koRounds, koFirstRound, koNext, koRoundName, koRanking, winnerOf, loserOf,
     GL, snakeGroups, groupAssign, groupRound, groupTable, groupDone, koGroupPairs, koFromGroups };
 })();
@@ -840,7 +870,7 @@ const Core = (() => {
 
   function emptyState() {
     return { name: '', players: [], rounds: [], started: false, draft: [], listDone: false,
-      settings: { mode: 'swiss', useTTR: false, rounds: 5, setsToWin: 3, tieMode: 'bhz', firstRound: 'seed', draw: 'seed', third: true, tables: 0,
+      settings: { mode: 'swiss', useTTR: false, rounds: 5, setsToWin: 3, setsKO: 3, setsFinal: 0, tieMode: 'bhz', firstRound: 'seed', draw: 'seed', third: true, tables: 0,
         groups: 2, adv: 2, gdraw: 'snake', gman: {} } };
   }
   const isKO = () => state.settings.mode === 'ko';
@@ -889,6 +919,7 @@ const Core = (() => {
     document.querySelectorAll('main section').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
     if (v === 'rounds') renderRounds();
     if (v === 'table') renderTable();
+    if (v === 'setup' && state.started) { $('tSetsKO').disabled = !koSetsOpen(); $('tSetsFin').disabled = !finSetsOpen(); updateSetsHint(); updateDurHint(); }
     window.scrollTo(0, 0);
   }
 
@@ -1007,7 +1038,8 @@ const Core = (() => {
     else games = modeNow() === 'ko' ? Core.koSize(Math.max(n, 2)) / 2 - (Core.koSize(Math.max(n, 2)) - n) : Math.floor(n / 2);
     games = Math.max(0, games);
     if (modeNow() === 'group' && (!state.started || state.rounds.length === 1)) {
-      const sim = Math.floor((state.started ? state.players.length : n) / 2);
+      const G = state.started ? state.settings.groups : parseInt($('tGroups').value, 10);
+      const sim = groupSizesNow(state.started ? state.players.length : n, G).reduce((t, k) => t + Math.floor(k / 2), 0);
       if (sim > lim) { el.className = 'rbar warn'; el.innerHTML = '⏳ ' + lim + ' Tische · Gruppenphase: bis zu ' + sim + ' Spiele gleichzeitig möglich → Rest <b>wartet</b> und wird automatisch aufgerufen'; }
       else { el.className = 'rbar ok'; el.innerHTML = '✔ ' + lim + ' Tische · Gruppenphase: bis zu ' + sim + ' Spiele gleichzeitig'; }
       return;
@@ -1023,11 +1055,85 @@ const Core = (() => {
     $('wFirst').classList.toggle('hidden', ko || grp);
     $('wDraw').classList.toggle('hidden', !ko);
     $('wThird').classList.toggle('hidden', !(ko || grp));
-    ['wGroups', 'wAdv', 'wGdraw'].forEach(id => $(id).classList.toggle('hidden', !grp));
+    ['wGroups', 'wAdv', 'wGdraw', 'wSetsKO'].forEach(id => $(id).classList.toggle('hidden', !grp));
+    $('wSetsFin').classList.toggle('hidden', !(ko || grp));
+    const ls = grp ? 'Gewinnsätze Gruppenphase' : (ko ? 'Gewinnsätze KO-Runde' : 'Gewinnsätze pro Spiel');
+    if ($('lSets').textContent !== ls) $('lSets').textContent = ls;
     const nb = document.querySelector('nav button[data-view="table"]');
     const t = ko ? '3. Turnierbaum' : (grp ? '3. Gruppen & KO' : '3. Rangliste');
     if (nb.textContent !== t) nb.textContent = t;
-    updateKoHint(); updateTableHint(); updateGroupHint(); renderManual();
+    updateKoHint(); updateTableHint(); updateGroupHint(); renderManual(); updateSetsHint(); updateDurHint();
+  }
+  /* ---------- Gewinnsätze-Hinweis & Zeitschätzung ---------- */
+  const BO = k => 'Best of ' + (2 * k - 1);
+  const MIN = { 1: 5, 2: 10, 3: 15, 4: 20 };   // grobe Spieldauer in Minuten
+  function setsNow() {
+    if (state.started) return { md: state.settings.mode || 'swiss', g: state.settings.setsToWin, ko: Core.koStw(state), fin: Core.finStw(state) };
+    const md = $('tMode').value, g = parseInt($('tSets').value, 10);
+    const ko = md === 'group' ? parseInt($('tSetsKO').value, 10) : g;
+    return { md, g, ko, fin: md === 'swiss' ? g : (parseInt($('tSetsFin').value, 10) || ko) };
+  }
+  function updateSetsHint() {
+    const el = $('setsHint'), x = setsNow();
+    if (x.md === 'swiss') { el.className = 'rbar'; el.innerHTML = ''; return; }
+    const parts = [];
+    if (x.md === 'group') parts.push('Gruppe ' + BO(x.g));
+    parts.push('KO ' + BO(x.ko)); parts.push('Finale ' + BO(x.fin));
+    let lock = '';
+    if (state.started) {
+      const a = [];
+      if (x.md === 'group') a.push('KO-Runde ' + (koSetsOpen() ? 'noch änderbar' : 'fest'));
+      a.push('Finale ' + (finSetsOpen() ? 'noch änderbar' : 'fest'));
+      lock = ' · ' + a.join(', ');
+    }
+    el.className = 'rbar ok'; el.innerHTML = '✔ ' + parts.join(' · ') + lock;
+  }
+  function slots(games, par, d) { return games > 0 ? Math.ceil(games / Math.max(1, par)) * d : 0; }
+  function updateDurHint() {
+    const el = $('durHint'), x = setsNow(), lim = state.started ? limitT() : readTables(), INF = 1e9;
+    const n = state.started ? state.players.length : playerCountNow();
+    const T = lim || INF;
+    if (n < 2) { el.className = 'rbar'; el.innerHTML = ''; return; }
+    const koTime = (size, firstGames) => {      // KO-Baum: Runde für Runde
+      let t = 0, g = size / 2, first = true;
+      while (g >= 1) {
+        const real = first ? firstGames : g;
+        if (g === 1) t += slots(1 + (size >= 4 && thirdNow() ? 1 : 0), T, MIN[x.fin]);
+        else t += slots(real, T, MIN[x.ko]);
+        g /= 2; first = false;
+      }
+      return t;
+    };
+    let txt;
+    if (x.md === 'group') {
+      const G = state.started ? state.settings.groups : parseInt($('tGroups').value, 10);
+      const adv = state.started ? state.settings.adv : parseInt($('tAdv').value, 10);
+      if (n < 2 * G) { el.className = 'rbar'; el.innerHTML = ''; return; }
+      const sz = groupSizesNow(n, G), games = sz.reduce((t, k) => t + k * (k - 1) / 2, 0);
+      const par = Math.min(T, sz.reduce((t, k) => t + Math.floor(k / 2), 0));
+      const days = Math.max.apply(null, sz.map(k => k % 2 ? k : k - 1));
+      const tg = Math.max(slots(games, par, MIN[x.g]), days * MIN[x.g]);
+      const size = G * adv;
+      let tk = koTime(size, size / 2);
+      if (size === 2 && thirdNow()) tk = slots(2, T, MIN[x.fin]);
+      txt = 'Gruppenphase ca. ' + hm(tg) + ' · KO-Runde ca. ' + hm(tk) + ' · gesamt ca. ' + hm(tg + tk);
+    } else if (x.md === 'ko') {
+      const size = Core.koSize(n);
+      txt = 'KO-Turnier ca. ' + hm(koTime(size, n - size / 2));
+    } else {
+      const R = state.started ? state.settings.rounds : (parseInt($('tRounds').value, 10) || 0);
+      if (!R) { el.className = 'rbar'; el.innerHTML = ''; return; }
+      txt = R + ' Runden ca. ' + hm(R * slots(Math.floor(n / 2), T, MIN[x.g]));
+    }
+    el.className = 'rbar'; el.innerHTML = '⏱ ' + txt + ' <span class="hint">(Schätzung: ' + (lim ? lim + ' Tische' : 'unbegrenzt Tische') + ', ca. 10 Min. je Best of 3 / 15 Min. je Best of 5 / 20 Min. je Best of 7)</span>';
+  }
+  function thirdNow() { return state.started ? state.settings.third !== false : $('tThird').value === '1'; }
+  function hm(min) { const h = Math.floor(min / 60), m = min % 60; return h ? h + ' Std.' + (m ? ' ' + m + ' Min.' : '') : m + ' Min.'; }
+  // Gruppengrößen: tatsächlich (nach Start), manuell oder Schlangensystem
+  function groupSizesNow(n, G) {
+    if (state.started && isGroup()) { const a = []; for (let g = 0; g < G; g++) a.push(state.players.filter(p => p.group === g).length); return a; }
+    if (!state.started && $('tGdraw').value === 'manual') { const map = manualMap(), a = []; for (let g = 0; g < G; g++) a.push(map.filter(v => v === g).length); return a; }
+    return groupSizes(n, G);
   }
   function groupSizes(n, G) { const base = Math.floor(n / G), extra = n % G, a = []; for (let g = 0; g < G; g++) a.push(base + (g < extra ? 1 : 0)); return a; }
   function updateGroupHint() {
@@ -1042,11 +1148,13 @@ const Core = (() => {
     if (mx > 6) { el.className = 'rbar warn'; el.innerHTML = '⚠ ' + txt + ' – große Gruppen, viele Spiele'; return; }
     el.className = 'rbar ok'; el.innerHTML = '✔ ' + txt;
   }
+  // eindeutiger Schlüssel je Zeile, auch bei gleichen Namen (Name#Vorkommen)
+  function gkeys(list) { const c = {}; return list.map(r => { const k = String(r.name).trim().toLowerCase(); c[k] = (c[k] || 0) + 1; return r.name + '#' + c[k]; }); }
   function manualMap() {
     const G = parseInt($('tGroups').value, 10), list = state.draft || [];
     const snake = Core.snakeGroups(list.length, G, list.map((r, i) => i));
-    const gm = state.settings.gman || {};
-    return list.map((r, i) => { const v = gm[r.name]; return v >= 0 && v < G ? v : snake[i]; });
+    const gm = state.settings.gman || {}, keys = gkeys(list);
+    return list.map((r, i) => { let v = gm[keys[i]]; if (v === undefined) v = gm[r.name]; return v >= 0 && v < G ? v : snake[i]; });
   }
   function renderManual() {
     const box = $('gManual');
@@ -1065,9 +1173,9 @@ const Core = (() => {
   }
   $('gManual').addEventListener('change', e => {
     const sel = e.target.closest('.gsel'); if (!sel) return;
-    const map = manualMap(), gm = {};
-    state.draft.forEach((r, i) => { gm[r.name] = map[i]; });
-    gm[state.draft[+sel.dataset.i].name] = +sel.value;
+    const map = manualMap(), gm = {}, keys = gkeys(state.draft);
+    state.draft.forEach((r, i) => { gm[keys[i]] = map[i]; });
+    gm[keys[+sel.dataset.i]] = +sel.value;
     state.settings.gman = gm; save(); renderManual();
   });
 
@@ -1091,6 +1199,8 @@ const Core = (() => {
     renumber();
     $('tRounds').value = state.settings.rounds;
     $('tSets').value = state.settings.setsToWin;
+    $('tSetsKO').value = String(state.settings.setsKO || state.settings.setsToWin);
+    $('tSetsFin').value = String(state.settings.setsFinal || 0);
     $('tTie').value = state.settings.tieMode;
     $('tFirst').value = state.settings.firstRound;
     $('tMode').value = state.settings.mode || 'swiss';
@@ -1101,6 +1211,8 @@ const Core = (() => {
     $('tAdv').value = String(state.settings.adv || 2);
     $('tGdraw').value = state.settings.gdraw || 'snake';
     ['tName', 'tRounds', 'tSets', 'tFirst', 'tMode', 'tDraw', 'tThird', 'tGroups', 'tAdv', 'tGdraw'].forEach(id => { $(id).disabled = state.started; });
+    $('tSetsKO').disabled = state.started && !koSetsOpen();
+    $('tSetsFin').disabled = state.started && !finSetsOpen();
     applyModeUI();
     $('btnStart').disabled = state.started || !state.listDone;
     setTitle();
@@ -1112,12 +1224,52 @@ const Core = (() => {
     if (state.started) return;
     const x = parseInt($('tRounds').value, 10);
     if (x >= 1) { state.settings.rounds = x; save(); }
-    updateRoundHint(); clearMsg($('setupMsg'));
+    updateRoundHint(); updateDurHint(); clearMsg($('setupMsg'));
   });
   $('tRounds').addEventListener('focus', updateRoundHint);
+  // Nach dem Start: KO-/Finalformat änderbar, solange das betroffene Spiel noch nicht begonnen hat
+  const begun = m => m.b !== null && (m.locked || m.raw.some(Boolean));
+  const koOff = () => isGroup() ? 1 : 0;
+  function finalMatch() {
+    const R = state.settings.rounds;
+    if (state.rounds.length < R) return null;
+    return state.rounds[R - 1].find(m => !m.p3) || null;
+  }
+  function koSetsOpen() { return isGroup() && !state.rounds.slice(1).some(r => r.some(begun)); }
+  function finSetsOpen() { if (!hasKO()) return false; const f = finalMatch(); return !f || !begun(f); }
+  function resizeOpenKO() {
+    const R = state.settings.rounds; let ch = 0;
+    state.rounds.forEach((round, ri) => {
+      if (ri < koOff()) return;
+      round.forEach(m => {
+        if (m.b === null || begun(m)) return;
+        const want = ri === R - 1 && !m.p3 ? Core.finStw(state) : Core.koStw(state);
+        if (stw(m) !== want) { m.stw = want; m.raw = Array(2 * want - 1).fill(''); m.result = null; ch++; }
+      });
+    });
+    return ch;
+  }
+  ['tSetsKO', 'tSetsFin'].forEach(id => $(id).addEventListener('change', () => {
+    if (state.started) {
+      if (id === 'tSetsKO' && !koSetsOpen()) { renderSetup(); return; }
+      if (id === 'tSetsFin' && !finSetsOpen()) { renderSetup(); return; }
+    }
+    state.settings.setsKO = parseInt($('tSetsKO').value, 10);
+    state.settings.setsFinal = parseInt($('tSetsFin').value, 10) || 0;
+    if (state.started) {
+      const ch = resizeOpenKO(); save(); renderRounds();
+      showMsg($('setupMsg'), 'Gewinnsätze angepasst' + (ch ? ' – ' + ch + ' noch nicht begonnene Partie(n) umgestellt. Bitte Ergebniszettel ggf. neu drucken.' : '.'), 'ok');
+    } else { save(); clearMsg($('setupMsg')); }
+    updateSetsHint(); updateDurHint();
+  }));
   ['tSets', 'tFirst', 'tMode', 'tDraw', 'tThird', 'tGroups', 'tAdv', 'tGdraw'].forEach(id => $(id).addEventListener('change', () => {
     if (state.started) return;
+    if (id === 'tMode' && $('tMode').value === 'group' && state.settings.mode !== 'group') {   // Vorschlag: Gruppe Best of 3, KO Best of 5
+      $('tSets').value = '2'; $('tSetsKO').value = '3';
+    }
     state.settings.setsToWin = parseInt($('tSets').value, 10);
+    state.settings.setsKO = parseInt($('tSetsKO').value, 10);
+    state.settings.setsFinal = parseInt($('tSetsFin').value, 10) || 0;
     state.settings.firstRound = $('tFirst').value;
     state.settings.mode = $('tMode').value;
     state.settings.draw = $('tDraw').value;
@@ -1128,13 +1280,13 @@ const Core = (() => {
     save(); applyModeUI(); clearMsg($('setupMsg'));
   }));
   $('tTables').addEventListener('input', () => {
-    updateTableHint();
+    updateTableHint(); updateDurHint();
     if (!state.started) { state.settings.tables = readTables(); save(); }
   });
   $('tTables').addEventListener('change', () => {
     state.settings.tables = readTables();
     if (state.started) assignTables();
-    save(); updateTableHint();
+    save(); updateTableHint(); updateDurHint();
     if (state.started) renderRounds();
   });
 
@@ -1145,6 +1297,7 @@ const Core = (() => {
     const mode = ['ko', 'group'].includes($('tMode').value) ? $('tMode').value : 'swiss';
     const gman = state.settings.gman || {}, manMap = mode === 'group' && $('tGdraw').value === 'manual' ? manualMap() : null;
     state.settings = { mode, useTTR: withTTR, rounds: parseInt($('tRounds').value, 10), setsToWin: parseInt($('tSets').value, 10),
+      setsKO: mode === 'group' ? parseInt($('tSetsKO').value, 10) : parseInt($('tSets').value, 10), setsFinal: mode === 'swiss' ? 0 : (parseInt($('tSetsFin').value, 10) || 0),
       tieMode: $('tTie').value, firstRound: $('tFirst').value, draw: $('tDraw').value, third: $('tThird').value === '1', tables: readTables(),
       groups: parseInt($('tGroups').value, 10), adv: parseInt($('tAdv').value, 10), gdraw: $('tGdraw').value, gman };
     if (mode === 'group') {
@@ -1229,7 +1382,7 @@ const Core = (() => {
     '<circle cx="37.5" cy="22.5" r="2.8"/></g></svg>';
 
   function slipHtml(ri, m, tableNo) {
-    const n = 2 * state.settings.setsToWin - 1;
+    const n = 2 * stw(m) - 1;
     const wName = n >= 7 ? 26 : 30;
     const wSet = ((100 - wName) / n).toFixed(2);
     let cols = '<col style="width:' + wName + '%">';
@@ -1247,7 +1400,7 @@ const Core = (() => {
     return '<div class="slip">' +
       '<div class="stop"><div class="stisch">Tisch ' + (tableNo != null ? tableNo : '____') + '</div>' +
       '<div class="smid">' + SLIP_BALL + 'Let´s SPIN with PASSION</div>' +
-      '<div class="srunde">' + esc(m.p3 ? 'Platz 3' : (m.g != null ? 'Gruppe ' + GL[m.g] : roundName(ri))) + '</div></div>' +
+      '<div class="srunde">' + esc(m.p3 ? 'Platz 3' : (m.g != null ? 'Gruppe ' + GL[m.g] : roundName(ri))) + '<small>Best of ' + n + '</small></div></div>' +
       '<table><colgroup>' + cols + '</colgroup><thead>' + head + '</thead><tbody>' + row(m.a) + row(m.b) + '</tbody></table>' +
       '</div>';
   }
@@ -1350,7 +1503,11 @@ const Core = (() => {
   }
 
   /* ---------- Runden ---------- */
-  const stw = () => state.settings.setsToWin;
+  const stw = m => Core.matchStw(m);
+  function mixedSets() {
+    const set = new Set(); state.rounds.forEach(r => r.forEach(m => { if (m.b !== null) set.add(stw(m)); }));
+    return set.size > 1 || (hasKO() && (Core.koStw(state) !== state.settings.setsToWin || Core.finStw(state) !== state.settings.setsToWin));
+  }
   function roundComplete(r) { return r.every(m => m.b === null || (m.result && m.locked)); }
 
   function previewHtml(raw) {
@@ -1365,7 +1522,7 @@ const Core = (() => {
   }
 
   function statusHtml(m) {
-    const ev = Core.evalMatch(m.raw, stw());
+    const ev = Core.evalMatch(m.raw, stw(m));
     if (ev.error) return '<span class="status-err">⚠ ' + esc(ev.error) + '</span>';
     if (m.locked && m.result) return '<span class="status-ok">✔ gespeichert – Sieger: ' + esc(nameOf(m.result.sa > m.result.sb ? m.a : m.b)) + '</span>';
     if (ev.decided) return '<span class="status-open">entschieden – bitte speichern</span>';
@@ -1379,7 +1536,7 @@ const Core = (() => {
       return '<div class="match locked"><div class="mhead"><span class="tisch">Freilos</span><span class="pname">' + labelOf(m.a) +
         '</span><span class="bye">' + (isKO() ? 'kommt direkt in die nächste Runde' : 'spielfrei – wird neutral gewertet') + '</span></div></div>';
     }
-    const ev = Core.evalMatch(m.raw, stw());
+    const ev = Core.evalMatch(m.raw, stw(m));
     const decided = m.locked && m.result;
     const wa = decided && m.result.sa > m.result.sb, wb = decided && m.result.sb > m.result.sa;
     const lastEnabled = ev.decided ? ev.sets.length - 1 : ev.next;
@@ -1387,7 +1544,8 @@ const Core = (() => {
       '<div class="mhead">' + (m.p3 ? '<span class="rlabel">Spiel um Platz 3</span>' : '') + tableBadge(ri, m, mi) +
       '<span class="pname' + (wa ? ' win' : '') + '">' + labelOf(m.a) + '</span><span>–</span>' +
       '<span class="pname' + (wb ? ' win' : '') + '">' + labelOf(m.b) + '</span>' +
-      '<span class="mres">' + (ev.sets.length ? ev.sa + ':' + ev.sb : '') + '</span></div><div class="sets">';
+      '<span class="mres">' + (ev.sets.length ? ev.sa + ':' + ev.sb : '') + '</span>' +
+      (mixedSets() ? '<span class="bo">Best of ' + (2 * stw(m) - 1) + '</span>' : '') + '</div><div class="sets">';
     m.raw.forEach((v, si) => {
       const dis = m.locked || si > lastEnabled;
       h += '<div class="set"><span class="lbl">Satz ' + (si + 1) + '</span>' +
@@ -1511,9 +1669,9 @@ const Core = (() => {
       m.locked = false; save(); rerenderMatch(ri, mi);
       focusField(ri, mi, 0);
     } else {
-      const ev = Core.evalMatch(m.raw, stw());
+      const ev = Core.evalMatch(m.raw, stw(m));
       if (!ev.decided) {
-        $('st-' + ri + '-' + mi).innerHTML = '<span class="status-err">⚠ ' + esc(ev.error || ('Spiel noch nicht entschieden – ' + stw() + ' Gewinnsatz/-sätze nötig')) + '</span>';
+        $('st-' + ri + '-' + mi).innerHTML = '<span class="status-err">⚠ ' + esc(ev.error || ('Spiel noch nicht entschieden – ' + stw(m) + ' Gewinnsatz/-sätze nötig (Best of ' + (2 * stw(m) - 1) + ')')) + '</span>';
         return;
       }
       const wasOld = ri < state.rounds.length - 1;
@@ -1608,7 +1766,7 @@ const Core = (() => {
     const st = $('st-' + ri + '-' + mi);
     if (p.empty) { st.innerHTML = '<span class="status-err">⚠ Bitte zuerst ein Ergebnis für Satz ' + (si + 1) + ' eingeben</span>'; return; }
     if (p.error) { inp.classList.add('bad'); st.innerHTML = '<span class="status-err">⚠ Satz ' + (si + 1) + ': ' + esc(p.error) + '</span>'; return; }
-    const ev = Core.evalMatch(m.raw, stw());
+    const ev = Core.evalMatch(m.raw, stw(m));
     if (ev.decided) {
       const wasOld = ri < state.rounds.length - 1;
       const info = finishMatch(ri, mi, ev);
@@ -1622,7 +1780,7 @@ const Core = (() => {
       for (let k = 1; k <= round.length; k++) {
         const j = (mi + k) % round.length, o = round[j];
         if (o.b === null || o.locked) continue;
-        const e2 = Core.evalMatch(o.raw, stw());
+        const e2 = Core.evalMatch(o.raw, stw(o));
         if (focusField(ri, j, e2.decided ? 0 : e2.next)) return;
       }
       hideKeypad();
