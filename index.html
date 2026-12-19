@@ -81,20 +81,6 @@
   .match.editing { border-color:var(--blue); box-shadow:0 0 0 2px var(--blue-l); background:#fff; }
   .mhead { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:1.05rem; }
   .tisch { background:var(--blue); color:#fff; border-radius:4px; padding:2px 8px; font-size:.85rem; font-weight:600; }
-  .tisch.wait { background:#fff4e0; color:var(--orange); border:1px solid #f3d19c; }
-  .tisch.done { background:#e5e7eb; color:#374151; }
-  .mhead select.tsel { width:auto; max-width:130px; flex:none; padding:3px 6px; font-size:.85rem; font-weight:600; border:1px solid var(--blue); border-radius:4px; color:#fff; background:var(--blue); }
-  .mhead select.tsel.wait { color:var(--orange); background:#fff4e0; border-color:#f3d19c; }
-  body:not(.viewer-mode) .mhead .tisch.has-sel { display:none; }
-  body.viewer-mode .tsel { display:none !important; }
-  /* Hallenübersicht (Tische) */
-  .hall { margin:8px 0 4px; display:grid; gap:8px; }
-  .hall h3 { margin:0 0 4px; font-size:.95rem; color:var(--blue); }
-  .hall .hrow { display:flex; flex-wrap:wrap; gap:6px; }
-  .hall .hchip { background:var(--blue-l); border:1px solid #c7d7ee; border-radius:6px; padding:4px 8px; font-size:.9rem; }
-  .hall .hchip b { color:var(--blue); }
-  .hall .hchip.free { background:#e7f5ea; border-color:#b7dfc1; color:var(--green); }
-  .hall .hchip.next { background:#fff4e0; border-color:#f3d19c; }
   .pname.win { font-weight:700; color:var(--green); }
   .mres { margin-left:auto; font-weight:700; font-size:1.15rem; }
   .sets { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
@@ -154,6 +140,37 @@
   td.num, th.num { text-align:center !important; }
   .rank1 td { background:#fff8db; }
 
+  /* Tische / Halle */
+  .tisch.wait { background:#fff4e0; color:var(--orange); border:1px solid #f3c77a; }
+  .tsel { width:auto; padding:3px 6px; font-size:.85rem; font-weight:600; border-radius:4px; background:var(--blue); color:#fff; border:none; cursor:pointer; }
+  .tsel.wait { background:#fff4e0; color:var(--orange); border:1px solid #f3c77a; }
+  .tsel option { background:#fff; color:#111827; }
+  body:not(.viewer-mode) .tisch.hasSel { display:none; }
+  .rlabel { font-size:.8rem; font-weight:700; color:var(--orange); background:#fff4e0; border-radius:4px; padding:2px 8px; }
+  .hallbox { margin:10px 0 4px; }
+  .hallbox h3 { font-size:.95rem; color:var(--blue); margin:0 0 6px; }
+  .hall-t { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:6px; }
+  .ht { border:1px solid #b7dfc1; background:#f1f8f3; border-radius:6px; padding:6px 8px; font-size:.85rem; line-height:1.3; }
+  .ht b { display:block; color:var(--blue); }
+  .ht.free { border-color:var(--border); background:#fafbfc; color:var(--grey); }
+  .hall-wait { margin-top:8px; font-size:.88rem; color:var(--orange); line-height:1.4; }
+
+  /* Turnierbaum (KO) */
+  .champ { background:#fff8db; border:1px solid #f1d675; border-radius:8px; padding:10px 14px; font-weight:700; font-size:1.05rem; margin-bottom:12px; }
+  .bracket { display:flex; gap:12px; overflow-x:auto; padding-bottom:8px; margin-bottom:14px; }
+  .bcol { display:flex; flex-direction:column; min-width:170px; flex:1; }
+  .bcol h4 { margin:0 0 6px; font-size:.85rem; color:var(--blue); text-align:center; height:1.2em; white-space:nowrap; }
+  .bwrap { flex:1; display:flex; flex-direction:column; justify-content:space-around; gap:8px; }
+  .bm { border:1px solid var(--border); border-radius:6px; background:#fff; font-size:.85rem; overflow:hidden; }
+  .bm .bp { display:flex; justify-content:space-between; gap:6px; padding:4px 8px; }
+  .bm .bp + .bp { border-top:1px solid #eef0f3; }
+  .bm .bp span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bm .bp.w { font-weight:700; color:var(--green); background:#f1f8f3; }
+  .bm .bp.tbd { color:#9ca3af; font-style:italic; }
+  .bm .bt { font-size:.72rem; color:var(--blue); background:var(--blue-l); padding:1px 8px; }
+  .bm.bye { opacity:.7; }
+  .bcol h4.p3h { margin-top:14px; color:var(--orange); }
+
   /* Handy (schmale Bildschirme) */
   @media (max-width:640px) {
     header { padding:6px 10px; padding-top:calc(6px + env(safe-area-inset-top)); gap:8px; }
@@ -197,6 +214,10 @@
     body.print-slips > *:not(#slips) { display:none !important; }
     body.print-slips #slips { display:block; }
     body.print-slips { margin:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .bracket { overflow:visible; gap:6px; }
+    .bcol { min-width:0; }
+    .bm { font-size:7.5pt; } .bm .bp { padding:2px 4px; }
+    .tsel { display:none !important; } body .tisch.hasSel { display:inline !important; }
   }
 </style>
 <style>html.sd-pending main, html.sd-pending nav { visibility: hidden; }</style>
@@ -261,9 +282,26 @@
 
       <div class="row">
         <div>
+          <label for="tMode">Turniermodus</label>
+          <select id="tMode">
+            <option value="swiss" selected>Schweizer System</option>
+            <option value="ko">KO-System (Turnierbaum)</option>
+            <option value="group" disabled>Gruppenphase + KO (folgt)</option>
+          </select>
+        </div>
+        <div id="wRounds">
           <label for="tRounds">Anzahl Runden (x)</label>
           <input type="number" id="tRounds" min="1" value="5" inputmode="numeric">
           <div class="rbar" id="roundHint" aria-live="polite"></div>
+        </div>
+        <div id="wDraw" class="hidden">
+          <label for="tDraw">Setzliste / Auslosung</label>
+          <select id="tDraw">
+            <option value="seed" selected>Nach Setzliste (TTR bzw. Listenreihenfolge)</option>
+            <option value="top">Top-Gesetzte fest, Rest zufällig</option>
+            <option value="random">Komplett zufällig</option>
+          </select>
+          <div class="rbar" id="koHint" aria-live="polite"></div>
         </div>
         <div>
           <label for="tSets">Gewinnsätze pro Spiel</label>
@@ -274,24 +312,31 @@
             <option value="4">4 (Best of 7)</option>
           </select>
         </div>
-        <div>
+        <div id="wThird" class="hidden">
+          <label for="tThird">Spiel um Platz 3</label>
+          <select id="tThird">
+            <option value="1" selected>Ja</option>
+            <option value="0">Nein – zwei 3. Plätze</option>
+          </select>
+        </div>
+        <div id="wTie">
           <label for="tTie">Reihenfolge bei Siegegleichheit</label>
           <select id="tTie">
             <option value="bhz" selected>Buchholz → Feinbuchholz → Sätze → Bälle</option>
             <option value="sets">Sätze → Bälle → Buchholz → Feinbuchholz</option>
           </select>
         </div>
-        <div>
-          <label for="tTables">Anzahl Tische</label>
-          <input type="number" id="tTables" min="1" placeholder="leer = genug Tische" inputmode="numeric">
-          <div class="rbar" id="tableHint" aria-live="polite">Leer lassen = jede Partie bekommt sofort einen Tisch</div>
-        </div>
-        <div>
+        <div id="wFirst">
           <label for="tFirst">Runde 1</label>
           <select id="tFirst">
             <option value="seed" selected>Nach Setzliste (1. Hälfte gegen 2. Hälfte)</option>
             <option value="random">Zufällig auslosen</option>
           </select>
+        </div>
+        <div>
+          <label for="tTables">Anzahl Tische</label>
+          <input type="number" id="tTables" min="1" inputmode="numeric" placeholder="leer = unbegrenzt">
+          <div class="rbar" id="tableHint" aria-live="polite"></div>
         </div>
       </div>
 
@@ -312,13 +357,13 @@
     <div class="card">
       <h2>Runden &amp; Ergebnisse</h2>
       <div class="progress" id="roundProgress"></div>
-      <button type="button" class="btn" id="btnNext">Nächste Runde auslosen</button>
-      <button type="button" class="btn sec" id="btnSlips">🖨 Ergebniszettel aktuelle Runde</button>
-      <button type="button" class="btn sec hidden" id="btnSlipsNew">🖨 Ergebniszettel neu aufgerufene</button>
-      <button type="button" class="btn danger" id="btnUndo">Letzte Runde zurücknehmen</button>
+      <div class="hallbox hidden" id="hall" aria-live="polite"></div>
+      <button type="button" class="btn admin-only" id="btnNext">Nächste Runde auslosen</button>
+      <button type="button" class="btn sec admin-only" id="btnSlips">🖨 Ergebniszettel aktuelle Runde</button>
+      <button type="button" class="btn sec admin-only hidden" id="btnSlipsNew">🖨 Neu aufgerufene Ergebniszettel</button>
+      <button type="button" class="btn danger admin-only" id="btnUndo">Letzte Runde zurücknehmen</button>
       <button type="button" class="btn sec" id="btnPrintRound">Rundenübersicht drucken</button>
       <div class="msg" id="roundMsg"></div>
-      <div class="hall" id="hall"></div>
     </div>
     <div id="roundsList"></div>
   </section>
@@ -327,6 +372,7 @@
   <section id="view-table">
     <div class="card">
       <h2 id="tableTitle">Rangliste</h2>
+      <div id="bracket"></div>
       <div class="tablewrap"><table class="rank" id="rankTable"></table></div>
       <div class="hint" id="legend" style="margin-top:10px"></div>
       <button type="button" class="btn sec" id="btnPrintTable">Rangliste drucken</button>
@@ -346,7 +392,9 @@
       </ul>
       <h3>2. Turnier starten</h3>
       <ul>
-        <li>Anzahl Runden, Gewinnsätze (Best of 1/3/5/7), Wertungsreihenfolge und Auslosung für Runde 1 wählen.</li>
+        <li><b>Turniermodus</b> wählen: <b>Schweizer System</b> oder <b>KO-System</b> (Turnierbaum). Je nach Modus erscheinen nur die passenden Felder.</li>
+        <li>Schweizer System: Anzahl Runden, Gewinnsätze (Best of 1/3/5/7), Wertungsreihenfolge und Auslosung für Runde 1 wählen.</li>
+        <li>KO-System: Setzliste/Auslosung, Gewinnsätze und „Spiel um Platz 3“ wählen. Die Größe des Turnierbaums und die Freilose berechnet die App selbst.</li>
         <li>Direkt unter „Anzahl Runden“ zeigt die App bei jeder Eingabe Minimum, sinnvollen Bereich und Maximum: <b>grün</b> = passt, <b>orange</b> = riskant oder wenig aussagekräftig, <b>rot</b> = nicht möglich ohne gleiche Paarung.</li>
         <li><b>„Turnier starten“</b> lost Runde 1 aus. Danach sind Teilnehmer und Einstellungen gesperrt.</li>
       </ul>
@@ -355,14 +403,6 @@
         <li><b>„🖨 Ergebniszettel aktuelle Runde“</b> (oder 🖨 neben jeder Runde) erzeugt ein Druckdokument mit allen Partien der Runde: <b>4 Zettel pro DIN-A4-Seite</b> (Hochformat) mit gestrichelten Schnittlinien.</li>
         <li>Jeder Zettel: oben links der Tisch, in der Mitte „Let´s SPIN with PASSION“, oben rechts die Runde. Darunter eine Tabelle: Spalte „Spieler“ mit beiden Namen, danach je Satz eine Spalte passend zum Spielmodus.</li>
         <li>Im Druckdialog einen Drucker oder „Als PDF speichern“ wählen. Freilose bekommen keinen Zettel.</li>
-      </ul>
-      <h3>Tische</h3>
-      <ul>
-        <li><b>„Anzahl Tische“</b> leer lassen: Jede Partie bekommt sofort einen Tisch (wie bisher).</li>
-        <li>Gibt es <b>weniger Tische als Partien</b>, bekommen die ersten Partien einen Tisch, die übrigen stehen auf <b>⏳ wartet</b>. Sobald ein Ergebnis gespeichert ist, rückt die nächste wartende Partie automatisch an den frei gewordenen Tisch.</li>
-        <li>Über die Auswahl neben der Tischnummer kann der Spielleiter jederzeit eingreifen: Tisch ändern, Partie vorziehen oder zurückstellen. Ist der gewählte Tisch belegt, tauschen die beiden Partien.</li>
-        <li>Die Tischanzahl lässt sich auch während des Turniers ändern, z. B. wenn ein Tisch dazukommt oder ausfällt.</li>
-        <li><b>„🖨 Ergebniszettel neu aufgerufene“</b> druckt nur die Zettel der Partien, die seit dem letzten Druck einen Tisch bekommen haben.</li>
       </ul>
       <h3>4. Ergebnisse eingeben</h3>
       <p>Satzfeld antippen – es erscheint das Tastenfeld. Eingabe immer aus Sicht des <b>erstgenannten</b> Spielers:</p>
@@ -386,6 +426,22 @@
         <li>Schweizer System: Spieler mit gleich vielen Siegen spielen gegeneinander, keine Paarung wiederholt sich.</li>
         <li>Bei ungerader Teilnehmerzahl erhält der Schwächste ohne bisheriges Freilos ein <b>Freilos</b> – es wird neutral gewertet (kein Sieg, keine Niederlage).</li>
         <li><b>„Letzte Runde zurücknehmen“</b> löscht eine falsch ausgeloste Runde.</li>
+      </ul>
+      <h3>KO-System</h3>
+      <ul>
+        <li>Der Turnierbaum wird auf die nächste Zweierpotenz aufgefüllt (z. B. 12 Spieler → 16er-Feld). Die fehlenden Plätze sind <b>Freilose</b> für die bestgesetzten Spieler – sie kommen direkt in die nächste Runde.</li>
+        <li><b>Setzliste:</b> Nr. 1 und Nr. 2 treffen frühestens im Finale aufeinander, Nr. 1–4 frühestens im Halbfinale. „Top-Gesetzte fest, Rest zufällig“ setzt die Besten fest und lost den Rest.</li>
+        <li>Sobald alle Spiele einer KO-Runde gespeichert sind, erstellt die App die <b>nächste Runde automatisch</b>.</li>
+        <li>Ein Ergebnis lässt sich ändern, solange das Folgespiel noch nicht begonnen hat. Der neue Sieger wird dann automatisch übernommen.</li>
+        <li>„3. Turnierbaum“ zeigt den Baum und die Platzierung. Ohne Spiel um Platz 3 gibt es zwei 3. Plätze.</li>
+      </ul>
+      <h3>Tische</h3>
+      <ul>
+        <li><b>Anzahl Tische</b> eintragen (leer = unbegrenzt). Gibt es mehr Partien als Tische, bekommen die übrigen Partien den Status <b>„wartet“</b>.</li>
+        <li>Wird ein Ergebnis gespeichert, wird der Tisch frei und die nächste wartende Partie <b>automatisch aufgerufen</b>.</li>
+        <li>Über das Tisch-Auswahlfeld einer Partie lässt sich der Tisch ändern. Ist der gewählte Tisch belegt, tauschen die beiden Partien. „Zurückstellen“ nimmt eine Partie aus der automatischen Vergabe, bis ihr wieder ein Tisch zugewiesen wird.</li>
+        <li>Die <b>Hallenübersicht</b> zeigt belegte und freie Tische sowie die Warteschlange. <b>„Neu aufgerufene Ergebniszettel“</b> druckt nur die Zettel der Partien, die seit dem letzten Druck einen Tisch bekommen haben.</li>
+        <li>Die Tischanzahl kann während des Turniers geändert werden (Feld verlassen bzw. Enter). Laufende Partien behalten ihren Tisch.</li>
       </ul>
       <h3>6. Rangliste</h3>
       <ul>
@@ -533,7 +589,7 @@ const Core = (() => {
   }
   function build(pairs, bye, setsToWin) {
     const n = 2 * setsToWin - 1;
-    const ms = pairs.map(([a, b]) => ({ a, b, raw: Array(n).fill(''), result: null, locked: false }));
+    const ms = pairs.map(([a, b]) => ({ a, b, raw: Array(n).fill(''), result: null, locked: false, table: null, printed: false, played: false }));
     if (bye !== null) ms.push({ a: bye, b: null, raw: [], result: null, locked: true });
     return ms;
   }
@@ -573,7 +629,64 @@ const Core = (() => {
     return { lo, hi };
   }
 
-  return { parseSet, evalMatch, computeStats, ranking, nextRound, maxRounds, safeRounds, recRange, CRITERIA };
+  /* ---- KO-System ---- */
+  function koSize(n) { let s = 2; while (s < n) s *= 2; return s; }
+  function koRounds(n) { return Math.round(Math.log2(koSize(n))); }
+  function bracketOrder(size) {
+    let o = [1];
+    while (o.length < size) { const t = o.length * 2 + 1; o = o.flatMap(x => [x, t - x]); }
+    return o;
+  }
+  function newGame(a, b, setsToWin, extra) {
+    return Object.assign({ a, b, raw: Array(2 * setsToWin - 1).fill(''), result: null, locked: false, table: null, printed: false, played: false }, extra || {});
+  }
+  function koFirstRound(state) {
+    const ids = state.players.map(p => p.id), n = ids.length, size = koSize(n), draw = state.settings.draw;
+    let seeds;
+    if (draw === 'random') seeds = shuffle(ids.slice());
+    else if (draw === 'top') { const k = Math.min(n, size >= 8 ? size / 4 : 2); seeds = ids.slice(0, k).concat(shuffle(ids.slice(k))); }
+    else seeds = ids.slice();
+    const pos = bracketOrder(size), round = [];
+    for (let i = 0; i < size; i += 2) {
+      const a = seeds[pos[i] - 1], b = seeds[pos[i + 1] - 1];
+      if (b === undefined) round.push({ a, b: null, raw: [], result: null, locked: true });
+      else round.push(newGame(a, b, state.settings.setsToWin));
+    }
+    return round;
+  }
+  const isDone = m => m.b === null || !!(m.result && m.locked);
+  function winnerOf(m) { if (!m || m.a == null) return null; if (m.b === null) return m.a; if (!isDone(m)) return null; return m.result.sa > m.result.sb ? m.a : m.b; }
+  function loserOf(m) { if (!m || m.b === null || !isDone(m)) return null; return m.result.sa > m.result.sb ? m.b : m.a; }
+  function koNext(state) {
+    const R = state.rounds, last = R[R.length - 1], stw = state.settings.setsToWin;
+    const main = last.filter(m => !m.p3);
+    if (main.length < 2 || !main.every(isDone)) return null;
+    const round = [];
+    for (let i = 0; i < main.length; i += 2) round.push(newGame(winnerOf(main[i]), winnerOf(main[i + 1]), stw));
+    if (round.length === 1 && state.settings.third && main.every(m => m.b !== null))
+      round.push(newGame(loserOf(main[0]), loserOf(main[1]), stw, { p3: true }));
+    return round;
+  }
+  function koRoundName(size, ri) {
+    const g = size / Math.pow(2, ri + 1);
+    return ({ 1: 'Finale', 2: 'Halbfinale', 4: 'Viertelfinale', 8: 'Achtelfinale', 16: 'Sechzehntelfinale' })[g] || ((ri + 1) + '. Runde');
+  }
+  function koRanking(state) {
+    const st = computeStats(state), R = state.settings.rounds, size = state.settings.koSize || koSize(state.players.length);
+    state.rounds.forEach((round, r) => round.forEach(m => {
+      if (m.b === null || !isDone(m)) return;
+      const w = st[winnerOf(m)], l = st[loserOf(m)];
+      if (m.p3) { w.place = 3; w.out = '3. Platz'; l.place = 4; l.out = 'Spiel um Platz 3 verloren'; return; }
+      if (r === R - 1) { w.place = 1; w.out = '\uD83C\uDFC6 Turniersieger'; l.place = 2; l.out = 'Finale verloren'; return; }
+      l.place = Math.pow(2, R - 1 - r) + 1; l.out = 'ausgeschieden im ' + koRoundName(size, r);
+    }));
+    const list = Object.values(st).sort((a, b) => (a.place || 0) - (b.place || 0) || b.wins - a.wins || a.seed - b.seed);
+    list.forEach(s => { s.rank = s.place || null; if (!s.out) s.out = 'im Turnier'; });
+    return list;
+  }
+
+  return { parseSet, evalMatch, computeStats, ranking, nextRound, maxRounds, safeRounds, recRange, CRITERIA,
+    koSize, koRounds, koFirstRound, koNext, koRoundName, koRanking, winnerOf, loserOf };
 })();
 /* ==== CORE END ==== */
 
@@ -589,8 +702,12 @@ const Core = (() => {
 
   function emptyState() {
     return { name: '', players: [], rounds: [], started: false, draft: [], listDone: false,
-      settings: { useTTR: false, rounds: 5, setsToWin: 3, tieMode: 'bhz', firstRound: 'seed', tables: 0 } };
+      settings: { mode: 'swiss', useTTR: false, rounds: 5, setsToWin: 3, tieMode: 'bhz', firstRound: 'seed', draw: 'seed', third: true, tables: 0 } };
   }
+  const isKO = () => state.settings.mode === 'ko';
+  const limitT = () => Math.max(0, parseInt(state.settings.tables, 10) || 0);
+  function roundName(ri) { return isKO() ? Core.koRoundName(state.settings.koSize || Core.koSize(state.players.length), ri) : 'Runde ' + (ri + 1); }
+  function gameName(ri, m) { return m.p3 ? 'Spiel um Platz 3' : roundName(ri); }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
   function playerOf(id) { return state.players.find(p => p.id === id); }
@@ -724,6 +841,41 @@ const Core = (() => {
     const c = roundCheck(), el = $('roundHint');
     el.className = 'rbar' + (c.level === 'none' ? '' : ' ' + c.level);
     el.innerHTML = c.html;
+    updateKoHint(); updateTableHint();
+  }
+  const modeNow = () => state.started ? (state.settings.mode || 'swiss') : $('tMode').value;
+  function koNames(n) { const R = Core.koRounds(n), sz = Core.koSize(n), a = []; for (let r = 0; r < R; r++) a.push(Core.koRoundName(sz, r)); return a; }
+  function updateKoHint() {
+    const el = $('koHint'), n = playerCountNow();
+    if (n < 2) { el.className = 'rbar'; el.innerHTML = 'Turnierbaum erscheint ab 2 Teilnehmern'; return; }
+    const sz = Core.koSize(n), byes = sz - n;
+    el.className = 'rbar ok';
+    el.innerHTML = '✔ ' + sz + 'er-Feld · <b>' + Core.koRounds(n) + ' Runden</b> (' + koNames(n).join(' → ') + ')' +
+      (byes ? ' · ' + byes + ' Freilos' + (byes > 1 ? 'e' : '') : '');
+  }
+  function readTables() { const v = parseInt($('tTables').value, 10); return v >= 1 ? Math.min(v, 999) : 0; }
+  function updateTableHint() {
+    const el = $('tableHint'), lim = readTables(), n = playerCountNow();
+    if (!lim) { el.className = 'rbar'; el.innerHTML = 'Unbegrenzt – jede Partie bekommt sofort einen Tisch'; return; }
+    let games;
+    if (state.started && state.rounds.length) games = state.rounds[state.rounds.length - 1].filter(m => m.b !== null).length;
+    else games = modeNow() === 'ko' ? Core.koSize(Math.max(n, 2)) / 2 - (Core.koSize(Math.max(n, 2)) - n) : Math.floor(n / 2);
+    games = Math.max(0, games);
+    const lbl = state.started ? 'aktuelle Runde' : 'Runde 1';
+    if (games > lim) { el.className = 'rbar warn'; el.innerHTML = '⏳ ' + lim + ' Tische · ' + lbl + ': ' + games + ' Partien → <b>' + (games - lim) + ' warten</b> und werden automatisch aufgerufen'; }
+    else { el.className = 'rbar ok'; el.innerHTML = '✔ ' + lim + ' Tische · ' + lbl + ': ' + games + ' Partien'; }
+  }
+  function applyModeUI() {
+    const ko = modeNow() === 'ko';
+    $('wRounds').classList.toggle('hidden', ko);
+    $('wTie').classList.toggle('hidden', ko);
+    $('wFirst').classList.toggle('hidden', ko);
+    $('wDraw').classList.toggle('hidden', !ko);
+    $('wThird').classList.toggle('hidden', !ko);
+    const nb = document.querySelector('nav button[data-view="table"]');
+    const t = ko ? '3. Turnierbaum' : '3. Rangliste';
+    if (nb.textContent !== t) nb.textContent = t;
+    updateKoHint(); updateTableHint();
   }
 
   /* ---------- Einstellungen ---------- */
@@ -748,62 +900,18 @@ const Core = (() => {
     $('tSets').value = state.settings.setsToWin;
     $('tTie').value = state.settings.tieMode;
     $('tFirst').value = state.settings.firstRound;
-    $('tTables').value = state.settings.tables ? state.settings.tables : '';
-    updateTableHint();
-    ['tName', 'tRounds', 'tSets', 'tFirst'].forEach(id => { $(id).disabled = state.started; });
+    $('tMode').value = state.settings.mode || 'swiss';
+    $('tDraw').value = state.settings.draw || 'seed';
+    $('tThird').value = state.settings.third === false ? '0' : '1';
+    $('tTables').value = limitT() || '';
+    ['tName', 'tRounds', 'tSets', 'tFirst', 'tMode', 'tDraw', 'tThird'].forEach(id => { $(id).disabled = state.started; });
+    applyModeUI();
     $('btnStart').disabled = state.started || !state.listDone;
     setTitle();
     updateRoundHint();
   }
   $('tName').addEventListener('input', () => { if (!state.started) { state.name = $('tName').value; save(); setTitle(); } });
   $('tTie').addEventListener('change', () => { state.settings.tieMode = $('tTie').value; save(); });
-
-  /* ---------- Tische ---------- */
-  function readTables() { const x = parseInt($('tTables').value, 10); return x >= 1 ? Math.min(x, 200) : 0; }
-  const maxTables = () => state.settings.tables || 0;   // 0 = unbegrenzt
-  function updateTableHint() {
-    const T = readTables(), el = $('tableHint');
-    const n = playerCountNow(), games = Math.floor(n / 2);
-    if (!T) { el.className = 'rbar'; el.textContent = 'Leer lassen = jede Partie bekommt sofort einen Tisch'; return; }
-    if (games && T < games) { el.className = 'rbar warn'; el.textContent = T + ' Tische für ' + games + ' Partien je Runde – ' + (games - T) + ' Partie(n) warten jeweils auf einen freien Tisch.'; return; }
-    el.className = 'rbar ok'; el.textContent = '✔ ' + T + ' Tische' + (games ? ' – genug für alle ' + games + ' Partien je Runde' : '');
-  }
-  // Tisch einer Partie (ältere Turniere ohne Tischdaten: fortlaufend nummeriert)
-  function tableOf(ri, mi) {
-    const m = state.rounds[ri][mi];
-    if (m.b === null) return null;
-    if (m.table !== undefined) return m.table;
-    return tableNoOf(ri, mi);
-  }
-  const isPlayed = m => !!(m.played || (m.result && m.locked));
-  // Freie Tische an wartende Partien vergeben. Gibt Indizes geänderter Partien zurück.
-  function assignTables(ri, fresh) {
-    const round = state.rounds[ri];
-    if (!round) return [];
-    const T = maxTables();
-    if (fresh) round.forEach(m => { if (m.b !== null) { m.table = null; m.printed = false; } });
-    round.forEach((m, mi) => { if (m.b !== null && m.table === undefined) m.table = tableNoOf(ri, mi); });
-    const used = new Set(round.filter(m => m.b !== null && !isPlayed(m) && m.table).map(m => m.table));
-    const changed = [];
-    let t = 1;
-    round.forEach((m, mi) => {
-      if (m.b === null || isPlayed(m) || m.table) return;
-      while (used.has(t)) t++;
-      if (T && t > T) return;
-      m.table = t; m.printed = false; used.add(t); changed.push(mi);
-    });
-    return changed;
-  }
-  $('tTables').addEventListener('input', () => {
-    state.settings.tables = readTables();
-    updateTableHint();
-    if (state.started) {
-      const ri = state.rounds.length - 1;
-      const ch = assignTables(ri);
-      save();
-      if ($('view-rounds').classList.contains('active')) { ch.forEach(mi => rerenderMatch(ri, mi)); updateControls(); }
-    } else save();
-  });
   $('tRounds').addEventListener('input', () => {
     if (state.started) return;
     const x = parseInt($('tRounds').value, 10);
@@ -811,27 +919,48 @@ const Core = (() => {
     updateRoundHint(); clearMsg($('setupMsg'));
   });
   $('tRounds').addEventListener('focus', updateRoundHint);
-  ['tSets', 'tFirst'].forEach(id => $(id).addEventListener('change', () => {
+  ['tSets', 'tFirst', 'tMode', 'tDraw', 'tThird'].forEach(id => $(id).addEventListener('change', () => {
     if (state.started) return;
     state.settings.setsToWin = parseInt($('tSets').value, 10);
     state.settings.firstRound = $('tFirst').value;
-    save();
+    state.settings.mode = $('tMode').value;
+    state.settings.draw = $('tDraw').value;
+    state.settings.third = $('tThird').value === '1';
+    save(); applyModeUI(); clearMsg($('setupMsg'));
   }));
+  $('tTables').addEventListener('input', () => {
+    updateTableHint();
+    if (!state.started) { state.settings.tables = readTables(); save(); }
+  });
+  $('tTables').addEventListener('change', () => {
+    state.settings.tables = readTables();
+    if (state.started) assignTables();
+    save(); updateTableHint();
+    if (state.started) renderRounds();
+  });
 
   function doStart() {
     const entries = state.draft, withTTR = !!state.settings.useTTR;
     state.name = $('tName').value.trim();
     state.players = entries.map((r, i) => ({ id: i + 1, name: r.name, ttr: withTTR ? +r.ttr : null }));
-    state.settings = { useTTR: withTTR, rounds: parseInt($('tRounds').value, 10), setsToWin: parseInt($('tSets').value, 10),
-      tieMode: $('tTie').value, firstRound: $('tFirst').value, tables: readTables() };
-    state.rounds = [Core.nextRound(state)];
-    assignTables(0, true);
+    const mode = $('tMode').value === 'ko' ? 'ko' : 'swiss';
+    state.settings = { mode, useTTR: withTTR, rounds: parseInt($('tRounds').value, 10), setsToWin: parseInt($('tSets').value, 10),
+      tieMode: $('tTie').value, firstRound: $('tFirst').value, draw: $('tDraw').value, third: $('tThird').value === '1', tables: readTables() };
+    if (mode === 'ko') {
+      state.settings.koSize = Core.koSize(state.players.length);
+      state.settings.rounds = Core.koRounds(state.players.length);
+      state.rounds = [Core.koFirstRound(state)];
+    } else {
+      state.rounds = [Core.nextRound(state)];
+    }
     state.started = true;
+    assignTables();
     save(); renderSetup(); clearMsg($('listMsg')); showView('rounds');
   }
   $('btnStart').addEventListener('click', () => {
     const msg = $('setupMsg'); clearMsg(msg);
     if (!state.listDone) return showMsg(msg, 'Bitte zuerst die Teilnehmereingabe abschließen.', 'err');
+    if ($('tMode').value === 'ko') return doStart();
     const n = state.draft.length, x = parseInt($('tRounds').value, 10);
     const max = Core.maxRounds(n), safe = Core.safeRounds(n);
     if (!(x >= 1)) return showMsg(msg, 'Bitte eine gültige Rundenzahl (mind. 1) eingeben.', 'err');
@@ -900,9 +1029,9 @@ const Core = (() => {
       return r + '</tr>';
     };
     return '<div class="slip">' +
-      '<div class="stop"><div class="stisch">Tisch ' + (tableNo || '____') + '</div>' +
+      '<div class="stop"><div class="stisch">Tisch ' + (tableNo != null ? tableNo : '____') + '</div>' +
       '<div class="smid">' + SLIP_BALL + 'Let´s SPIN with PASSION</div>' +
-      '<div class="srunde">Runde ' + (ri + 1) + '</div></div>' +
+      '<div class="srunde">' + esc(m.p3 ? 'Platz 3' : roundName(ri)) + '</div></div>' +
       '<table><colgroup>' + cols + '</colgroup><thead>' + head + '</thead><tbody>' + row(m.a) + row(m.b) + '</tbody></table>' +
       '</div>';
   }
@@ -910,12 +1039,13 @@ const Core = (() => {
   function printSlips(ri, onlyNew) {
     const round = state.rounds[ri];
     if (!round) return;
-    const games = [];
-    const list = round.map((m, mi) => ({ m, mi, t: tableOf(ri, mi) })).filter(x => x.m.b !== null && (!onlyNew || (x.t && !x.m.printed && !isPlayed(x.m))));
-    list.sort((a, b) => (a.t || 9999) - (b.t || 9999) || a.mi - b.mi);
-    list.forEach(x => { games.push(slipHtml(ri, x.m, x.t)); if (x.t) x.m.printed = true; });
-    if (list.length) { save(); updateControls(); }
-    if (!games.length) { showMsg($('roundMsg'), 'In dieser Runde gibt es keine Partien zum Drucken.', 'err'); return; }
+    const cur = ri === state.rounds.length - 1;
+    const order = m => { const t = tableOf(ri, m); return t == null ? 9999 : t; };
+    const sel = round.filter(m => m.b !== null && (!onlyNew || (m.table != null && !m.printed && !m.played)))
+      .sort((x, y) => order(x) - order(y));
+    if (!sel.length) { showMsg($('roundMsg'), onlyNew ? 'Keine neu aufgerufenen Partien zum Drucken.' : 'In dieser Runde gibt es keine Partien zum Drucken.', 'err'); return; }
+    const games = sel.map(m => slipHtml(ri, m, tableOf(ri, m)));
+    if (cur) { sel.forEach(m => { if (m.table != null) m.printed = true; }); save(); renderHall(); }
     let html = '';
     for (let i = 0; i < games.length; i += 4) html += '<div class="slip-page">' + games.slice(i, i + 4).join('') + '</div>';
     $('slips').innerHTML = html;
@@ -925,6 +1055,79 @@ const Core = (() => {
     window.addEventListener('afterprint', done);
     window.print();
     setTimeout(done, 1500);
+  }
+
+  /* ---------- Tische ---------- */
+  function legacyNo(round, m) { let t = 0; for (const o of round) { if (o.b !== null) t++; if (o === m) return t; } return t; }
+  function tableOf(ri, m) { return m.table !== undefined ? m.table : legacyNo(state.rounds[ri], m); }
+  // Vergibt freie Tische an wartende Partien der aktuellen Runde. true = etwas geändert
+  function assignTables() {
+    if (!state.started || !state.rounds.length) return false;
+    const round = state.rounds[state.rounds.length - 1], lim = limitT();
+    const games = round.filter(m => m.b !== null);
+    let changed = false;
+    games.forEach(m => {
+      if (m.played === undefined) { m.played = !!(m.result && m.locked); changed = true; }
+      if (m.table === undefined) {           // ältere Turniere ohne Tischfeld
+        const t = legacyNo(round, m);
+        m.table = (m.played || lim === 0 || t <= lim) ? t : null;
+        m.printed = m.table != null; changed = true;
+      }
+    });
+    if (lim > 0) games.forEach(m => {        // Tische reduziert: noch nicht begonnene Partien zurück in die Warteschlange
+      if (!m.played && m.table != null && m.table > lim && !m.raw.some(Boolean)) { m.table = null; m.printed = false; changed = true; }
+    });
+    const busy = new Set(games.filter(m => !m.played && m.table != null).map(m => m.table));
+    let t = 1;
+    games.forEach(m => {
+      if (m.played || m.table != null || m.hold) return;
+      while (busy.has(t)) t++;
+      if (lim > 0 && t > lim) return;
+      m.table = t; m.printed = false; busy.add(t); changed = true;
+    });
+    return changed;
+  }
+  function renderHall() {
+    const el = $('hall'), lim = limitT();
+    const nb = $('btnSlipsNew');
+    if (!state.started || !state.rounds.length || !lim) { el.classList.add('hidden'); el.innerHTML = ''; nb.classList.add('hidden'); return; }
+    const round = state.rounds[state.rounds.length - 1];
+    const games = round.filter(m => m.b !== null);
+    const busy = {};
+    games.forEach(m => { if (!m.played && m.table != null) busy[m.table] = m; });
+    const nums = new Set();
+    for (let i = 1; i <= lim; i++) nums.add(i);
+    Object.keys(busy).forEach(k => nums.add(+k));
+    let h = '<h3>Hallenübersicht</h3><div class="hall-t">';
+    Array.from(nums).sort((x, y) => x - y).forEach(t => {
+      const m = busy[t];
+      h += m ? '<div class="ht"><b>Tisch ' + t + '</b>' + esc(nameOf(m.a)) + ' – ' + esc(nameOf(m.b)) + '</div>'
+             : '<div class="ht free"><b>Tisch ' + t + '</b>frei</div>';
+    });
+    h += '</div>';
+    const wait = games.filter(m => !m.played && m.table == null);
+    if (wait.length) h += '<div class="hall-wait">⏳ <b>Wartend (' + wait.length + '):</b> ' +
+      wait.map(m => esc(nameOf(m.a)) + ' – ' + esc(nameOf(m.b)) + (m.hold ? ' (zurückgestellt)' : '')).join(' · ') + '</div>';
+    el.innerHTML = h; el.classList.remove('hidden');
+    const nNew = games.filter(m => m.table != null && !m.printed && !m.played).length;
+    nb.classList.remove('hidden');
+    nb.textContent = '\uD83D\uDDA8 Neu aufgerufene Ergebniszettel (' + nNew + ')';
+    nb.disabled = !nNew;
+  }
+  function tableBadge(ri, m, mi) {
+    const t = tableOf(ri, m), lim = limitT(), cur = ri === state.rounds.length - 1;
+    const txt = t != null ? 'Tisch ' + t : (m.hold ? '⏸ zurückgestellt' : '⏳ wartet');
+    const cls = 'tisch' + (t == null ? ' wait' : '');
+    if (!(lim > 0 && cur && !m.played)) return '<span class="' + cls + '">' + txt + '</span>';
+    const round = state.rounds[ri];
+    let o = '<option value="0"' + (t == null ? ' selected' : '') + '>' + (t == null ? txt : '⏸ zurückstellen') + '</option>';
+    const max = Math.max(lim, t || 0);
+    for (let k = 1; k <= max; k++) {
+      const occ = round.some(x => x !== m && x.b !== null && !x.played && x.table === k);
+      o += '<option value="' + k + '"' + (t === k ? ' selected' : '') + '>Tisch ' + k + (occ ? ' (belegt – tauschen)' : '') + '</option>';
+    }
+    return '<span class="' + cls + ' hasSel">' + txt + '</span><select class="tsel admin-only' + (t == null ? ' wait' : '') +
+      '" data-r="' + ri + '" data-m="' + mi + '" aria-label="Tisch zuordnen">' + o + '</select>';
   }
 
   /* ---------- Runden ---------- */
@@ -951,31 +1154,18 @@ const Core = (() => {
     return '<span class="status-open">offen</span>';
   }
 
-  function matchHtml(ri, mi, tableNo) {
+  function matchHtml(ri, mi) {
     const m = state.rounds[ri][mi];
     if (m.b === null) {
       return '<div class="match locked"><div class="mhead"><span class="tisch">Freilos</span><span class="pname">' + labelOf(m.a) +
-        '</span><span class="bye">spielfrei – wird neutral gewertet</span></div></div>';
+        '</span><span class="bye">' + (isKO() ? 'kommt direkt in die nächste Runde' : 'spielfrei – wird neutral gewertet') + '</span></div></div>';
     }
     const ev = Core.evalMatch(m.raw, stw());
     const decided = m.locked && m.result;
     const wa = decided && m.result.sa > m.result.sb, wb = decided && m.result.sb > m.result.sa;
     const lastEnabled = ev.decided ? ev.sets.length - 1 : ev.next;
-    const tb = tableOf(ri, mi), played = isPlayed(m), cur = ri === state.rounds.length - 1;
-    const canSel = cur && !played;
-    const badge = tb ? '<span class="tisch' + (played ? ' done' : '') + (canSel ? ' has-sel' : '') + '">Tisch ' + tb + '</span>'
-                     : '<span class="tisch wait' + (canSel ? ' has-sel' : '') + '">⏳ wartet</span>';
-    let sel = '';
-    if (cur && !played) {
-      const T = maxTables() || Math.max(state.rounds[ri].filter(x => x.b !== null).length, tb || 0);
-      const busy = {};
-      state.rounds[ri].forEach((x, j) => { if (j !== mi && x.b !== null && !isPlayed(x) && x.table) busy[x.table] = true; });
-      sel = '<select class="tsel' + (tb ? '' : ' wait') + '" data-r="' + ri + '" data-m="' + mi + '" title="Tisch zuweisen"><option value="0"' + (tb ? '' : ' selected') + '>⏳ wartet</option>';
-      for (let k = 1; k <= T; k++) sel += '<option value="' + k + '"' + (tb === k ? ' selected' : '') + '>Tisch ' + k + (busy[k] ? ' (tauschen)' : '') + '</option>';
-      sel += '</select>';
-    }
     let h = '<div class="match' + (m.locked ? ' locked' : ' editing') + '" id="mc-' + ri + '-' + mi + '">' +
-      '<div class="mhead">' + badge + sel +
+      '<div class="mhead">' + (m.p3 ? '<span class="rlabel">Spiel um Platz 3</span>' : '') + tableBadge(ri, m, mi) +
       '<span class="pname' + (wa ? ' win' : '') + '">' + labelOf(m.a) + '</span><span>–</span>' +
       '<span class="pname' + (wb ? ' win' : '') + '">' + labelOf(m.b) + '</span>' +
       '<span class="mres">' + (ev.sets.length ? ev.sa + ':' + ev.sb : '') + '</span></div><div class="sets">';
@@ -993,64 +1183,47 @@ const Core = (() => {
     return h;
   }
 
-  function tableNoOf(ri, mi) {
-    let t = 0;
-    for (let i = 0; i <= mi; i++) if (state.rounds[ri][i].b !== null) t++;
-    return t;
-  }
-
   function summaryHtml(ri) {
-    return '<span class="rtitle">Runde ' + (ri + 1) + (roundComplete(state.rounds[ri]) ? ' ✔' : '') + '</span>' +
-      '<button type="button" class="btn sec small noprint" data-act="slips" data-r="' + ri + '" title="Ergebniszettel dieser Runde drucken">🖨 Ergebniszettel</button>';
+    return '<span class="rtitle">' + esc(roundName(ri)) + (roundComplete(state.rounds[ri]) ? ' ✔' : '') + '</span>' +
+      '<button type="button" class="btn sec small noprint" data-act="slips" data-r="' + ri + '" title="Ergebniszettel dieser Runde drucken">\uD83D\uDDA8 Ergebniszettel</button>';
   }
 
   function rerenderMatch(ri, mi) {
     const el = $('mc-' + ri + '-' + mi);
     if (!el) return;
-    el.outerHTML = matchHtml(ri, mi, tableNoOf(ri, mi));
+    el.outerHTML = matchHtml(ri, mi);
     const t = document.querySelector('details[data-round="' + ri + '"] .rtitle');
-    if (t) t.textContent = 'Runde ' + (ri + 1) + (roundComplete(state.rounds[ri]) ? ' ✔' : '');
+    if (t) t.textContent = roundName(ri) + (roundComplete(state.rounds[ri]) ? ' ✔' : '');
     updateControls();
   }
 
+  function champion() {
+    if (!isKO() || state.rounds.length !== state.settings.rounds) return null;
+    const fin = state.rounds[state.rounds.length - 1].find(m => !m.p3);
+    return fin ? Core.winnerOf(fin) : null;
+  }
+
   function updateControls() {
-    const n = state.rounds.length, total = state.settings.rounds;
+    const n = state.rounds.length, total = state.settings.rounds, ko = isKO();
+    const nt = ko ? 'Nächste KO-Runde erstellen' : 'Nächste Runde auslosen';
+    if ($('btnNext').textContent !== nt) $('btnNext').textContent = nt;
     if (!state.started) {
       $('roundProgress').textContent = 'Noch kein Turnier gestartet – bitte zuerst unter „1. Einstellungen“ anlegen.';
-      $('btnNext').disabled = true; $('btnUndo').disabled = true; $('btnSlips').disabled = true; return;
+      $('btnNext').disabled = true; $('btnUndo').disabled = true; $('btnSlips').disabled = true; renderHall(); return;
     }
     $('btnSlips').disabled = false;
     const cur = state.rounds[n - 1];
     const games = cur.filter(m => m.b !== null);
     const done = games.filter(m => m.result && m.locked).length;
-    let txt = 'Runde ' + n + ' von ' + total + ' – ' + done + ' von ' + games.length + ' Spielen gespeichert.';
-    if (n === total && roundComplete(cur)) txt += ' 🏆 Turnier beendet – siehe Rangliste.';
+    let txt = (ko ? roundName(n - 1) : 'Runde ' + n + ' von ' + total) + ' – ' + done + ' von ' + games.length + ' Spielen gespeichert.';
+    if (n === total && roundComplete(cur)) {
+      const c = champion();
+      txt += ko && c ? ' \uD83C\uDFC6 Turnier beendet – Sieger: ' + nameOf(c) : ' \uD83C\uDFC6 Turnier beendet – siehe Rangliste.';
+    }
     $('roundProgress').textContent = txt;
     $('btnNext').disabled = !(roundComplete(cur) && n < total);
     $('btnUndo').disabled = n <= 1;
     renderHall();
-  }
-  function renderHall() {
-    const box = $('hall'), btn = $('btnSlipsNew');
-    if (!state.started || !maxTables()) { box.innerHTML = ''; btn.classList.add('hidden'); return; }
-    const ri = state.rounds.length - 1, round = state.rounds[ri];
-    const nm = id => esc(nameOf(id));
-    const running = round.filter(m => m.b !== null && !isPlayed(m) && m.table).sort((a, b) => a.table - b.table);
-    const waiting = round.filter(m => m.b !== null && !isPlayed(m) && !m.table);
-    const fresh = running.filter(m => !m.printed).length;
-    btn.classList.remove('hidden');
-    btn.disabled = !fresh;
-    btn.textContent = '🖨 Ergebniszettel neu aufgerufene' + (fresh ? ' (' + fresh + ')' : '');
-    if (!running.length && !waiting.length) { box.innerHTML = ''; return; }
-    const busy = new Set(running.map(m => m.table));
-    let free = [];
-    for (let k = 1; k <= maxTables(); k++) if (!busy.has(k)) free.push(k);
-    let h = '<div><h3>🏓 Jetzt an den Tischen</h3><div class="hrow">' +
-      (running.map(m => '<span class="hchip"><b>Tisch ' + m.table + ':</b> ' + nm(m.a) + ' – ' + nm(m.b) + '</span>').join('') || '<span class="hchip">–</span>') +
-      free.map(k => '<span class="hchip free"><b>Tisch ' + k + ':</b> frei</span>').join('') + '</div></div>';
-    if (waiting.length) h += '<div><h3>⏳ Als Nächstes</h3><div class="hrow">' +
-      waiting.map((m, i) => '<span class="hchip next"><b>' + (i + 1) + '.</b> ' + nm(m.a) + ' – ' + nm(m.b) + '</span>').join('') + '</div></div>';
-    box.innerHTML = h;
   }
 
   function renderRounds() {
@@ -1065,8 +1238,7 @@ const Core = (() => {
       d.open = ri === state.rounds.length - 1;
       d.dataset.round = ri;
       let h = '<summary>' + summaryHtml(ri) + '</summary><div class="inner">';
-      let t = 0;
-      round.forEach((m, mi) => { if (m.b !== null) t++; h += matchHtml(ri, mi, t); });
+      round.forEach((m, mi) => { h += matchHtml(ri, mi); });
       d.innerHTML = h + '</div>';
       list.appendChild(d);
     }
@@ -1109,6 +1281,7 @@ const Core = (() => {
     if (b.dataset.act === 'slips') { e.preventDefault(); e.stopPropagation(); printSlips(ri); return; }
     const mi = +b.dataset.m, m = state.rounds[ri][mi];
     if (b.dataset.act === 'edit') {
+      if (koBlocked(ri, mi)) return showMsg($('roundMsg'), 'Dieses Ergebnis kann nicht mehr geändert werden, weil das Folgespiel schon begonnen hat. Bitte zuerst dort das Ergebnis löschen oder „Letzte Runde zurücknehmen“.', 'err');
       m.locked = false; save(); rerenderMatch(ri, mi);
       focusField(ri, mi, 0);
     } else {
@@ -1117,11 +1290,37 @@ const Core = (() => {
         $('st-' + ri + '-' + mi).innerHTML = '<span class="status-err">⚠ ' + esc(ev.error || ('Spiel noch nicht entschieden – ' + stw() + ' Gewinnsatz/-sätze nötig')) + '</span>';
         return;
       }
-      finishMatch(ri, mi, ev);
+      const wasOld = ri < state.rounds.length - 1;
+      const info = finishMatch(ri, mi, ev);
       hideKeypad();
-      if (ri < state.rounds.length - 1) showMsg($('roundMsg'), 'Ergebnis einer früheren Runde geändert. Die Rangliste wurde angepasst; bereits ausgeloste Runden bleiben unverändert.', 'ok');
+      if (info.newRound) return;
+      if (wasOld) showMsg($('roundMsg'), isKO() ? 'Ergebnis geändert – der Sieger wurde ins Folgespiel übernommen.' : 'Ergebnis einer früheren Runde geändert. Die Rangliste wurde angepasst; bereits ausgeloste Runden bleiben unverändert.', 'ok');
+      else if (roundComplete(state.rounds[ri])) showMsg($('roundMsg'), roundDoneMsg(), 'ok');
     }
   });
+  // Tisch manuell zuordnen / tauschen / zurückstellen
+  list.addEventListener('change', e => {
+    const sel = e.target.closest('.tsel');
+    if (!sel) return;
+    const ri = +sel.dataset.r, mi = +sel.dataset.m, round = state.rounds[ri], m = round[mi], t = +sel.value;
+    if (!t) { m.table = null; m.hold = true; m.printed = false; }
+    else {
+      const other = round.find(o => o !== m && o.b !== null && !o.played && o.table === t);
+      if (other) { other.table = m.table; other.hold = false; other.printed = false; }
+      m.table = t; m.hold = false; m.printed = false;
+    }
+    assignTables(); save(); renderRounds();
+  });
+  function koBlocked(ri, mi) {
+    if (!isKO() || ri >= state.rounds.length - 1) return false;
+    const next = state.rounds[ri + 1];
+    const deps = [next[Math.floor(mi / 2)]].concat(next.filter(x => x.p3));
+    return deps.some(d => d && d.b !== null && (d.locked || d.raw.some(Boolean)));
+  }
+  function roundDoneMsg() {
+    if (state.rounds.length >= state.settings.rounds) return 'Alle Spiele gespeichert – das Turnier ist beendet. \uD83C\uDFC6';
+    return isKO() ? 'Alle Spiele gespeichert – jetzt „Nächste KO-Runde erstellen“.' : 'Alle Spiele der Runde gespeichert – jetzt „Nächste Runde auslosen“.';
+  }
 
   function storeValue(inp) {
     const ri = +inp.dataset.r, mi = +inp.dataset.m, si = +inp.dataset.s, m = state.rounds[ri][mi];
@@ -1137,15 +1336,26 @@ const Core = (() => {
     const m = state.rounds[ri][mi];
     for (let i = ev.sets.length; i < m.raw.length; i++) m.raw[i] = '';
     m.result = { sa: ev.sa, sb: ev.sb, sets: ev.sets };
-    m.locked = true;
-    m.played = true;
-    const ch = assignTables(ri);
-    save(); rerenderMatch(ri, mi);
-    ch.forEach(j => rerenderMatch(ri, j));
-    if (ch.length) {
-      const called = ch.map(j => { const o = state.rounds[ri][j]; return 'Tisch ' + o.table + ': ' + nameOf(o.a) + ' – ' + nameOf(o.b); }).join(' · ');
-      showMsg($('roundMsg'), 'Aufgerufen: ' + called, 'ok');
+    m.locked = true; m.played = true; m.hold = false;
+    let structural = false, msg = null;
+    if (isKO()) {
+      if (ri < state.rounds.length - 1) {          // Ergebnis nachträglich geändert: Sieger/Verlierer weiterreichen
+        const next = state.rounds[ri + 1], slot = mi % 2 ? 'b' : 'a';
+        const tgt = next[Math.floor(mi / 2)];
+        if (tgt && !tgt.p3) tgt[slot] = Core.winnerOf(m);
+        const p3 = next.find(x => x.p3);
+        if (p3) p3[slot] = Core.loserOf(m);
+        structural = true;
+      } else if (roundComplete(state.rounds[ri]) && state.rounds.length < state.settings.rounds) {
+        const nr = Core.koNext(state);
+        if (nr) { state.rounds.push(nr); structural = true; msg = roundName(state.rounds.length - 1) + ' wurde automatisch erstellt – jetzt Ergebniszettel drucken.'; }
+      }
     }
+    const moved = assignTables();
+    save();
+    if (structural || moved) renderRounds(); else { rerenderMatch(ri, mi); }
+    if (msg) showMsg($('roundMsg'), msg, 'ok');
+    return { newRound: !!msg };
   }
 
   function focusField(ri, mi, si) {
@@ -1163,7 +1373,8 @@ const Core = (() => {
     if (p.error) { inp.classList.add('bad'); st.innerHTML = '<span class="status-err">⚠ Satz ' + (si + 1) + ': ' + esc(p.error) + '</span>'; return; }
     const ev = Core.evalMatch(m.raw, stw());
     if (ev.decided) {
-      finishMatch(ri, mi, ev);
+      const info = finishMatch(ri, mi, ev);
+      if (info.newRound) { hideKeypad(); return; }
       const round = state.rounds[ri];
       for (let k = 1; k <= round.length; k++) {
         const j = (mi + k) % round.length, o = round[j];
@@ -1172,8 +1383,7 @@ const Core = (() => {
         if (focusField(ri, j, e2.decided ? 0 : e2.next)) return;
       }
       hideKeypad();
-      if (roundComplete(round) && ri === state.rounds.length - 1)
-        showMsg($('roundMsg'), state.rounds.length < state.settings.rounds ? 'Alle Spiele der Runde gespeichert – jetzt „Nächste Runde auslosen“.' : 'Alle Spiele gespeichert – das Turnier ist beendet. 🏆', 'ok');
+      if (roundComplete(round) && ri === state.rounds.length - 1) showMsg($('roundMsg'), roundDoneMsg(), 'ok');
       return;
     }
     m.result = null; save();
@@ -1217,33 +1427,20 @@ const Core = (() => {
 
   $('btnNext').addEventListener('click', () => {
     const msg = $('roundMsg'); clearMsg(msg);
-    const r = Core.nextRound(state);
-    if (!r) return showMsg(msg, 'Für diese Runde gibt es keine Paarung mehr ohne Wiederholung. Das Turnier endet mit dem aktuellen Stand.', 'err');
-    state.rounds.push(r); assignTables(state.rounds.length - 1, true); save(); renderRounds();
-    showMsg(msg, 'Runde ' + state.rounds.length + ' wurde ausgelost – jetzt Ergebniszettel drucken.', 'ok');
+    const r = isKO() ? Core.koNext(state) : Core.nextRound(state);
+    if (!r) return showMsg(msg, isKO() ? 'Die nächste KO-Runde kann erst erstellt werden, wenn alle Spiele gespeichert sind.' : 'Für diese Runde gibt es keine Paarung mehr ohne Wiederholung. Das Turnier endet mit dem aktuellen Stand.', 'err');
+    state.rounds.push(r); assignTables(); save(); renderRounds();
+    showMsg(msg, roundName(state.rounds.length - 1) + (isKO() ? ' wurde erstellt' : ' wurde ausgelost') + ' – jetzt Ergebniszettel drucken.', 'ok');
   });
   $('btnSlips').addEventListener('click', () => printSlips(state.rounds.length - 1));
   $('btnSlipsNew').addEventListener('click', () => printSlips(state.rounds.length - 1, true));
-  // Tisch manuell zuweisen (bei belegtem Tisch: tauschen)
-  list.addEventListener('change', e => {
-    const sel = e.target.closest('.tsel');
-    if (!sel) return;
-    const ri = +sel.dataset.r, mi = +sel.dataset.m, round = state.rounds[ri], m = round[mi];
-    const want = parseInt(sel.value, 10) || null, old = m.table || null;
-    const other = want ? round.findIndex((x, j) => j !== mi && x.b !== null && !isPlayed(x) && x.table === want) : -1;
-    if (other >= 0) { round[other].table = old; round[other].printed = false; }
-    m.table = want; m.printed = false;
-    const ch = assignTables(ri);
-    save();
-    [mi].concat(other >= 0 ? [other] : [], ch).forEach(j => rerenderMatch(ri, j));
-  });
   $('btnUndo').addEventListener('click', () => {
     const n = state.rounds.length;
     if (n <= 1) return;
     const has = state.rounds[n - 1].some(m => m.b !== null && m.raw.some(Boolean));
-    ask('Runde ' + n + ' wirklich löschen?' + (has ? '\nAchtung: Bereits eingetragene Ergebnisse dieser Runde gehen verloren.' : ''), 'Runde löschen', () => {
+    ask(roundName(n - 1) + ' wirklich löschen?' + (has ? '\nAchtung: Bereits eingetragene Ergebnisse dieser Runde gehen verloren.' : ''), 'Runde löschen', () => {
       state.rounds.pop(); save(); renderRounds();
-      showMsg($('roundMsg'), 'Runde ' + n + ' wurde zurückgenommen.', 'ok');
+      showMsg($('roundMsg'), roundName(n - 1) + ' wurde zurückgenommen.', 'ok');
     }, true);
   });
   $('btnPrintRound').addEventListener('click', () => {
@@ -1252,7 +1449,58 @@ const Core = (() => {
   });
 
   /* ---------- Rangliste ---------- */
+  function bmHtml(x) {
+    const m = x.m;
+    if (m && m.b === null) return '<div class="bm bye"><div class="bp w"><span>' + esc(nameOf(m.a)) + '</span><span></span></div><div class="bp tbd"><span>Freilos</span><span></span></div></div>';
+    const done = !!(m && m.result && m.locked), w = done ? Core.winnerOf(m) : null;
+    const row = (id, v) => '<div class="bp' + (id == null ? ' tbd' : (w === id ? ' w' : '')) + '"><span>' + (id == null ? '…' : esc(nameOf(id))) + '</span><span>' + v + '</span></div>';
+    const t = m && !done && m.table != null && state.rounds.indexOf(state.rounds.find(r => r.includes(m))) === state.rounds.length - 1 ? '<div class="bt">Tisch ' + m.table + '</div>' : '';
+    return '<div class="bm">' + row(x.a, done ? m.result.sa : '') + row(x.b, done ? m.result.sb : '') + t + '</div>';
+  }
+  function bracketHtml() {
+    const R = state.settings.rounds, size = state.settings.koSize || Core.koSize(state.players.length);
+    let prev = null, h = '<div class="bracket">';
+    for (let r = 0; r < R; r++) {
+      const actual = state.rounds[r];
+      let ms;
+      if (actual) ms = actual.filter(m => !m.p3).map(m => ({ a: m.a, b: m.b, m }));
+      else { ms = []; for (let i = 0; i < prev.length; i += 2) ms.push({ a: prev[i].m ? Core.winnerOf(prev[i].m) : null, b: prev[i + 1].m ? Core.winnerOf(prev[i + 1].m) : null, m: null }); }
+      h += '<div class="bcol"><h4>' + esc(Core.koRoundName(size, r)) + '</h4><div class="bwrap">' + ms.map(bmHtml).join('') + '</div>';
+      if (r === R - 1 && R >= 2 && state.settings.third) {
+        const p3 = actual && actual.find(m => m.p3);
+        const sf = state.rounds[R - 2];
+        if (p3) h += '<h4 class="p3h">Spiel um Platz 3</h4>' + bmHtml({ a: p3.a, b: p3.b, m: p3 });
+        else if (!actual && (!sf || sf.every(m => m.b !== null)))
+          h += '<h4 class="p3h">Spiel um Platz 3</h4>' + bmHtml({ a: sf ? Core.loserOf(sf[0]) : null, b: sf ? Core.loserOf(sf[1]) : null, m: null });
+      }
+      h += '</div>';
+      prev = ms;
+    }
+    return h + '</div>';
+  }
+  function renderKO() {
+    const n = state.rounds.length, R = state.settings.rounds;
+    const finished = n === R && roundComplete(state.rounds[n - 1]);
+    const c = champion();
+    $('tableTitle').textContent = (finished ? '\uD83C\uDFC6 Endstand' : 'Turnierbaum – ' + roundName(n - 1) + ' läuft') + (state.name ? ' – ' + state.name : '');
+    $('bracket').innerHTML = (finished && c ? '<div class="champ">\uD83C\uDFC6 Turniersieger: ' + esc(nameOf(c)) + '</div>' : '') + bracketHtml();
+    const tt = !!state.settings.useTTR;
+    let h = '<thead><tr><th class="num">Platz</th><th>Name</th>' + (tt ? '<th class="num">TTR</th>' : '') +
+      '<th>Ergebnis</th><th class="num">Spiele</th><th class="num">Siege</th><th class="num">Niederl.</th><th class="num">Sätze</th><th class="num">Bälle</th></tr></thead><tbody>';
+    Core.koRanking(state).forEach(s => {
+      h += '<tr class="' + (s.rank === 1 ? 'rank1' : '') + '"><td class="num"><b>' + (s.rank ? s.rank + '.' : '–') + '</b></td><td>' + esc(s.name) + '</td>' +
+        (tt ? '<td class="num">' + (s.ttr != null ? s.ttr : '') + '</td>' : '') +
+        '<td>' + (s.out === 'im Turnier' ? '<span class="status-ok">im Turnier</span>' : esc(s.out)) + '</td>' +
+        '<td class="num">' + s.played + '</td><td class="num"><b>' + s.wins + '</b></td><td class="num">' + s.losses + '</td>' +
+        '<td class="num">' + s.setsW + ':' + s.setsL + '</td><td class="num">' + s.ballsW + ':' + s.ballsL + '</td></tr>';
+    });
+    $('rankTable').innerHTML = h + '</tbody>';
+    $('legend').textContent = 'KO-System: Wer in derselben Runde ausscheidet, teilt sich den Platz.' + (state.settings.third ? '' : ' Ohne Spiel um Platz 3 gibt es zwei 3. Plätze.');
+  }
   function renderTable() {
+    $('bracket').innerHTML = '';
+    $('btnPrintTable').textContent = state.started && isKO() ? 'Turnierbaum drucken' : 'Rangliste drucken';
+    if (state.started && isKO()) return renderKO();
     if (!state.started) {
       $('tableTitle').textContent = 'Rangliste';
       $('rankTable').innerHTML = '<tr><td>Noch kein Turnier gestartet.</td></tr>';
@@ -1284,6 +1532,7 @@ const Core = (() => {
   $('btnPrintTable').addEventListener('click', () => window.print());
 
   /* ---------- Start ---------- */
+  if (state.started && assignTables()) save();
   renderSetup();
   if (state.started) showView('rounds');
 
