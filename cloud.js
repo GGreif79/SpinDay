@@ -189,6 +189,9 @@
 
     let isAdmin = false, syncing = false;
     const isAppKey = k => !k.startsWith('sb-') && !k.startsWith('sd_');
+    let DEVICE = localStorage.getItem('sd_device');
+    if (!DEVICE) { DEVICE = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('sd_device', DEVICE); }
+    const ownSent = new Set();
     const sameTime = (a, b) => !!a && !!b && Date.parse(a) === Date.parse(b);
     const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     function knownAt() {
@@ -410,7 +413,7 @@ let autoSwitched = false;
       if (!loaded && isAdmin) {
         const at = new Date().toISOString();
         const { error } = await sb.from('turniere').upsert({ id: tid, daten: { _presetName: tid }, updated_at: at });
-        if (!error) markSynced(at);
+        if (!error) { ownSent.add(Date.parse(at)); markSynced(at); }
       }
       location.reload();
     }
@@ -583,7 +586,7 @@ let autoSwitched = false;
         if (!force) {
           const { data: cur, error: chkErr } = await sb.from('turniere').select('updated_at').eq('id', tid).maybeSingle();
           if (chkErr) throw chkErr;
-          if (cur && !sameTime(cur.updated_at, knownAt())) {
+          if (cur && !sameTime(cur.updated_at, knownAt()) && !ownSent.has(Date.parse(cur.updated_at))) {
             if (localEmpty()) { await down(true); return false; }
             showConflict();
             return false;
@@ -594,12 +597,16 @@ let autoSwitched = false;
           const k = localStorage.key(i);
           if (isAppKey(k)) snap[k] = localStorage.getItem(k);
         }
+        snap._dev = DEVICE;
         const at = new Date().toISOString();
         lastSentAt = at;
+        ownSent.add(Date.parse(at));
         const { data: saved, error } = await sb.from('turniere').upsert({ id: tid, daten: snap, updated_at: at }).select('updated_at').maybeSingle();
         if (error) throw error;
         const realAt = (saved && saved.updated_at) || at;
         lastSentAt = realAt;
+        ownSent.add(Date.parse(realAt));
+        if (ownSent.size > 50) ownSent.delete(ownSent.values().next().value);
         markSynced(realAt);
         pending = false;
         sdWarnClear();
@@ -645,7 +652,7 @@ let autoSwitched = false;
         syncing = true;
         Object.keys(localStorage).forEach(k => { if (isAppKey(k)) origRemove(k); });
         Object.entries(data.daten).forEach(([k, v]) => {
-          if (k !== '_presetName') origSet(k, v);
+          if (!k.startsWith('_')) origSet(k, v);
         });
         syncing = false;
         if (rel) safeReload();
@@ -726,7 +733,7 @@ let autoSwitched = false;
       if (sessionStorage.getItem('sd_applied') === s1) return false;
       syncing = true;
       Object.keys(localStorage).forEach(k => { if (isAppKey(k)) origRemove(k); });
-      Object.entries(daten).forEach(([k, v]) => { if (k !== '_presetName') origSet(k, v); });
+      Object.entries(daten).forEach(([k, v]) => { if (!k.startsWith('_')) origSet(k, v); });
       syncing = false;
       try { sessionStorage.setItem('sd_applied', s1); } catch (e) {}
       return true;
@@ -744,7 +751,8 @@ let autoSwitched = false;
       liveCh = sb.channel('live-' + tid).on('postgres_changes', { event: '*', schema: 'public', table: 'turniere', filter: 'id=eq.' + tid }, p => {
       if (!p.new || !p.new.daten) return;
       if (isAdmin) {
-        if (!sameTime(p.new.updated_at, knownAt()) && !sameTime(p.new.updated_at, lastSentAt)) showConflict();
+        const mine = p.new.daten._dev === DEVICE || ownSent.has(Date.parse(p.new.updated_at));
+        if (!mine && !sameTime(p.new.updated_at, knownAt())) showConflict();
         return;
       }
       if (applyIfNew(p.new.daten, p.new.updated_at)) scheduleReload(); else updateInfo();
