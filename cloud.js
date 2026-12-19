@@ -5,8 +5,8 @@
   const css = document.createElement('style');
   css.textContent = `
     .hide-old-reset,
-    #sec-setup .card:nth-of-type(2),
-    #sec-setup .card ~ .card { display: none !important; visibility: hidden !important; height: 0 !important; overflow: hidden !important; margin: 0 !important; padding: 0 !important; }
+    #view-setup .card:nth-of-type(2),
+    #view-setup .card ~ .card { display: none !important; visibility: hidden !important; height: 0 !important; overflow: hidden !important; margin: 0 !important; padding: 0 !important; }
     body.viewer-mode .admin-only,
     body.viewer-mode #sd-sel,
     body.viewer-mode #sd-admin-r2,
@@ -17,26 +17,26 @@
     body.viewer-mode .mfoot button,
     body.viewer-mode button[data-act="edit"],
     body.viewer-mode button[data-act="save"],
-    body.viewer-mode #sec-setup input:not(#plTable input),
-    body.viewer-mode #sec-setup input[type="checkbox"],
-    body.viewer-mode #sec-setup select,
-    body.viewer-mode #sec-setup label,
-    body.viewer-mode #sec-setup button,
-    body.viewer-mode #sec-setup .del,
-    body.viewer-mode #sec-setup .chk,
-    body.viewer-mode #sec-setup th:last-child,
-    body.viewer-mode #sec-setup td:last-child,
+    body.viewer-mode #view-setup input:not(#plTable input),
+    body.viewer-mode #view-setup input[type="checkbox"],
+    body.viewer-mode #view-setup select,
+    body.viewer-mode #view-setup label,
+    body.viewer-mode #view-setup button,
+    body.viewer-mode #view-setup .del,
+    body.viewer-mode #view-setup .chk,
+    body.viewer-mode #view-setup th:last-child,
+    body.viewer-mode #view-setup td:last-child,
     body.viewer-mode #plTable ~ * { display: none !important; }
     body.viewer-mode #plTable input { border: none !important; background: transparent !important; padding: 4px !important; font-weight: 600; color: #111827 !important; pointer-events: none; display: inline-block !important; }
     .sd-empty-msg { font-weight: 800; font-size: 16px; color: #111827; padding: 18px 8px; text-align: center; }
-    body.viewer-mode.not-started #sec-rounds .card > *:not(h2):not(.sd-empty-msg),
-    body.viewer-mode.not-started #sec-rounds .muted,
-    body.viewer-mode.not-started #sec-rounds p,
-    body.viewer-mode.not-started #sec-rounds button,
-    body.viewer-mode.not-started #sec-rank .card > *:not(h2):not(.sd-empty-msg),
-    body.viewer-mode.not-started #sec-rank .muted,
-    body.viewer-mode.not-started #sec-rank p,
-    body.viewer-mode.not-started #sec-rank button { display: none !important; }
+    body.viewer-mode.not-started #view-rounds .card > *:not(h2):not(.sd-empty-msg),
+    body.viewer-mode.not-started #view-rounds .muted,
+    body.viewer-mode.not-started #view-rounds p,
+    body.viewer-mode.not-started #view-rounds button,
+    body.viewer-mode.not-started #view-table .card > *:not(h2):not(.sd-empty-msg),
+    body.viewer-mode.not-started #view-table .muted,
+    body.viewer-mode.not-started #view-table p,
+    body.viewer-mode.not-started #view-table button { display: none !important; }
     #sd-bar { max-width: 1100px; margin: 20px auto 28px; padding: 10px 12px; background: #fff; border: 1px solid #d1d5db; border-radius: 10px; color: #374151; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
     .sd-row { display: flex; align-items: center; gap: 6px; width: 100%; flex-wrap: nowrap; }
     .sd-right { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
@@ -154,7 +154,7 @@
     const origRemove = localStorage.removeItem.bind(localStorage);
 
     const getNameInput = () => {
-      const sec = document.getElementById('sec-setup');
+      const sec = document.getElementById('view-setup');
       if (sec) {
         const inp = sec.querySelector('input[type="text"]');
         if (inp && !inp.closest('#plTable')) return inp;
@@ -220,12 +220,12 @@ let autoSwitched = false;
 
       const navBtns = Array.from(document.querySelectorAll('nav button'));
       const firstNav = navBtns.at(0);
-      const setupH2 = document.querySelector('#sec-setup .card:first-child h2');
+      const setupH2 = document.querySelector('#view-setup .card:first-child h2');
       if (firstNav) firstNav.textContent = isAdmin ? '1. Einstellungen' : '1. Teilnehmer';
       if (setupH2) setupH2.textContent = isAdmin ? 'Turnier anlegen' : 'Teilnehmerliste';
 
       const plTbl = document.getElementById('plTable');
-      const card1 = document.querySelector('#sec-setup .card:first-child');
+      const card1 = document.querySelector('#view-setup .card:first-child');
       if (plTbl && card1) {
         card1.querySelectorAll('input:not(#plTable input), label, .row, .muted, p, span').forEach(el => {
           if (el === setupH2 || plTbl.contains(el) || el.contains(plTbl)) return;
@@ -239,7 +239,7 @@ let autoSwitched = false;
       if (!isAdmin) {
         const hasRounds = document.querySelectorAll('#roundsList details.round').length > 0;
         document.body.classList.toggle('not-started', !hasRounds);
-        ['#sec-rounds .card', '#sec-rank .card'].forEach(sel => {
+        ['#view-rounds .card', '#view-table .card'].forEach(sel => {
           const box = document.querySelector(sel);
           if (!box) return;
           Array.from(box.childNodes).forEach(el => {
