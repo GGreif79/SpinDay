@@ -171,6 +171,11 @@
   };
   document.head.appendChild(sdk);
   updateNet();
+  if (localStorage.getItem('sd_mode') === 'viewer') {
+    document.body.classList.add('viewer-mode');
+    const n0 = document.querySelector('nav button');
+    if (n0) n0.textContent = '1. Teilnehmer';
+  }
 
   const bwip = document.createElement('script');
   bwip.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/bwip-js@4/dist/bwip-js-min.js';
@@ -257,6 +262,7 @@ let autoSwitched = false;
     const ui = () => {
       tag();
       document.body.classList.toggle('viewer-mode', !isAdmin);
+      if (localStorage.getItem('sd_mode') !== (isAdmin ? 'admin' : 'viewer')) origSet('sd_mode', isAdmin ? 'admin' : 'viewer');
       document.getElementById('sd-lbl').textContent = isAdmin ? '🛠️ Spielleiter:' : '👀 Live-Ansicht';
       document.getElementById('sd-in').style.display = isAdmin ? 'none' : 'inline-block';
       document.getElementById('sd-out').style.display = isAdmin ? 'inline-block' : 'none';
@@ -687,6 +693,33 @@ let autoSwitched = false;
       setTimeout(() => window.scrollTo(0, v.y || 0), 30);
     }
 
+    const pageLoadedAt = Date.now();
+    let reloadTimer = null;
+    function scheduleReload() {
+      if (reloadTimer) return;
+      reloadTimer = setTimeout(softReload, Math.max(0, 5000 - (Date.now() - pageLoadedAt)));
+    }
+    const sig = d => tid + '|' + JSON.stringify(Object.keys(d || {}).sort().map(k => [k, d[k]]));
+    // Wendet Cloud-Daten an; true = Inhalt ist neu für diese Seite
+    function applyIfNew(daten, at) {
+      if (at) { lastCloudAt = at; markSynced(at); }
+      if (!daten || !Object.keys(daten).length) return false;
+      const s1 = sig(daten);
+      if (sessionStorage.getItem('sd_applied') === s1) return false;
+      syncing = true;
+      Object.keys(localStorage).forEach(k => { if (isAppKey(k)) origRemove(k); });
+      Object.entries(daten).forEach(([k, v]) => { if (k !== '_presetName') origSet(k, v); });
+      syncing = false;
+      try { sessionStorage.setItem('sd_applied', s1); } catch (e) {}
+      return true;
+    }
+    async function fetchRow() {
+      try {
+        const { data } = await sb.from('turniere').select('daten, updated_at').eq('id', tid).maybeSingle();
+        return data || null;
+      } catch (e) { return null; }
+    }
+
     let liveCh = null;
     function subscribeLive() {
       if (liveCh) sb.removeChannel(liveCh);
@@ -696,15 +729,7 @@ let autoSwitched = false;
         if (!sameTime(p.new.updated_at, knownAt()) && !sameTime(p.new.updated_at, lastSentAt)) showConflict();
         return;
       }
-      const before = JSON.stringify(localStorage);
-      syncing = true;
-      Object.keys(localStorage).forEach(k => { if (isAppKey(k)) origRemove(k); });
-      Object.entries(p.new.daten).forEach(([k, v]) => {
-        if (k !== '_presetName') origSet(k, v);
-      });
-      syncing = false;
-      if (p.new.updated_at) { lastCloudAt = p.new.updated_at; markSynced(p.new.updated_at); }
-      if (JSON.stringify(localStorage) !== before) softReload(); else updateInfo();
+      if (applyIfNew(p.new.daten, p.new.updated_at)) scheduleReload(); else updateInfo();
     }).subscribe();
     }
 
@@ -758,9 +783,8 @@ let autoSwitched = false;
       ui();
       subscribeLive();
       if (!isAdmin) {
-        const before = JSON.stringify(localStorage);
-        await down(false);
-        if (JSON.stringify(localStorage) !== before) {
+        const row = await fetchRow();
+        if (row && applyIfNew(row.daten, row.updated_at)) {
           softReload();
           return;
         }
@@ -768,10 +792,9 @@ let autoSwitched = false;
         restoreView();
         updateInfo();
         setInterval(async () => {
-          if (!navigator.onLine) return;
-          const prev = JSON.stringify(localStorage);
-          await down(false);
-          if (JSON.stringify(localStorage) !== prev) softReload(); else updateInfo();
+          if (!navigator.onLine || reloadTimer) return;
+          const r = await fetchRow();
+          if (r && applyIfNew(r.daten, r.updated_at)) scheduleReload(); else updateInfo();
         }, 10000);
       } else {
         await up();
