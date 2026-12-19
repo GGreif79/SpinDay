@@ -47,6 +47,12 @@
     #sd-bar button#sd-out { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
     .sd-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 100000; align-items: center; justify-content: center; padding: 16px; }
     .sd-dialog { background: #fff; padding: 20px; border-radius: 10px; width: 100%; max-width: 350px; box-shadow: 0 10px 25px rgba(0,0,0,.25); }
+    #sd-info { font-size: 12px; color: #374151; margin-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #sd-net { display: none; font-size: 12px; font-weight: 700; color: #b3261e; margin-left: 6px; white-space: nowrap; }
+    body.sd-offline #sd-net { display: inline; }
+    body.sd-offline #sd-share, body.sd-offline #sd-poster, body.sd-offline #sd-in,
+    body.sd-offline #sd-new, body.sd-offline #sd-del, body.sd-offline #sd-sel { opacity: .45; pointer-events: none; }
+    body:not(.viewer-mode) #sd-info { display: none; }
     .sd-dialog input { display: block !important; width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
   `;
   document.head.appendChild(css);
@@ -55,14 +61,14 @@
   bar.id = 'sd-bar';
   bar.innerHTML = `
     <div class="sd-row" id="sd-r1">
-      <span id="sd-lbl" style="font-weight:600;white-space:nowrap;">👀 Live-Ansicht</span>
+      <span id="sd-lbl" style="font-weight:600;white-space:nowrap;">👀 Live-Ansicht</span><span id="sd-net" role="status">📴 offline – nur lokal</span><span id="sd-info" aria-live="polite"></span>
       <div class="sd-right">
         <select id="sd-sel" title="SpinDay auswählen" style="display:none"></select>
       </div>
     </div>
     <div class="sd-row" id="sd-admin-r2" style="display:none">
-      <button id="sd-new" type="button" class="sec"><svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-2px;margin-right:3px"><circle cx="13" cy="9" r="7" fill="#0b5394"/><path d="M8.5 14.5L3 20l2.5 2.5 5.5-5.5z" fill="#9a5b00"/></svg>New</button>
-      <button id="sd-del" type="button" class="del-sd">🗑 Delete</button>
+      <button id="sd-new" type="button" class="sec"><svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-2px;margin-right:3px"><circle cx="13" cy="9" r="7" fill="#0b5394"/><path d="M8.5 14.5L3 20l2.5 2.5 5.5-5.5z" fill="#9a5b00"/></svg>Neu</button>
+      <button id="sd-del" type="button" class="del-sd">🗑 Löschen</button>
       <div class="sd-right">
         <button id="sd-load-btn" type="button" class="sec">📂 Laden</button>
         <button id="sd-save-btn" type="button" class="sec">💾 Sichern</button>
@@ -82,13 +88,13 @@
   const modal = document.createElement('div');
   modal.id = 'sd-modal';
   modal.className = 'sd-overlay';
-  modal.innerHTML = `<div class="sd-dialog"><h3 style="margin:0 0 8px;color:#0b5394;font-weight:800">Spielleiter-Login</h3><input id="sd-mail" type="email" placeholder="E-Mail"><input id="sd-pass" type="password" placeholder="Passwort"><div id="sd-err" style="color:red;font-size:13px"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button id="sd-cls" type="button" style="padding:8px 12px">Abbrechen</button><button id="sd-go" type="button" style="background:#0b5394;color:#fff;border:none;padding:8px 14px;border-radius:6px">Anmelden</button></div></div>`;
+  modal.innerHTML = `<div class="sd-dialog"><h3 style="margin:0 0 8px;color:#0b5394;font-weight:800">Spielleiter-Login</h3><form id="sd-login-form" autocomplete="on"><input id="sd-mail" type="email" placeholder="E-Mail" autocomplete="username"><input id="sd-pass" type="password" placeholder="Passwort" autocomplete="current-password"><button type="submit" style="display:none" aria-hidden="true" tabindex="-1"></button></form><div id="sd-err" style="color:red;font-size:13px"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button id="sd-cls" type="button" style="padding:8px 12px">Abbrechen</button><button id="sd-go" type="button" style="background:#0b5394;color:#fff;border:none;padding:8px 14px;border-radius:6px">Anmelden</button></div></div>`;
   document.body.appendChild(modal);
 
   const newModal = document.createElement('div');
   newModal.id = 'sd-new-modal';
   newModal.className = 'sd-overlay';
-  newModal.innerHTML = `<div class="sd-dialog"><h3 style="margin:0 0 8px;color:#0b5394;font-weight:800">Neues SpinDay Turnier!</h3><input id="sd-new-name" type="text" placeholder="Turniername (z.B. Weihnachtsmarkt)"><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button id="sd-new-no" type="button" style="padding:8px 14px;border-radius:6px;border:1px solid #d1d5db;background:#f3f4f6">Abbrechen</button><button id="sd-new-yes" type="button" style="background:#0b5394;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:600">Anlegen</button></div></div>`;
+  newModal.innerHTML = `<div class="sd-dialog"><h3 style="margin:0 0 8px;color:#0b5394;font-weight:800">Neues SpinDay Turnier!</h3><input id="sd-new-name" type="text" placeholder="Turniername (z.B. Weihnachtsmarkt)"><div id="sd-new-err" style="color:#b3261e;font-size:13px;min-height:16px"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button id="sd-new-no" type="button" style="padding:8px 14px;border-radius:6px;border:1px solid #d1d5db;background:#f3f4f6">Abbrechen</button><button id="sd-new-yes" type="button" style="background:#0b5394;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:600">Anlegen</button></div></div>`;
   document.body.appendChild(newModal);
 
   const delModal = document.createElement('div');
@@ -96,6 +102,18 @@
   delModal.className = 'sd-overlay';
   delModal.innerHTML = `<div class="sd-dialog"><h3 style="margin:0 0 8px;color:#b3261e;font-weight:800">Sicher?</h3><p id="sd-del-txt" style="margin:0 0 16px;color:#374151;line-height:1.4"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button id="sd-del-no" type="button" style="padding:8px 14px;border-radius:6px;border:1px solid #d1d5db;background:#f3f4f6">Abbrechen</button><button id="sd-del-yes" type="button" style="background:#b3261e;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:600">Löschen</button></div></div>`;
   document.body.appendChild(delModal);
+
+  const confModal = document.createElement('div');
+  confModal.id = 'sd-conf-modal';
+  confModal.className = 'sd-overlay';
+  confModal.innerHTML = `<div class="sd-dialog"><h3 style="margin:0 0 8px;color:#b3261e;font-weight:800">Achtung: anderer Stand in der Cloud</h3><p style="margin:0 0 16px;color:#374151;line-height:1.4">Dieses Turnier wurde inzwischen auf einem <b>anderen Gerät</b> geändert. Welcher Stand soll gelten?</p><div style="display:flex;flex-direction:column;gap:8px"><button id="sd-conf-load" type="button" style="background:#0b5394;color:#fff;border:none;padding:10px 14px;border-radius:6px;font-weight:600">Cloud-Stand laden (empfohlen)</button><button id="sd-conf-keep" type="button" style="padding:10px 14px;border-radius:6px;border:1px solid #b3261e;background:#fff;color:#b3261e;font-weight:600">Meinen Stand behalten (überschreibt die Cloud)</button></div></div>`;
+  document.body.appendChild(confModal);
+
+  function updateNet() {
+    document.body.classList.toggle('sd-offline', !navigator.onLine || !window.supabase);
+  }
+  window.addEventListener('online', updateNet);
+  window.addEventListener('offline', updateNet);
 
   const shareModal = document.createElement('div');
   shareModal.id = 'sd-share-modal';
@@ -136,8 +154,23 @@
 
   const sdk = document.createElement('script');
   sdk.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/@supabase/supabase-js@2';
-  sdk.onload = start;
+  let started = false;
+  const runStart = () => { updateNet(); if (!started && window.supabase) { started = true; start(); } };
+  sdk.onload = runStart;
+  sdk.onerror = () => {
+    updateNet();
+    const retry = () => {
+      window.removeEventListener('online', retry);
+      const s2 = document.createElement('script');
+      s2.src = sdk.src;
+      s2.onload = runStart;
+      s2.onerror = () => { updateNet(); window.addEventListener('online', retry); };
+      document.head.appendChild(s2);
+    };
+    window.addEventListener('online', retry);
+  };
   document.head.appendChild(sdk);
+  updateNet();
 
   const bwip = document.createElement('script');
   bwip.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/bwip-js@4/dist/bwip-js-min.js';
@@ -150,6 +183,18 @@
     localStorage.setItem('sd_active_tid', tid);
 
     let isAdmin = false, syncing = false;
+    const isAppKey = k => !k.startsWith('sb-') && !k.startsWith('sd_');
+    const sameTime = (a, b) => !!a && !!b && Date.parse(a) === Date.parse(b);
+    const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    function knownAt() {
+      try { const o = JSON.parse(localStorage.getItem('sd_sync') || 'null'); return o && o.tid === tid ? o.at : null; } catch (e) { return null; }
+    }
+    function markSynced(at) { origSet('sd_sync', JSON.stringify({ tid, at })); }
+    function appState() { try { return JSON.parse(localStorage.getItem('spinday-app') || 'null'); } catch (e) { return null; } }
+    function localEmpty() {
+      const st = appState();
+      return !st || (!(st.players || []).length && !(st.draft || []).length && !(st.rounds || []).length);
+    }
     const origSet = localStorage.setItem.bind(localStorage);
     const origRemove = localStorage.removeItem.bind(localStorage);
 
@@ -171,7 +216,7 @@
       if (inp && inp.value && inp.value.trim()) return inp.value.trim();
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (!k.startsWith('sb-') && k !== 'sd_active_tid') {
+        if (isAppKey(k)) {
           try {
             const obj = JSON.parse(localStorage.getItem(k));
             if (obj && typeof obj === 'object') {
@@ -242,7 +287,7 @@ let autoSwitched = false;
         ['#view-rounds .card', '#view-table .card'].forEach(sel => {
           const box = document.querySelector(sel);
           if (!box) return;
-          Array.from(box.childNodes).forEach(el => {
+          Array.from(box.children).forEach(el => {
             if (el.tagName !== 'H2' && !el.classList.contains('sd-empty-msg')) {
               el.style.setProperty('display', hasRounds ? '' : 'none', 'important');
             }
@@ -349,12 +394,14 @@ let autoSwitched = false;
       history.replaceState(null, '', url.toString());
 
       syncing = true;
-      Object.keys(localStorage).forEach(k => { if (!k.startsWith('sb-') && k !== 'sd_active_tid') origRemove(k); });
+      Object.keys(localStorage).forEach(k => { if (isAppKey(k)) origRemove(k); });
       syncing = false;
 
       const loaded = await down(false);
       if (!loaded && isAdmin) {
-        await sb.from('turniere').upsert({ id: tid, daten: { _presetName: tid }, updated_at: new Date().toISOString() });
+        const at = new Date().toISOString();
+        const { error } = await sb.from('turniere').upsert({ id: tid, daten: { _presetName: tid }, updated_at: at });
+        if (!error) markSynced(at);
       }
       location.reload();
     }
@@ -364,27 +411,51 @@ let autoSwitched = false;
     document.getElementById('sd-new').addEventListener('click', () => {
       const inp = document.getElementById('sd-new-name');
       inp.value = '';
+      document.getElementById('sd-new-err').textContent = '';
       document.getElementById('sd-new-modal').style.display = 'flex';
       setTimeout(() => inp.focus(), 50);
     });
 
     document.getElementById('sd-new-yes').addEventListener('click', async () => {
       const val = document.getElementById('sd-new-name').value.trim();
-      if (!val) return;
+      const err = document.getElementById('sd-new-err');
+      err.textContent = '';
+      if (!val) { err.textContent = 'Bitte einen Namen eingeben.'; return; }
+      const { data: exists, error } = await sb.from('turniere').select('id').eq('id', val).maybeSingle();
+      if (error) { err.textContent = 'Keine Verbindung zur Cloud.'; return; }
+      if (exists) { err.textContent = 'Ein Turnier „' + val + '“ gibt es bereits.'; return; }
       document.getElementById('sd-new-modal').style.display = 'none';
       await switchTournament(val);
     });
 
+    document.getElementById('sd-new-name').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); document.getElementById('sd-new-yes').click(); }
+    });
+
     document.getElementById('sd-del').addEventListener('click', () => {
       const currentName = document.getElementById('sd-sel').value || tid;
-      document.getElementById('sd-del-txt').textContent = 'Soll der SpinDay „' + currentName + '“ wirklich endgültig gelöscht werden?';
+      document.getElementById('sd-del-txt').textContent = 'Soll der SpinDay „' + currentName + '“ wirklich endgültig gelöscht werden? Vorher wird automatisch eine Sicherungsdatei heruntergeladen.';
       document.getElementById('sd-del-modal').style.display = 'flex';
     });
 
     document.getElementById('sd-del-yes').addEventListener('click', async () => {
       document.getElementById('sd-del-modal').style.display = 'none';
       const currentName = document.getElementById('sd-sel').value || tid;
-      await sb.from('turniere').delete().eq('id', currentName);
+      const { data: row, error: rErr } = await sb.from('turniere').select('daten').eq('id', currentName).maybeSingle();
+      if (rErr) { sdWarn('Löschen abgebrochen – keine Verbindung zur Cloud.'); return; }
+      try {
+        const raw = row && row.daten && row.daten['spinday-app'];
+        if (raw) {
+          const blob = new Blob([JSON.stringify(JSON.parse(raw), null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'SpinDay_Sicherung_' + currentName.replace(/[^\w\-äöüÄÖÜß ]+/g, '_') + '_' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        }
+      } catch (e) {}
+      const { error: dErr } = await sb.from('turniere').delete().eq('id', currentName);
+      if (dErr) { sdWarn('Löschen fehlgeschlagen: ' + dErr.message); return; }
       const { data } = await sb.from('turniere').select('id').order('updated_at', { ascending: false }).limit(1);
       const firstRow = Array.isArray(data) ? data.at(0) : null;
       const nextId = firstRow ? firstRow.id : 'Aktuelles-Turnier';
@@ -404,7 +475,10 @@ let autoSwitched = false;
       document.getElementById('sd-share-modal').style.display = 'flex';
     });
 
-    document.getElementById('sd-poster').addEventListener('click', () => {
+    document.getElementById('sd-poster').addEventListener('click', async () => {
+      // Fenster sofort öffnen (sonst blockiert der Browser), Inhalt folgt
+      const w = window.open('', '_blank');
+      if (w) w.document.write('<p style="font-family:sans-serif;padding:20px">Hallen-PDF wird erstellt …</p>');
       const shareUrl = location.origin + location.pathname + '?t=' + encodeURIComponent(tid);
       const logoEl = document.querySelector('header .logo');
       let logoSrc = new URL('icon-512.png', location.href).href;
@@ -423,6 +497,7 @@ let autoSwitched = false;
           }
         }
       }
+      for (let i = 0; i < 25 && !window.bwipjs; i++) await new Promise(r => setTimeout(r, 200));
       let svgCode = '';
       if (window.bwipjs) {
         try {
@@ -434,15 +509,27 @@ let autoSwitched = false;
           });
         } catch (e) {}
       }
-      const w = window.open('', '_blank');
-      if (!w) { alert('Bitte Pop-ups erlauben, um das PDF zu erstellen.'); return; }
-      w.document.write(`<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>SpinDay – ${tid}</title><style>@page{size:A4 portrait;margin:18mm;}body{font-family:"Segoe UI",Roboto,Arial,sans-serif;margin:0;color:#111827;text-align:center;}.hdr{background:#0b5394;color:#fff;padding:22px 26px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:20px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}.hdr img{height:76px;width:auto;display:block;}.hdr-txt{text-align:left;border-left:2px solid rgba(255,255,255,.4);padding-left:20px;}.hdr h1{margin:0;font-size:32px;letter-spacing:.5px;}.hdr p{margin:4px 0 0;font-size:17px;font-weight:600;opacity:.95;}.tname{margin:34px 0 10px;font-size:34px;font-weight:800;color:#0b5394;}.sub{font-size:19px;color:#374151;margin:0 0 28px;}.codebox{display:inline-block;padding:24px;border:3px solid #0b5394;border-radius:18px;background:#fff;}.codebox svg{width:270px;height:270px;display:block;}.url{margin-top:26px;font-size:15px;color:#374151;word-break:break-all;background:#f3f4f6;padding:12px 16px;border-radius:8px;display:inline-block;max-width:90%;}.foot{margin-top:34px;font-size:15px;color:#6b7280;}</style></head><body><div class="hdr"><img src="${logoSrc}" alt="SpinDay"><div class="hdr-txt"><h1>SpinDay</h1><p>Let´s SPIN with PASSION</p></div></div><div class="tname">${tid}</div><p class="sub">Live-Ergebnisse, Paarungen &amp; Rangliste direkt auf deinem Smartphone:</p><div class="codebox">${svgCode || '<p>QR-Code wird geladen...</p>'}</div><br><div class="url">${shareUrl}</div><div class="foot">QR-Code einfach mit der Smartphone-Kamera scannen oder Link im Browser öffnen.</div><script>window.onload=()=>setTimeout(()=>window.print(),300);</script></body></html>`);
-      w.document.close();
+      const T = esc(tid), U = esc(shareUrl);
+      const html = `<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>SpinDay – ${T}</title><style>@page{size:A4 portrait;margin:18mm;}body{font-family:"Segoe UI",Roboto,Arial,sans-serif;margin:0;color:#111827;text-align:center;}.hdr{background:#0b5394;color:#fff;padding:22px 26px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:20px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}.hdr img{height:76px;width:auto;display:block;}.hdr-txt{text-align:left;border-left:2px solid rgba(255,255,255,.4);padding-left:20px;}.hdr h1{margin:0;font-size:32px;letter-spacing:.5px;}.hdr p{margin:4px 0 0;font-size:17px;font-weight:600;opacity:.95;}.tname{margin:34px 0 10px;font-size:34px;font-weight:800;color:#0b5394;}.sub{font-size:19px;color:#374151;margin:0 0 28px;}.codebox{display:inline-block;padding:24px;border:3px solid #0b5394;border-radius:18px;background:#fff;}.codebox svg{width:270px;height:270px;display:block;}.url{margin-top:26px;font-size:15px;color:#374151;word-break:break-all;background:#f3f4f6;padding:12px 16px;border-radius:8px;display:inline-block;max-width:90%;}.foot{margin-top:34px;font-size:15px;color:#6b7280;}</style></head><body><div class="hdr"><img src="${logoSrc}" alt="SpinDay"><div class="hdr-txt"><h1>SpinDay</h1><p>Let´s SPIN with PASSION</p></div></div><div class="tname">${T}</div><p class="sub">Live-Ergebnisse, Paarungen &amp; Rangliste direkt auf deinem Smartphone:</p><div class="codebox">${svgCode || '<p>QR-Code konnte nicht erzeugt werden – bitte Link verwenden.</p>'}</div><br><div class="url">${U}</div><div class="foot">QR-Code einfach mit der Smartphone-Kamera scannen oder Link im Browser öffnen.</div><script>window.onload=()=>setTimeout(()=>window.print(),300);</script></body></html>`;
+      if (w) {
+        w.document.open();
+        w.document.write(html);
+        w.document.close();
+      } else {
+        // Pop-up blockiert: über unsichtbaren Rahmen drucken
+        const fr = document.createElement('iframe');
+        fr.style.cssText = 'position:absolute;width:0;height:0;border:0;left:-9999px';
+        document.body.appendChild(fr);
+        fr.contentDocument.open();
+        fr.contentDocument.write(html.replace(/<script>[\s\S]*?<\/script>/, ''));
+        fr.contentDocument.close();
+        setTimeout(() => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { alert('Drucken nicht möglich – bitte Pop-ups erlauben.'); } setTimeout(() => fr.remove(), 60000); }, 600);
+      }
     });
     let syncTimer = null;
     localStorage.setItem = (k, v) => {
       origSet(k, v);
-      if (isAdmin && !syncing && !k.startsWith('sb-') && k !== 'sd_active_tid') {
+      if (isAdmin && !syncing && isAppKey(k)) {
         clearTimeout(syncTimer);
         syncTimer = setTimeout(async () => {
           if (renaming) return;
@@ -470,64 +557,176 @@ let autoSwitched = false;
       if (box) box.style.display = 'none';
     }
 
-    async function up() {
-      const snap = {};
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (!k.startsWith('sb-') && k !== 'sd_active_tid') snap[k] = localStorage.getItem(k);
-      }
-      try {
-        const { error } = await sb.from('turniere').upsert({ id: tid, daten: snap, updated_at: new Date().toISOString() });
-        if (error) {
-          sdWarn('Speichern in der Cloud fehlgeschlagen: ' + error.message);
-          return false;
-        }
-      } catch (e) {
-        sdWarn('Speichern fehlgeschlagen – keine Internetverbindung? Daten bleiben auf diesem Gerät.');
+    let pending = false, conflictOpen = false, lastSentAt = null, upChain = Promise.resolve();
+    function up(force) {
+      upChain = upChain.then(() => doUp(force)).catch(() => false);
+      return upChain;
+    }
+    async function doUp(force) {
+      if (!isAdmin) return false;
+      if (conflictOpen && !force) return false;
+      if (!navigator.onLine) {
+        pending = true;
+        sdWarn('Offline – Eingaben sind auf diesem Gerät gespeichert und werden automatisch gesendet, sobald wieder Netz da ist.');
         return false;
       }
-      sdWarnClear();
-      return true;
+      try {
+        if (!force) {
+          const { data: cur, error: chkErr } = await sb.from('turniere').select('updated_at').eq('id', tid).maybeSingle();
+          if (chkErr) throw chkErr;
+          if (cur && !sameTime(cur.updated_at, knownAt())) {
+            if (localEmpty()) { await down(true); return false; }
+            showConflict();
+            return false;
+          }
+        }
+        const snap = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (isAppKey(k)) snap[k] = localStorage.getItem(k);
+        }
+        const at = new Date().toISOString();
+        lastSentAt = at;
+        const { error } = await sb.from('turniere').upsert({ id: tid, daten: snap, updated_at: at });
+        if (error) throw error;
+        markSynced(at);
+        pending = false;
+        sdWarnClear();
+        return true;
+      } catch (e) {
+        pending = true;
+        const msg = e && e.message ? e.message : '';
+        if (!navigator.onLine || /fetch|network/i.test(msg)) {
+          sdWarn('Keine Verbindung – Eingaben bleiben auf diesem Gerät und werden automatisch nachgesendet.');
+        } else {
+          sdWarn('Speichern in der Cloud fehlgeschlagen: ' + msg);
+        }
+        return false;
+      }
     }
+    window.addEventListener('online', () => { if (isAdmin && pending) up(); });
+    setInterval(() => { if (isAdmin && pending && navigator.onLine) up(); }, 15000);
+
+    function showConflict() {
+      if (conflictOpen) return;
+      conflictOpen = true;
+      document.getElementById('sd-conf-modal').style.display = 'flex';
+    }
+    document.getElementById('sd-conf-load').addEventListener('click', async () => {
+      document.getElementById('sd-conf-modal').style.display = 'none';
+      conflictOpen = false;
+      await down(true);
+    });
+    document.getElementById('sd-conf-keep').addEventListener('click', async () => {
+      document.getElementById('sd-conf-modal').style.display = 'none';
+      conflictOpen = false;
+      await up(true);
+    });
 
     async function down(rel) {
-      const { data } = await sb.from('turniere').select('daten').eq('id', tid).single();
+      let data = null;
+      try {
+        const res = await sb.from('turniere').select('daten, updated_at').eq('id', tid).maybeSingle();
+        data = res.data;
+      } catch (e) { return false; }
+      if (data && data.updated_at) { lastCloudAt = data.updated_at; markSynced(data.updated_at); }
       if (data && data.daten && Object.keys(data.daten).length > 0) {
         syncing = true;
-        Object.keys(localStorage).forEach(k => { if (!k.startsWith('sb-') && k !== 'sd_active_tid') origRemove(k); });
+        Object.keys(localStorage).forEach(k => { if (isAppKey(k)) origRemove(k); });
         Object.entries(data.daten).forEach(([k, v]) => {
           if (k !== '_presetName') origSet(k, v);
         });
         syncing = false;
         if (rel) location.reload();
+        updateInfo();
         return true;
       }
       return false;
+    }
+
+    let lastCloudAt = null;
+    function updateInfo() {
+      const el = document.getElementById('sd-info');
+      if (!el) return;
+      const st = appState();
+      let txt = '';
+      if (!st || !st.started) {
+        txt = 'Anmeldung läuft';
+      } else {
+        const rounds = st.rounds || [];
+        const R = rounds.length, T = (st.settings && st.settings.rounds) || R;
+        const last = rounds[R - 1] || [];
+        const done = last.every(m => m.b === null || (m.result && m.locked));
+        txt = (done && R >= T) ? 'Turnier beendet' : ('Runde ' + R + ' von ' + T + (done ? ' abgeschlossen' : ' läuft'));
+      }
+      if (lastCloudAt) {
+        const d = new Date(lastCloudAt);
+        txt += ' · aktualisiert ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+      el.textContent = '· ' + txt;
+    }
+    function softReload() {
+      try {
+        const nav = document.querySelector('nav button.active');
+        const open = Array.from(document.querySelectorAll('#roundsList details.round')).map(d => d.open);
+        sessionStorage.setItem('sd_view', JSON.stringify({ y: window.scrollY, view: nav ? nav.dataset.view : null, open }));
+      } catch (e) {}
+      location.reload();
+    }
+    function restoreView() {
+      let v = null;
+      try { v = JSON.parse(sessionStorage.getItem('sd_view') || 'null'); sessionStorage.removeItem('sd_view'); } catch (e) {}
+      if (!v) return;
+      autoSwitched = true;
+      if (v.view) {
+        const b = document.querySelector('nav button[data-view="' + v.view + '"]');
+        if (b && !b.classList.contains('active')) b.click();
+      }
+      const ds = document.querySelectorAll('#roundsList details.round');
+      (v.open || []).forEach((o, i) => { if (ds[i]) ds[i].open = o; });
+      setTimeout(() => window.scrollTo(0, v.y || 0), 30);
     }
 
     let liveCh = null;
     function subscribeLive() {
       if (liveCh) sb.removeChannel(liveCh);
       liveCh = sb.channel('live-' + tid).on('postgres_changes', { event: '*', schema: 'public', table: 'turniere', filter: 'id=eq.' + tid }, p => {
-      if (!isAdmin && p.new && p.new.daten) {
-        syncing = true;
-        Object.entries(p.new.daten).forEach(([k, v]) => {
-          if (k !== '_presetName') origSet(k, v);
-        });
-        syncing = false;
-        location.reload();
+      if (!p.new || !p.new.daten) return;
+      if (isAdmin) {
+        if (!sameTime(p.new.updated_at, knownAt()) && !sameTime(p.new.updated_at, lastSentAt)) showConflict();
+        return;
       }
+      const before = JSON.stringify(localStorage);
+      syncing = true;
+      Object.keys(localStorage).forEach(k => { if (isAppKey(k)) origRemove(k); });
+      Object.entries(p.new.daten).forEach(([k, v]) => {
+        if (k !== '_presetName') origSet(k, v);
+      });
+      syncing = false;
+      if (p.new.updated_at) { lastCloudAt = p.new.updated_at; markSynced(p.new.updated_at); }
+      if (JSON.stringify(localStorage) !== before) softReload(); else updateInfo();
     }).subscribe();
     }
 
+    document.getElementById('sd-login-form').addEventListener('submit', e => { e.preventDefault(); document.getElementById('sd-go').click(); });
+    const loginMsg = m => {
+      const t = String(m || '');
+      if (/invalid login credentials/i.test(t)) return 'E-Mail oder Passwort falsch.';
+      if (/email not confirmed/i.test(t)) return 'E-Mail-Adresse ist noch nicht bestätigt.';
+      if (/rate limit|too many/i.test(t)) return 'Zu viele Versuche – bitte kurz warten.';
+      if (/fetch|network/i.test(t) || !navigator.onLine) return 'Keine Internetverbindung.';
+      return 'Anmeldung fehlgeschlagen (' + t + ').';
+    };
     document.getElementById('sd-go').addEventListener('click', async () => {
       const email = document.getElementById('sd-mail').value.trim();
       const password = document.getElementById('sd-pass').value;
       const err = document.getElementById('sd-err');
       err.textContent = 'Prüfe...';
-      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (!email || !password) { err.textContent = 'Bitte E-Mail und Passwort eingeben.'; return; }
+      let error = null;
+      try { ({ error } = await sb.auth.signInWithPassword({ email, password })); } catch (e) { error = e; }
       if (error) {
-        err.textContent = error.message;
+        err.textContent = loginMsg(error.message);
       } else {
         err.textContent = '';
         document.getElementById('sd-modal').style.display = 'none';
@@ -562,16 +761,20 @@ let autoSwitched = false;
         const before = JSON.stringify(localStorage);
         await down(false);
         if (JSON.stringify(localStorage) !== before) {
-          location.reload();
+          softReload();
           return;
         }
         ui();
+        restoreView();
+        updateInfo();
         setInterval(async () => {
+          if (!navigator.onLine) return;
           const prev = JSON.stringify(localStorage);
           await down(false);
-          if (JSON.stringify(localStorage) !== prev) location.reload();
+          if (JSON.stringify(localStorage) !== prev) softReload(); else updateInfo();
         }, 10000);
       } else {
+        await up();
         const inp = getNameInput();
         if (inp) {
           if (!inp.value.trim() && tid !== 'Aktuelles-Turnier') {
