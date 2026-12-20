@@ -82,19 +82,19 @@
   .mhead { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:1.05rem; }
   .tisch { background:var(--blue); color:#fff; border-radius:4px; padding:2px 8px; font-size:.85rem; font-weight:600; }
   .pname.win { font-weight:700; color:var(--green); }
-  .mres { margin-left:auto; font-weight:700; font-size:1.15rem; }
+  .mres { margin-left:auto; font-weight:800; font-size:1.7rem; line-height:1; color:var(--blue); letter-spacing:.02em; }
   .sets { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
   .set { width:96px; text-align:center; }
   .set span.lbl { display:block; font-size:.75rem; color:var(--grey); margin-bottom:2px; }
   .setin { width:100%; font-size:1.35rem; text-align:center; padding:8px 4px; border:2px solid var(--border); border-radius:6px; font-family:inherit; caret-color:var(--blue); }
   .setin:focus { outline:none; border-color:var(--blue); background:#fff; }
-  .setin:disabled { background:#eceff3; color:#374151; border-color:#e5e7eb; }
+  .setin:disabled { background:#eceff3; color:#1f2937; border-color:#e5e7eb; font-weight:700; opacity:1; -webkit-text-fill-color:#1f2937; }
   .setin.bad { border-color:var(--red); }
   .prev { font-size:.85rem; margin-top:3px; min-height:1.1em; color:var(--grey); }
   .prev.a { color:var(--green); font-weight:600; } .prev.b { color:var(--red); font-weight:600; }
   .mfoot { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:8px; }
   .mfoot .btn { margin:0 0 0 auto; padding:8px 16px; }
-  .status-ok { color:var(--green); font-weight:600; }
+  .status-ok { color:var(--green); font-weight:500; font-size:.82rem; }
   .status-err { color:var(--red); }
   .status-open { color:var(--grey); }
   .bye { color:var(--grey); font-style:italic; }
@@ -202,6 +202,7 @@
     .sets { gap:6px; }
     .set { flex:1 1 0; width:auto; min-width:40px; max-width:96px; }
     .setin { font-size:1.15rem; }
+    .mres { font-size:1.45rem; }
   }
 
   /* Rundenkopf mit zwei Buttons */
