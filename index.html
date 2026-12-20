@@ -565,7 +565,7 @@
             <option value="random">Zufällig auslosen</option>
           </select>
         </div>
-        <div>
+        <div id="wTables">
           <label for="tTables">Anzahl Tische</label>
           <input type="number" id="tTables" min="1" inputmode="numeric" placeholder="leer = unbegrenzt">
           <div class="rbar" id="tableHint" aria-live="polite"></div>
@@ -1201,7 +1201,7 @@ const Core = (() => {
   function memNames(id, idx) { const p = playerOf(id); if (!p || !p.members) return '?'; return idx.map(i => p.members[i] ? p.members[i].name : '?').join(' / '); }
   const subName = g => g.k === 'D' ? 'Doppel' : 'Einzel';
   const GL = Core.GL;
-  const limitT = () => Math.max(0, parseInt(state.settings.tables, 10) || 0);
+  const limitT = () => isMT() ? 0 : Math.max(0, parseInt(state.settings.tables, 10) || 0);
   function roundName(ri) {
     if (isGroup()) return ri === 0 ? 'Gruppenphase' : Core.koRoundName(state.settings.koSize, ri - 1);
     return isKO() ? Core.koRoundName(state.settings.koSize || Core.koSize(state.players.length), ri) : 'Runde ' + (ri + 1) + (isRR() ? ' von ' + state.settings.rounds : '');
@@ -1384,7 +1384,7 @@ const Core = (() => {
     el.innerHTML = '✔ ' + sz + 'er-Feld · <b>' + Core.koRounds(n) + ' Runden</b> (' + koNames(n).join(' → ') + ')' +
       (byes ? ' · ' + byes + ' Freilos' + (byes > 1 ? 'e' : '') : '');
   }
-  function readTables() { const v = parseInt($('tTables').value, 10); return v >= 1 ? Math.min(v, 999) : 0; }
+  function readTables() { if ($('tKind').value === 'mteam') return 0; const v = parseInt($('tTables').value, 10); return v >= 1 ? Math.min(v, 999) : 0; }
   function updateTableHint() {
     const el = $('tableHint'), lim = readTables(), n = playerCountNow();
     if (!lim) { el.className = 'rbar'; el.innerHTML = 'Unbegrenzt – jede Partie bekommt sofort einen Tisch'; return; }
@@ -1425,6 +1425,7 @@ const Core = (() => {
       if (mt) $('tUseTTR').checked = !!state.settings.useTTR;
     }
     $('wPlayers').classList.toggle('hidden', mt);
+    $('wTables').classList.toggle('hidden', mt);
     $('wMode').classList.toggle('hidden', mt);
     $('wTdraw').classList.toggle('hidden', !tm || mt);
     $('wTfmt').classList.toggle('hidden', !tm || mt);
@@ -1478,7 +1479,7 @@ const Core = (() => {
   }
   function slots(games, par, d) { return games > 0 ? Math.ceil(games / Math.max(1, par)) * d : 0; }
   function updateDurHint() {
-    const el = $('durHint'), x = setsNow(), lim = state.started ? limitT() : readTables(), INF = 1e9;
+    const el = $('durHint'), x = setsNow(), lim = mtNow() ? 2 : (state.started ? limitT() : readTables()), INF = 1e9;
     const n = state.started ? state.players.length : playerCountNow();
     const T = lim || INF;
     const F = mtNow() ? 10 : teamNow() ? (state.started ? +state.settings.tfmt : +$('tTfmt').value) + 1 : 1;
@@ -1515,7 +1516,7 @@ const Core = (() => {
       if (!R) { el.className = 'rbar'; el.innerHTML = ''; return; }
       txt = R + ' Runden ca. ' + hm(R * slots(Math.floor(n / 2), T, MIN[x.g]));
     }
-    el.className = 'rbar'; el.innerHTML = '⏱ ' + txt + ' <span class="hint">(Schätzung: ' + (lim ? lim + ' Tische' : 'unbegrenzt Tische') + ', ca. 10 Min. je Best of 3 / 15 Min. je Best of 5 / 20 Min. je Best of 7' + (F > 1 ? ', ' + F + ' Spiele je Begegnung an einem Tisch' : '') + ')</span>';
+    el.className = 'rbar'; el.innerHTML = '⏱ ' + txt + ' <span class="hint">(Schätzung: ' + (mtNow() ? '2–3 Tische je Begegnung' : lim ? lim + ' Tische' : 'unbegrenzt Tische') + ', ca. 10 Min. je Best of 3 / 15 Min. je Best of 5 / 20 Min. je Best of 7' + (F > 1 ? ', ' + F + ' Spiele je Begegnung an einem Tisch' : '') + ')</span>';
   }
   function thirdNow() { return state.started ? state.settings.third !== false : $('tThird').value === '1'; }
   function hm(min) { const h = Math.floor(min / 60), m = min % 60; return h ? h + ' Std.' + (m ? ' ' + m + ' Min.' : '') : m + ' Min.'; }
@@ -2069,7 +2070,7 @@ const Core = (() => {
 
   /* ---------- Tische ---------- */
   function legacyNo(round, m) { let t = 0; for (const o of round) { if (o.b !== null) t++; if (o === m) return t; } return t; }
-  function tableOf(ri, m) { return m.table !== undefined ? m.table : legacyNo(state.rounds[ri], m); }
+  function tableOf(ri, m) { if (isMT()) return null; return m.table !== undefined ? m.table : legacyNo(state.rounds[ri], m); }
   // Vergibt freie Tische an wartende Partien der aktuellen Runde. true = etwas geändert
   function assignTables() {
     if (!state.started || !state.rounds.length) return false;
@@ -2129,6 +2130,7 @@ const Core = (() => {
     nb.disabled = !nNew;
   }
   function tableBadge(ri, m, mi) {
+    if (isMT()) return '';
     const t = tableOf(ri, m), lim = limitT(), cur = ri === state.rounds.length - 1;
     const txt = t != null ? 'Tisch ' + t : (m.hold ? '⏸ zurückgestellt' : '⏳ wartet');
     const cls = 'tisch' + (t == null ? ' wait' : '');
@@ -2687,7 +2689,7 @@ const Core = (() => {
     if (m && m.b === null) return '<div class="bm bye"><div class="bp w"><span>' + esc(nameOf(m.a)) + '</span><span></span></div><div class="bp tbd"><span>Freilos</span><span></span></div></div>';
     const done = !!(m && m.result && m.locked), w = done ? Core.winnerOf(m) : null;
     const row = (id, v, lbl) => '<div class="bp' + (id == null ? ' tbd' : (w === id ? ' w' : '')) + '"><span>' + (id == null ? esc(lbl || '…') : esc(nameOf(id))) + '</span><span>' + v + '</span></div>';
-    const t = m && !done && m.table != null && state.rounds.indexOf(state.rounds.find(r => r.includes(m))) === state.rounds.length - 1 ? '<div class="bt">Tisch ' + m.table + '</div>' : '';
+    const t = m && !done && !isMT() && m.table != null && state.rounds.indexOf(state.rounds.find(r => r.includes(m))) === state.rounds.length - 1 ? '<div class="bt">Tisch ' + m.table + '</div>' : '';
     return '<div class="bm">' + row(x.a, done ? m.result.sa : '', x.la) + row(x.b, done ? m.result.sb : '', x.lb) + t + '</div>';
   }
   function bracketHtml() {
@@ -2847,7 +2849,7 @@ const Core = (() => {
     const ev = Core.evalMatch(m.raw, stw(m));
     if (ev.sets.length) return 'läuft ' + ev.sa + ':' + ev.sb;
     const t = tableOf(ri, m);
-    return t == null ? (m.hold ? 'zurückgestellt' : 'wartet') : 'offen';
+    return (t == null && !isMT()) ? (m.hold ? 'zurückgestellt' : 'wartet') : 'offen';
   }
   function roundRows(ri, idxs) {
     const round = state.rounds[ri]; let h = '';
