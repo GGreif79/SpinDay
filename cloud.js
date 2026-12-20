@@ -71,13 +71,6 @@
       table.rank th { white-space: normal !important; vertical-align: bottom; }
       table.rank td:first-child, table.rank th:first-child { padding-left: 2px !important; }
     }
-    #sd-qr-modal .sd-dialog { max-width: 420px; text-align: center; }
-    #sd-qr-box { display: inline-block; padding: 14px; border: 3px solid #0b5394; border-radius: 16px; background: #fff; margin: 4px 0 10px; }
-    #sd-qr-box svg { width: min(72vw, 300px); height: min(72vw, 300px); display: block; }
-    #sd-qr-name { font-size: 20px; font-weight: 800; color: #0b5394; margin: 2px 0 4px; word-break: break-word; }
-    #sd-qr-url { font-size: 12px; color: #374151; word-break: break-all; background: #f3f4f6; padding: 6px 8px; border-radius: 6px; margin: 0 0 14px; }
-    .sd-qr-btns { display: flex; flex-direction: column; gap: 8px; }
-    .sd-qr-btns button { min-height: 46px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
     .sd-dialog input { display: block !important; width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
   `;
   document.head.appendChild(css);
@@ -132,6 +125,12 @@
   confModal.innerHTML = `<div class="sd-dialog"><h3 style="margin:0 0 8px;color:#b3261e;font-weight:800">Achtung: anderer Stand in der Cloud</h3><p style="margin:0 0 16px;color:#374151;line-height:1.4">Dieselbe Eingabe wurde auf einem <b>anderen Gerät</b> anders geändert. Welcher Stand soll gelten?</p><div id="sd-conf-list" style="margin:-6px 0 14px;font-size:13px;color:#111827;line-height:1.45"></div><div style="display:flex;flex-direction:column;gap:8px"><button id="sd-conf-load" type="button" style="background:#0b5394;color:#fff;border:none;padding:10px 14px;border-radius:6px;font-weight:600">Cloud-Stand laden (empfohlen)</button><button id="sd-conf-keep" type="button" style="padding:10px 14px;border-radius:6px;border:1px solid #b3261e;background:#fff;color:#b3261e;font-weight:600">Meinen Stand behalten (überschreibt die Cloud)</button></div></div>`;
   document.body.appendChild(confModal);
 
+  const qrModal = document.createElement('div');
+  qrModal.id = 'sd-qr-modal';
+  qrModal.className = 'sd-overlay';
+  qrModal.innerHTML = `<div class="sd-dialog" style="max-width:380px;text-align:center"><h3 id="sd-qr-name" style="margin:0 0 4px;color:#0b5394;font-weight:800;word-break:break-word"></h3><p style="margin:0 0 12px;color:#374151;font-size:14px">Mit der Handykamera scannen – Live-Ergebnisse &amp; Rangliste</p><div id="sd-qr-box" style="display:flex;align-items:center;justify-content:center;width:240px;height:240px;max-width:100%;margin:0 auto;padding:10px;border:3px solid #0b5394;border-radius:14px;background:#fff;color:#6b7280;font-size:13px;box-sizing:border-box">QR-Code wird erstellt …</div><div id="sd-qr-url" style="margin:12px 0 14px;font-size:12px;color:#374151;word-break:break-all;background:#f3f4f6;padding:8px 10px;border-radius:6px"></div><div style="display:flex;flex-direction:column;gap:8px"><button id="sd-qr-print" type="button" style="background:#0b5394;color:#fff;border:none;padding:11px 14px;border-radius:8px;font-weight:700;font-size:15px">\uD83D\uDDA8 Als A4-Aushang drucken</button><button id="sd-qr-close" type="button" style="padding:10px 14px;border-radius:8px;border:1px solid #d1d5db;background:#f3f4f6;font-weight:600">Schließen</button></div></div>`;
+  document.body.appendChild(qrModal);
+
   function updateNet() {
     document.body.classList.toggle('sd-offline', !navigator.onLine || !window.supabase);
   }
@@ -143,13 +142,6 @@
   shareModal.className = 'sd-overlay';
   shareModal.innerHTML = `<div class="sd-dialog"><h3 style="margin:0 0 8px;color:#0b5394;font-weight:800">Turnier Link kopiert!</h3><p id="sd-share-txt" style="margin:0 0 16px;color:#374151;font-size:13px;word-break:break-all;background:#f3f4f6;padding:8px;border-radius:6px"></p><div style="display:flex;justify-content:flex-end"><button id="sd-share-ok" type="button" style="background:#0b5394;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:600">OK</button></div></div>`;
   document.body.appendChild(shareModal);
-  const qrModal = document.createElement('div');
-  qrModal.id = 'sd-qr-modal';
-  qrModal.className = 'sd-overlay';
-  qrModal.innerHTML = `<div class="sd-dialog" role="dialog" aria-modal="true" aria-labelledby="sd-qr-name"><div style="font-size:13px;font-weight:700;color:#6b7280;margin-bottom:4px">SpinDay – Let´s SPIN with PASSION</div><div id="sd-qr-name"></div><div style="font-size:13px;color:#374151;margin-bottom:10px">Scannen für Live-Ergebnisse, Paarungen &amp; Rangliste</div><div id="sd-qr-box" aria-live="polite">QR-Code wird erstellt …</div><div id="sd-qr-url"></div><div class="sd-qr-btns"><button id="sd-qr-print" type="button" style="background:#0b5394;color:#fff;border:none">\uD83D\uDDA8 Als A4-Aushang drucken</button><button id="sd-qr-close" type="button" style="background:#fff;color:#0b5394;border:1px solid #0b5394">Schließen</button></div></div>`;
-  document.body.appendChild(qrModal);
-  document.getElementById('sd-qr-close').addEventListener('click', () => { qrModal.style.display = 'none'; });
-  qrModal.addEventListener('click', e => { if (e.target === qrModal) qrModal.style.display = 'none'; });
 
   document.getElementById('sd-in').addEventListener('click', () => { document.getElementById('sd-modal').style.display = 'flex'; });
   document.getElementById('sd-cls').addEventListener('click', () => { document.getElementById('sd-modal').style.display = 'none'; });
@@ -531,26 +523,31 @@ let autoSwitched = false;
       document.getElementById('sd-share-modal').style.display = 'flex';
     });
 
-    async function qrSvg(text, scale) {
+    const viewerUrl = () => location.origin + location.pathname + '?t=' + encodeURIComponent(tid);
+    async function qrSvg(url, scale) {
       for (let i = 0; i < 25 && !window.bwipjs; i++) await new Promise(r => setTimeout(r, 200));
       if (!window.bwipjs) return '';
-      try { return window.bwipjs.toSVG({ bcid: 'qrcode', text, scale: scale || 8, includetext: false }); } catch (e) { return ''; }
+      try { return window.bwipjs.toSVG({ bcid: 'qrcode', text: url, scale: scale || 8, includetext: false }); } catch (e) { return ''; }
     }
     document.getElementById('sd-qr').addEventListener('click', async () => {
-      const shareUrl = location.origin + location.pathname + '?t=' + encodeURIComponent(tid);
-      document.getElementById('sd-qr-name').textContent = tid === 'Aktuelles-Turnier' ? 'SpinDay' : tid;
-      document.getElementById('sd-qr-url').textContent = shareUrl;
-      const box = document.getElementById('sd-qr-box');
-      box.textContent = 'QR-Code wird erstellt …';
+      const url = viewerUrl(), box = document.getElementById('sd-qr-box');
+      document.getElementById('sd-qr-name').textContent = tid;
+      document.getElementById('sd-qr-url').textContent = url;
+      box.innerHTML = 'QR-Code wird erstellt …';
       qrModal.style.display = 'flex';
-      const svg = await qrSvg(shareUrl, 8);
-      box.innerHTML = svg || '<p style="margin:0;max-width:240px">QR-Code konnte nicht erzeugt werden (keine Verbindung?). Bitte den Link unten verwenden.</p>';
+      const svg = await qrSvg(url, 6);
+      if (url !== viewerUrl()) return;
+      box.innerHTML = svg || 'QR-Code konnte nicht erstellt werden (keine Internetverbindung?). Bitte den Link verwenden.';
+      const el = box.querySelector('svg'); if (el) { el.style.width = '100%'; el.style.height = '100%'; el.style.display = 'block'; }
     });
+    document.getElementById('sd-qr-close').addEventListener('click', () => { qrModal.style.display = 'none'; });
+    qrModal.addEventListener('click', e => { if (e.target === qrModal) qrModal.style.display = 'none'; });
     document.getElementById('sd-qr-print').addEventListener('click', async () => {
+      qrModal.style.display = 'none';
       // Fenster sofort öffnen (sonst blockiert der Browser), Inhalt folgt
       const w = window.open('', '_blank');
-      if (w) w.document.write('<p style="font-family:sans-serif;padding:20px">Aushang wird erstellt …</p>');
-      const shareUrl = location.origin + location.pathname + '?t=' + encodeURIComponent(tid);
+      if (w) w.document.write('<p style="font-family:sans-serif;padding:20px">QR-Aushang wird erstellt …</p>');
+      const shareUrl = viewerUrl();
       const logoEl = document.querySelector('header .logo');
       let logoSrc = new URL('icon-512.png', location.href).href;
       if (logoEl) {
@@ -568,18 +565,7 @@ let autoSwitched = false;
           }
         }
       }
-      for (let i = 0; i < 25 && !window.bwipjs; i++) await new Promise(r => setTimeout(r, 200));
-      let svgCode = '';
-      if (window.bwipjs) {
-        try {
-          svgCode = window.bwipjs.toSVG({
-            bcid: 'qrcode',
-            text: shareUrl,
-            scale: 8,
-            includetext: false
-          });
-        } catch (e) {}
-      }
+      const svgCode = await qrSvg(shareUrl, 8);
       const T = esc(tid), U = esc(shareUrl);
       const html = `<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>SpinDay – ${T}</title><style>@page{size:A4 portrait;margin:18mm;}body{font-family:"Segoe UI",Roboto,Arial,sans-serif;margin:0;color:#111827;text-align:center;}.hdr{background:#0b5394;color:#fff;padding:22px 26px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:20px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}.hdr img{height:130px;width:auto;display:block;}.hdr-txt{text-align:left;border-left:2px solid rgba(255,255,255,.4);padding-left:20px;}.hdr h1{margin:0;font-size:32px;letter-spacing:.5px;}.hdr p{margin:4px 0 0;font-size:17px;font-weight:600;opacity:.95;}.tname{margin:34px 0 10px;font-size:34px;font-weight:800;color:#0b5394;}.sub{font-size:19px;color:#374151;margin:0 0 28px;}.codebox{display:inline-block;padding:24px;border:3px solid #0b5394;border-radius:18px;background:#fff;}.codebox svg{width:270px;height:270px;display:block;}.url{margin-top:26px;font-size:15px;color:#374151;word-break:break-all;background:#f3f4f6;padding:12px 16px;border-radius:8px;display:inline-block;max-width:90%;}.foot{margin-top:34px;font-size:15px;color:#6b7280;}</style></head><body><div class="hdr"><img src="${logoSrc}" alt="SpinDay"><div class="hdr-txt"><h1>SpinDay</h1><p>Let´s SPIN with PASSION</p></div></div><div class="tname">${T}</div><p class="sub">Live-Ergebnisse, Paarungen &amp; Rangliste direkt auf deinem Smartphone:</p><div class="codebox">${svgCode || '<p>QR-Code konnte nicht erzeugt werden – bitte Link verwenden.</p>'}</div><br><div class="url">${U}</div><div class="foot">QR-Code einfach mit der Smartphone-Kamera scannen oder Link im Browser öffnen.</div><script>window.onload=()=>setTimeout(()=>window.print(),300);</script></body></html>`;
       if (w) {
