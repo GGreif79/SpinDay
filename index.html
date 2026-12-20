@@ -94,6 +94,19 @@
   .prev.a { color:var(--green); font-weight:600; } .prev.b { color:var(--red); font-weight:600; }
   body:not(.viewer-mode) .prev.full { visibility:hidden; }
   .mfoot { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:8px; }
+  /* 2er-Teams: Einzelspiele einer Begegnung */
+  .tg { border-top:1px dashed var(--border); margin-top:10px; padding-top:8px; }
+  .tg-h { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; font-size:.95rem; }
+  .tg-k { font-size:.75rem; font-weight:700; color:#fff; background:var(--blue); border-radius:999px; padding:2px 9px; white-space:nowrap; }
+  .tg-k.d { background:#0e9aa7; }
+  .tg-h .pname.win { color:var(--green); }
+  .tg-r { margin-left:auto; font-weight:800; font-size:1.2rem; color:var(--blue); }
+  .tg .sets { margin-top:6px; }
+  .tg .mfoot { margin-top:4px; }
+  .tg .mfoot .btn { padding:5px 12px; font-size:.85rem; }
+  .match.team > .mfoot { border-top:1px solid var(--border); margin-top:10px; padding-top:8px; }
+  .tlist { margin-top:10px; font-size:.92rem; }
+  .tlist ol { margin:4px 0 0; padding-left:22px; }
   .mfoot .btn { margin:0 0 0 auto; padding:8px 16px; }
   .status-ok { color:var(--green); font-weight:500; font-size:.82rem; }
   .status-err { color:var(--red); }
@@ -182,7 +195,10 @@
   table.gt tr.adv td.nmc { color:var(--green); font-weight:700; }
   .gsub { font-weight:700; color:var(--blue); margin:16px 0 0; padding-bottom:4px; border-bottom:2px solid var(--blue-l); }
   .gsub:first-child { margin-top:6px; }
-  #gManual { margin-top:12px; }
+  #gManual, #tManual { margin-top:12px; }
+  #tManual table { border-collapse:collapse; width:100%; max-width:640px; }
+  #tManual td { padding:3px 6px; }
+  #tManual select { width:auto; padding:6px 8px; }
   #gManual table { border-collapse:collapse; width:100%; max-width:640px; }
   #gManual td { padding:3px 6px; }
   #gManual select { width:auto; padding:6px 8px; }
@@ -287,6 +303,14 @@
   .slip td { height:15mm; }
   .slip td.nm { text-align:left; padding:0 2.5mm; font-size:12pt; font-weight:700; line-height:1.15; overflow-wrap:anywhere; }
   .slip td.nm small { display:block; font-weight:400; color:#6b7280; font-size:8.5pt; }
+  .slip.tslip { height:140mm; gap:4mm; }
+  .slip.tslip .tvs { text-align:center; font-size:13pt; font-weight:800; color:#111827; }
+  .slip.tslip .tvs span { color:var(--blue); padding:0 3mm; }
+  .slip.tslip td { height:var(--th,14mm); }
+  .slip.tslip td.gm { text-align:left; padding:0 2mm; font-size:10pt; line-height:1.2; overflow-wrap:anywhere; }
+  .slip.tslip td.gm b { display:block; color:var(--blue); font-size:9pt; }
+  .slip.tslip td.sc { color:#9ca3af; font-size:13pt; font-weight:700; }
+  .slip.tslip tr.tot td { height:11mm; font-weight:800; font-size:11pt; background:#f3f6fb; }
 
   @media print {
     header nav, .btn, .noprint, #keypad, #dlg { display:none !important; }
@@ -364,6 +388,36 @@
       <div class="msg" id="listMsg"></div>
 
       <div class="row">
+        <div>
+          <label for="tKind">Spielform</label>
+          <select id="tKind">
+            <option value="single" selected>Einzel (jeder für sich)</option>
+            <option value="team">2er-Teams (Doppel + Einzel)</option>
+          </select>
+          <div class="rbar" id="teamHint" aria-live="polite"></div>
+        </div>
+        <div id="wTdraw" class="hidden">
+          <label for="tTdraw">Teambildung</label>
+          <select id="tTdraw">
+            <option value="balanced" selected>Ausgeglichen (Stärkster + Schwächster …)</option>
+            <option value="random">Zufällig gelost</option>
+            <option value="manual">Manuell</option>
+          </select>
+        </div>
+        <div id="wTfmt" class="hidden">
+          <label for="tTfmt">Spiele je Begegnung</label>
+          <select id="tTfmt">
+            <option value="2" selected>Doppel + 2 Einzel (3 Spiele)</option>
+            <option value="4">Doppel + 4 Einzel (5 Spiele)</option>
+          </select>
+        </div>
+        <div id="wTpair" class="hidden">
+          <label for="tTpair">Einzel-Paarung</label>
+          <select id="tTpair">
+            <option value="strong" selected>Stärkere gegeneinander, Schwächere gegeneinander</option>
+            <option value="random">Zufällig</option>
+          </select>
+        </div>
         <div>
           <label for="tMode">Turniermodus</label>
           <select id="tMode">
@@ -472,6 +526,7 @@
       </div>
 
       <div id="gManual" class="hidden"></div>
+      <div id="tManual" class="hidden"></div>
 
       <button type="button" class="btn" id="btnStart">Turnier starten &amp; Runde 1 auslosen</button>
       <button type="button" class="btn danger" id="btnReset">Neues Turnier (alles löschen)</button>
@@ -593,6 +648,17 @@
         <li>Ein Gruppenergebnis kann geändert werden, solange in der KO-Runde noch kein Spiel begonnen hat. Die KO-Runde wird dann neu erstellt.</li>
         <li>„3. Gruppen &amp; KO“ zeigt die Gruppentabellen (grün = weiter), den Turnierbaum und die Platzierung.</li>
       </ul>
+      <h3>2er-Teams (Doppel + Einzel)</h3>
+      <ul>
+        <li>Unter <b>Spielform</b> „2er-Teams“ wählen. Nötig ist eine <b>gerade Teilnehmerzahl</b> (mind. 4).</li>
+        <li><b>Teambildung:</b> <b>Ausgeglichen</b> = Stärkster mit Schwächstem, Zweitstärkster mit Zweitschwächstem … (nach Setzliste bzw. TTR) · <b>Zufällig gelost</b> · <b>Manuell</b> (nach „Teilnehmereingabe abschließen“ jedem Spieler ein Team zuweisen, je Team genau 2).</li>
+        <li><b>Doppel + 2 Einzel:</b> Reihenfolge Doppel → Einzel 1 → Einzel 2. Einzel-Paarung wählbar: Stärkere gegeneinander (Spieler 1 – Spieler 1, Spieler 2 – Spieler 2) oder zufällig.</li>
+        <li><b>Doppel + 4 Einzel:</b> A1–B1 → A2–B2 → Doppel → A1–B2 → A2–B1. Jeder spielt gegen beide Gegner. „Spieler 1“ ist der in der Setzliste besser platzierte.</li>
+        <li>Es werden <b>immer alle Spiele</b> ausgespielt. Jedes Spiel wird einzeln gespeichert; sind alle gespeichert, ist die Begegnung entschieden (z. B. 2:1 oder 3:2).</li>
+        <li>Turnierform: Faire Runden, Jeder gegen Jeden oder Alles oder nichts. Gruppen &amp; Finale ist für Teams ausgeblendet.</li>
+        <li>Wertung: Begegnungssiege → Spieldifferenz → Satzdifferenz → Balldifferenz → direkter Vergleich → Setzliste.</li>
+        <li>Ergebniszettel: ein Zettel je Begegnung mit allen Spielen, 2 Zettel pro DIN-A4-Seite.</li>
+      </ul>
       <h3>Tische</h3>
       <ul>
         <li><b>Anzahl Tische</b> eintragen (leer = unbegrenzt). Gibt es mehr Partien als Tische, bekommen die übrigen Partien den Status <b>„wartet“</b>.</li>
@@ -684,7 +750,7 @@ const Core = (() => {
     const st = {};
     state.players.forEach((p, i) => {
       st[p.id] = { id: p.id, name: p.name, ttr: p.ttr, seed: i, played: 0, wins: 0, losses: 0, byes: 0,
-        setsW: 0, setsL: 0, ballsW: 0, ballsL: 0, opps: [], h2h: {} };
+        setsW: 0, setsL: 0, ballsW: 0, ballsL: 0, gamesW: 0, gamesL: 0, opps: [], h2h: {} };
     });
     state.rounds.forEach(round => round.forEach(m => {
       if (m.b === null) { st[m.a].byes++; return; }     // Freilos = neutral
@@ -692,13 +758,16 @@ const Core = (() => {
       const A = st[m.a], B = st[m.b], r = m.result;
       A.played++; B.played++;
       A.opps.push(B.id); B.opps.push(A.id);
-      A.setsW += r.sa; A.setsL += r.sb; B.setsW += r.sb; B.setsL += r.sa;
+      if (r.ssa != null) {      // 2er-Team: sa/sb = gewonnene Spiele, ssa/ssb = Sätze
+        A.gamesW += r.sa; A.gamesL += r.sb; B.gamesW += r.sb; B.gamesL += r.sa;
+        A.setsW += r.ssa; A.setsL += r.ssb; B.setsW += r.ssb; B.setsL += r.ssa;
+      } else { A.setsW += r.sa; A.setsL += r.sb; B.setsW += r.sb; B.setsL += r.sa; }
       r.sets.forEach(([x, y]) => { A.ballsW += x; A.ballsL += y; B.ballsW += y; B.ballsL += x; });
       if (r.sa > r.sb) { A.wins++; B.losses++; A.h2h[B.id] = 1; B.h2h[A.id] = -1; }
       else { B.wins++; A.losses++; B.h2h[A.id] = 1; A.h2h[B.id] = -1; }
     }));
     const all = Object.values(st);
-    all.forEach(s => { s.points = s.wins; s.setDiff = s.setsW - s.setsL; s.ballDiff = s.ballsW - s.ballsL; });
+    all.forEach(s => { s.points = s.wins; s.gameDiff = s.gamesW - s.gamesL; s.setDiff = s.setsW - s.setsL; s.ballDiff = s.ballsW - s.ballsL; });
     all.forEach(s => { s.bhz = s.opps.reduce((t, o) => t + st[o].points, 0); });
     all.forEach(s => { s.fbhz = s.opps.reduce((t, o) => t + st[o].bhz, 0); });
     return st;
@@ -706,7 +775,8 @@ const Core = (() => {
 
   const CRITERIA = {
     bhz:  ['points', 'bhz', 'fbhz', 'setDiff', 'ballDiff'],
-    sets: ['points', 'setDiff', 'ballDiff', 'bhz', 'fbhz']
+    sets: ['points', 'setDiff', 'ballDiff', 'bhz', 'fbhz'],
+    team: ['points', 'gameDiff', 'setDiff', 'ballDiff']
   };
 
   // Jeder gegen Jeden: Siege → direkter Vergleich (Siege, Sätze, Bälle) → Satz-/Balldifferenz → Setzliste
@@ -731,7 +801,7 @@ const Core = (() => {
       if (blk.length > 1) {
         const t = mini(blk.map(x => x.id));
         blk.sort((a, b) => t[b.id].w - t[a.id].w || t[b.id].s - t[a.id].s || t[b.id].b - t[a.id].b ||
-          b.setDiff - a.setDiff || b.ballDiff - a.ballDiff || a.seed - b.seed);
+          b.gameDiff - a.gameDiff || b.setDiff - a.setDiff || b.ballDiff - a.ballDiff || a.seed - b.seed);
       }
       out.push.apply(out, blk); i = j;
     }
@@ -742,7 +812,7 @@ const Core = (() => {
   function ranking(state) {
     const st = computeStats(state);
     if (state.settings.mode === 'rr') return rrRanking(state, st);
-    const keys = CRITERIA[state.settings.tieMode] || CRITERIA.bhz;
+    const keys = state.settings.teams ? CRITERIA.team : (CRITERIA[state.settings.tieMode] || CRITERIA.bhz);
     const cmp = (a, b) => { for (const k of keys) if (b[k] !== a[k]) return b[k] - a[k]; return 0; };
     const list = Object.values(st).sort((a, b) => cmp(a, b) || a.seed - b.seed);
     for (let i = 0; i < list.length - 1; i++) {
@@ -988,8 +1058,27 @@ const Core = (() => {
     return list;
   }
 
-  return { koStw, finStw, matchStw, parseSet, evalMatch, computeStats, ranking, nextRound, rrGames, maxRounds, safeRounds, recRange, CRITERIA,
-    koSize, koRounds, koFirstRound, koNext, koRoundName, koRanking, winnerOf, loserOf,
+  /* ---- 2er-Teams: jede Begegnung besteht aus Doppel + 2 bzw. 4 Einzeln ---- */
+  function teamSubs(state, setsToWin) {
+    const n = 2 * setsToWin - 1, g = (k, a, b) => ({ k, a, b, raw: Array(n).fill(''), result: null, locked: false });
+    if (+state.settings.tfmt === 4) return [g('E', [0], [0]), g('E', [1], [1]), g('D', [0, 1], [0, 1]), g('E', [0], [1]), g('E', [1], [0])];
+    const x = state.settings.tpair === 'random' && Math.random() < 0.5;
+    return [g('D', [0, 1], [0, 1]), g('E', [0], [x ? 1 : 0]), g('E', [1], [x ? 0 : 1])];
+  }
+  function teamize(state, round) {
+    if (!round || !state.settings.teams) return round;
+    round.forEach(m => { if (m.b === null || m.sub) return; m.sub = teamSubs(state, matchStw(m)); m.raw = []; });
+    return round;
+  }
+  function teamResult(m) {
+    const r = { sa: 0, sb: 0, ssa: 0, ssb: 0, sets: [] };
+    m.sub.forEach(g => { if (!g.result) return; if (g.result.sa > g.result.sb) r.sa++; else r.sb++; r.ssa += g.result.sa; r.ssb += g.result.sb; r.sets = r.sets.concat(g.result.sets); });
+    return r;
+  }
+
+  return { teamSubs, teamize, teamResult, koStw, finStw, matchStw, parseSet, evalMatch, computeStats, ranking, rrGames, maxRounds,
+    nextRound: st => teamize(st, nextRound(st)), safeRounds, recRange, CRITERIA,
+    koSize, koRounds, koFirstRound: st => teamize(st, koFirstRound(st)), koNext: st => teamize(st, koNext(st)), koRoundName, koRanking, winnerOf, loserOf,
     GL, snakeGroups, groupAssign, groupRound, groupTable, groupDone, koGroupPairs, koFromGroups };
 })();
 /* ==== CORE END ==== */
@@ -1013,6 +1102,14 @@ const Core = (() => {
   const isGroup = () => state.settings.mode === 'group';
   const hasKO = () => isKO() || isGroup();
   const isRR = () => state.settings.mode === 'rr';
+  const isTeam = () => !!state.settings.teams;
+  // Eingaben vorhanden? (Einzel: raw, Team: Einzelspiele)
+  const hasInput = m => (m.raw || []).some(Boolean) || (m.sub || []).some(g => g.locked || g.raw.some(Boolean));
+  const gKey = (ri, mi, gi) => ri + '-' + mi + (gi >= 0 ? '-' + gi : '');
+  function gobj(ri, mi, gi) { const m = state.rounds[ri][mi]; return gi >= 0 ? m.sub[gi] : m; }
+  const giOf = el => (el.dataset.g == null || el.dataset.g === '' ? -1 : +el.dataset.g);
+  function memNames(id, idx) { const p = playerOf(id); if (!p || !p.members) return '?'; return idx.map(i => p.members[i] ? p.members[i].name : '?').join(' / '); }
+  const subName = g => g.k === 'D' ? 'Doppel' : 'Einzel';
   const GL = Core.GL;
   const limitT = () => Math.max(0, parseInt(state.settings.tables, 10) || 0);
   function roundName(ri) {
@@ -1133,8 +1230,20 @@ const Core = (() => {
   });
 
   /* ---------- Runden-Hinweis ---------- */
-  function playerCountNow() {
-    return state.started ? state.players.length : (state.listDone ? state.draft.length : readRows().filter(r => r.name).length);
+  const teamNow = () => state.started ? isTeam() : $('tKind').value === 'team';
+  // Personen (Teilnehmer) bzw. Einheiten (Spieler oder Teams), die gegeneinander antreten
+  function personCountNow() {
+    if (state.started) return isTeam() ? state.players.length * 2 : state.players.length;
+    return state.listDone ? state.draft.length : readRows().filter(r => r.name).length;
+  }
+  function playerCountNow() { const n = personCountNow(); return teamNow() ? Math.floor(n / 2) : n; }
+  function updateTeamHint() {
+    const el = $('teamHint');
+    if (!teamNow()) { el.className = 'rbar'; el.innerHTML = ''; return; }
+    const n = personCountNow(), f = state.started ? +state.settings.tfmt : +$('tTfmt').value;
+    if (n % 2) { el.className = 'rbar err'; el.innerHTML = '✖ ' + n + ' Teilnehmer – für 2er-Teams bitte eine gerade Zahl'; return; }
+    if (n < 4) { el.className = 'rbar'; el.innerHTML = 'Teams erscheinen ab 4 Teilnehmern'; return; }
+    el.className = 'rbar ok'; el.innerHTML = '✔ ' + (n / 2) + ' Teams · je Begegnung ' + (f + 1) + ' Spiele (Doppel + ' + f + ' Einzel)';
   }
   function roundCheck() {
     const n = playerCountNow(), x = parseInt($('tRounds').value, 10);
@@ -1150,11 +1259,13 @@ const Core = (() => {
   }
   function updateRoundHint() {
     const n = readRows().filter(r => r.name).length;
-    $('playerCount').textContent = (state.listDone || state.started ? playerCountNow() : n) + ' Teilnehmer';
+    const pc = state.listDone || state.started ? personCountNow() : n;
+    $('playerCount').textContent = pc + ' Teilnehmer' + (teamNow() && pc >= 2 ? ' · ' + Math.floor(pc / 2) + ' Teams' : '');
+    updateTeamHint();
     const c = roundCheck(), el = $('roundHint');
     el.className = 'rbar' + (c.level === 'none' ? '' : ' ' + c.level);
     el.innerHTML = c.html;
-    updateKoHint(); updateTableHint(); if ($('wRR')) updateRRHint();
+    updateKoHint(); updateTableHint(); if ($('wRR')) updateRRHint(); updateDurHint();
   }
   const modeNow = () => state.started ? (state.settings.mode || 'swiss') : $('tMode').value;
   function koNames(n) { const R = Core.koRounds(n), sz = Core.koSize(n), a = []; for (let r = 0; r < R; r++) a.push(Core.koRoundName(sz, r)); return a; }
@@ -1187,16 +1298,22 @@ const Core = (() => {
   }
   function updateRRHint() {
     const el = $('rrHint'), n = playerCountNow();
-    if (n < 3) { el.className = 'rbar'; el.innerHTML = 'Spielplan erscheint ab 3 Teilnehmern'; return; }
+    if (n < 3) { el.className = 'rbar'; el.innerHTML = 'Spielplan erscheint ab 3 ' + (teamNow() ? 'Teams' : 'Teilnehmern'); return; }
     const R = Core.maxRounds(n), g = Core.rrGames(n);
-    const txt = n + ' Teilnehmer · <b>' + R + ' Runden</b> · ' + g + ' Spiele' + (n % 2 ? ' · jeder 1× spielfrei' : '');
+    const tm = teamNow(), txt = n + (tm ? ' Teams' : ' Teilnehmer') + ' · <b>' + R + ' Runden</b> · ' + g + (tm ? ' Begegnungen' : ' Spiele') + (n % 2 ? ' · jede' + (tm ? 's Team' : 'r') + ' 1× spielfrei' : '');
     if (n > 12) { el.className = 'rbar warn'; el.innerHTML = '⚠ ' + txt + ' – sehr viele Spiele, ggf. „Gruppen &amp; Finale“ wählen'; return; }
     el.className = 'rbar ok'; el.innerHTML = '✔ ' + txt;
   }
   function applyModeUI() {
+    const tm = teamNow(), gopt = $('tMode').querySelector('option[value="group"]');
+    gopt.disabled = tm; gopt.hidden = tm;
+    if (tm && !state.started && $('tMode').value === 'group') { $('tMode').value = 'swiss'; state.settings.mode = 'swiss'; save(); }
+    $('wTdraw').classList.toggle('hidden', !tm);
+    $('wTfmt').classList.toggle('hidden', !tm);
+    $('wTpair').classList.toggle('hidden', !tm || $('tTfmt').value !== '2');
     const md = modeNow(), ko = md === 'ko', grp = md === 'group', rr = md === 'rr';
     $('wRounds').classList.toggle('hidden', ko || grp || rr);
-    $('wTie').classList.toggle('hidden', ko || grp || rr);
+    $('wTie').classList.toggle('hidden', ko || grp || rr || tm);
     $('wFirst').classList.toggle('hidden', ko || grp || rr);
     $('wRR').classList.toggle('hidden', !rr);
     updateRRHint();
@@ -1204,12 +1321,12 @@ const Core = (() => {
     $('wThird').classList.toggle('hidden', !(ko || grp));
     ['wGroups', 'wAdv', 'wGdraw', 'wSetsKO'].forEach(id => $(id).classList.toggle('hidden', !grp));
     $('wSetsFin').classList.toggle('hidden', !(ko || grp));
-    const ls = grp ? 'Gewinnsätze Gruppenphase' : (ko ? 'Gewinnsätze KO-Runde' : 'Gewinnsätze pro Spiel');
+    const ls = grp ? 'Gewinnsätze Gruppenphase' : (ko ? 'Gewinnsätze KO-Runde' : 'Gewinnsätze pro Spiel') + (tm ? ' (je Doppel/Einzel)' : '');
     if ($('lSets').textContent !== ls) $('lSets').textContent = ls;
     const nb = document.querySelector('nav button[data-view="table"]');
     const t = ko ? '3. Turnierbaum' : (grp ? '3. Gruppen & KO' : '3. Rangliste');
     if (nb.textContent !== t) nb.textContent = t;
-    updateKoHint(); updateTableHint(); updateGroupHint(); renderManual(); updateSetsHint(); updateDurHint();
+    updateKoHint(); updateTableHint(); updateGroupHint(); renderManual(); renderTManual(); updateTeamHint(); updateSetsHint(); updateDurHint();
   }
   /* ---------- Gewinnsätze-Hinweis & Zeitschätzung ---------- */
   const BO = k => 'Best of ' + (2 * k - 1);
@@ -1240,6 +1357,8 @@ const Core = (() => {
     const el = $('durHint'), x = setsNow(), lim = state.started ? limitT() : readTables(), INF = 1e9;
     const n = state.started ? state.players.length : playerCountNow();
     const T = lim || INF;
+    const F = teamNow() ? (state.started ? +state.settings.tfmt : +$('tTfmt').value) + 1 : 1;
+    const MIN = { 1: 5 * F, 2: 10 * F, 3: 15 * F, 4: 20 * F };
     if (n < 2) { el.className = 'rbar'; el.innerHTML = ''; return; }
     const koTime = (size, firstGames) => {      // KO-Baum: Runde für Runde
       let t = 0, g = size / 2, first = true;
@@ -1272,7 +1391,7 @@ const Core = (() => {
       if (!R) { el.className = 'rbar'; el.innerHTML = ''; return; }
       txt = R + ' Runden ca. ' + hm(R * slots(Math.floor(n / 2), T, MIN[x.g]));
     }
-    el.className = 'rbar'; el.innerHTML = '⏱ ' + txt + ' <span class="hint">(Schätzung: ' + (lim ? lim + ' Tische' : 'unbegrenzt Tische') + ', ca. 10 Min. je Best of 3 / 15 Min. je Best of 5 / 20 Min. je Best of 7)</span>';
+    el.className = 'rbar'; el.innerHTML = '⏱ ' + txt + ' <span class="hint">(Schätzung: ' + (lim ? lim + ' Tische' : 'unbegrenzt Tische') + ', ca. 10 Min. je Best of 3 / 15 Min. je Best of 5 / 20 Min. je Best of 7' + (F > 1 ? ', ' + F + ' Spiele je Begegnung an einem Tisch' : '') + ')</span>';
   }
   function thirdNow() { return state.started ? state.settings.third !== false : $('tThird').value === '1'; }
   function hm(min) { const h = Math.floor(min / 60), m = min % 60; return h ? h + ' Std.' + (m ? ' ' + m + ' Min.' : '') : m + ' Min.'; }
@@ -1326,6 +1445,49 @@ const Core = (() => {
     state.settings.gman = gm; save(); renderManual();
   });
 
+  /* ---------- 2er-Teams: Einteilung ---------- */
+  function balancedMap(n) { const k = n / 2, a = Array(n); for (let i = 0; i < k; i++) { a[i] = i; a[n - 1 - i] = i; } return a; }
+  function tmanualMap() {
+    const list = state.draft || [], n = list.length, k = Math.floor(n / 2), def = n % 2 ? list.map((r, i) => Math.min(k - 1, Math.floor(i / 2))) : balancedMap(n);
+    const tm = state.settings.tman || {}, keys = gkeys(list);
+    return list.map((r, i) => { const v = tm[keys[i]]; return v >= 0 && v < k ? v : Math.max(0, def[i]); });
+  }
+  function renderTManual() {
+    const box = $('tManual');
+    if (state.started && isTeam()) {
+      box.classList.remove('hidden');
+      box.innerHTML = '<div class="tlist"><label>Teams</label><ol>' + state.players.map(p => '<li>' + labelOf(p.id) + '</li>').join('') + '</ol></div>';
+      return;
+    }
+    const show = !state.started && state.listDone && teamNow() && $('tTdraw').value === 'manual' && (state.draft || []).length >= 4;
+    box.classList.toggle('hidden', !show);
+    if (!show) { box.innerHTML = ''; return; }
+    const list = state.draft, k = Math.floor(list.length / 2), map = tmanualMap();
+    let h = '<label>Teams manuell zuordnen (je Team genau 2 Spieler)</label><table><tbody>';
+    list.forEach((r, i) => {
+      let o = ''; for (let t = 0; t < k; t++) o += '<option value="' + t + '"' + (map[i] === t ? ' selected' : '') + '>Team ' + (t + 1) + '</option>';
+      h += '<tr><td class="hint">' + (i + 1) + '.</td><td>' + esc(r.name) + (state.settings.useTTR && r.ttr ? ' <span class="ttrv">(' + esc(r.ttr) + ')</span>' : '') +
+        '</td><td><select class="tmsel" data-i="' + i + '">' + o + '</select></td></tr>';
+    });
+    const cnt = []; for (let t = 0; t < k; t++) { const c = map.filter(x => x === t).length; cnt.push((c === 2 ? '' : '⚠ ') + 'Team ' + (t + 1) + ': ' + c); }
+    box.innerHTML = h + '</tbody></table><div class="gcount">Spieler je Team – ' + cnt.join(' · ') + '</div>';
+  }
+  $('tManual').addEventListener('change', e => {
+    const sel = e.target.closest('.tmsel'); if (!sel) return;
+    const map = tmanualMap(), tm = {}, keys = gkeys(state.draft);
+    state.draft.forEach((r, i) => { tm[keys[i]] = map[i]; });
+    tm[keys[+sel.dataset.i]] = +sel.value;
+    state.settings.tman = tm; save(); renderTManual();
+  });
+  // Teams bilden: Ergebnis = Liste von Indexpaaren in die Setzliste
+  function buildTeams(n, how) {
+    const k = n / 2, groups = [];
+    if (how === 'manual') { const map = tmanualMap(); for (let t = 0; t < k; t++) groups.push(map.map((v, i) => v === t ? i : -1).filter(i => i >= 0)); }
+    else if (how === 'random') { const idx = []; for (let i = 0; i < n; i++) idx.push(i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } for (let t = 0; t < k; t++) groups.push([idx[2 * t], idx[2 * t + 1]]); }
+    else for (let t = 0; t < k; t++) groups.push([t, n - 1 - t]);
+    return groups.map(g => g.sort((x, y) => x - y));
+  }
+
   /* ---------- Einstellungen ---------- */
   function renderSetup() {
     const locked = listLocked();
@@ -1334,7 +1496,7 @@ const Core = (() => {
     $('plTable').classList.toggle('nottr', !state.settings.useTTR);
     $('plTable').classList.toggle('done', locked);
     $('plBody').innerHTML = '';
-    const rows = state.started ? state.players.map(p => ({ name: p.name, ttr: p.ttr })) : (state.draft || []);
+    const rows = state.started ? (isTeam() ? [].concat.apply([], state.players.map(p => p.members || [])) : state.players.map(p => ({ name: p.name, ttr: p.ttr }))) : (state.draft || []);
     rows.forEach(r => addRow(r.name, r.ttr));
     if (!locked) { const need = Math.max(4, rows.length + 1) - rows.length; for (let i = 0; i < need; i++) addRow('', ''); }
     $('plBody').querySelectorAll('input').forEach(i => { i.disabled = locked; });
@@ -1357,7 +1519,11 @@ const Core = (() => {
     $('tGroups').value = String(state.settings.groups || 2);
     $('tAdv').value = String(state.settings.adv || 2);
     $('tGdraw').value = state.settings.gdraw || 'snake';
-    ['tName', 'tRounds', 'tSets', 'tFirst', 'tMode', 'tDraw', 'tThird', 'tGroups', 'tAdv', 'tGdraw'].forEach(id => { $(id).disabled = state.started; });
+    $('tKind').value = state.settings.teams ? 'team' : 'single';
+    $('tTdraw').value = state.settings.tdraw || 'balanced';
+    $('tTfmt').value = String(state.settings.tfmt || 2);
+    $('tTpair').value = state.settings.tpair || 'strong';
+    ['tName', 'tRounds', 'tSets', 'tFirst', 'tMode', 'tDraw', 'tThird', 'tGroups', 'tAdv', 'tGdraw', 'tKind', 'tTdraw', 'tTfmt', 'tTpair'].forEach(id => { $(id).disabled = state.started; });
     $('tSetsKO').disabled = state.started && !koSetsOpen();
     $('tSetsFin').disabled = state.started && !finSetsOpen();
     applyModeUI();
@@ -1375,7 +1541,7 @@ const Core = (() => {
   });
   $('tRounds').addEventListener('focus', updateRoundHint);
   // Nach dem Start: KO-/Finalformat änderbar, solange das betroffene Spiel noch nicht begonnen hat
-  const begun = m => m.b !== null && (m.locked || m.raw.some(Boolean));
+  const begun = m => m.b !== null && (m.locked || hasInput(m));
   const koOff = () => isGroup() ? 1 : 0;
   function finalMatch() {
     const R = state.settings.rounds;
@@ -1391,7 +1557,7 @@ const Core = (() => {
       round.forEach(m => {
         if (m.b === null || begun(m)) return;
         const want = ri === R - 1 && !m.p3 ? Core.finStw(state) : Core.koStw(state);
-        if (stw(m) !== want) { m.stw = want; m.raw = Array(2 * want - 1).fill(''); m.result = null; ch++; }
+        if (stw(m) !== want) { m.stw = want; if (m.sub) m.sub = Core.teamSubs(state, want); else m.raw = Array(2 * want - 1).fill(''); m.result = null; ch++; }
       });
     });
     return ch;
@@ -1409,7 +1575,7 @@ const Core = (() => {
     } else { save(); clearMsg($('setupMsg')); }
     updateSetsHint(); updateDurHint();
   }));
-  ['tSets', 'tFirst', 'tMode', 'tDraw', 'tThird', 'tGroups', 'tAdv', 'tGdraw'].forEach(id => $(id).addEventListener('change', () => {
+  ['tSets', 'tFirst', 'tMode', 'tDraw', 'tThird', 'tGroups', 'tAdv', 'tGdraw', 'tKind', 'tTdraw', 'tTfmt', 'tTpair'].forEach(id => $(id).addEventListener('change', () => {
     if (state.started) return;
     if (id === 'tMode' && $('tMode').value === 'group' && state.settings.mode !== 'group') {   // Vorschlag: Gruppe Best of 3, KO Best of 5
       $('tSets').value = '2'; $('tSetsKO').value = '3';
@@ -1424,7 +1590,11 @@ const Core = (() => {
     state.settings.groups = parseInt($('tGroups').value, 10);
     state.settings.adv = parseInt($('tAdv').value, 10);
     state.settings.gdraw = $('tGdraw').value;
-    save(); applyModeUI(); clearMsg($('setupMsg'));
+    state.settings.teams = $('tKind').value === 'team';
+    state.settings.tdraw = $('tTdraw').value;
+    state.settings.tfmt = parseInt($('tTfmt').value, 10);
+    state.settings.tpair = $('tTpair').value;
+    save(); applyModeUI(); updateRoundHint(); clearMsg($('setupMsg'));
   }));
   $('tTables').addEventListener('input', () => {
     updateTableHint(); updateDurHint();
@@ -1440,13 +1610,24 @@ const Core = (() => {
   function doStart() {
     const entries = state.draft, withTTR = !!state.settings.useTTR;
     state.name = $('tName').value.trim();
-    state.players = entries.map((r, i) => ({ id: i + 1, name: r.name, ttr: withTTR ? +r.ttr : null }));
-    const mode = ['ko', 'group', 'rr'].includes($('tMode').value) ? $('tMode').value : 'swiss';
+    const teams = $('tKind').value === 'team', tman = state.settings.tman || {};
+    if (teams) {
+      const groups = buildTeams(entries.length, $('tTdraw').value);
+      const strength = g => withTTR ? -g.reduce((t, i) => t + (+entries[i].ttr || 0), 0) : g.reduce((t, i) => t + i, 0);
+      groups.sort((x, y) => strength(x) - strength(y) || x[0] - y[0]);
+      state.players = groups.map((g, i) => {
+        const mem = g.map(j => ({ name: entries[j].name, ttr: withTTR ? +entries[j].ttr : null }));
+        return { id: i + 1, name: mem.map(x => x.name).join(' / '), ttr: withTTR ? Math.round(mem.reduce((t, x) => t + (x.ttr || 0), 0) / mem.length) : null, members: mem };
+      });
+    } else state.players = entries.map((r, i) => ({ id: i + 1, name: r.name, ttr: withTTR ? +r.ttr : null }));
+    const mode0 = ['ko', 'group', 'rr'].includes($('tMode').value) ? $('tMode').value : 'swiss';
+    const mode = teams && mode0 === 'group' ? 'swiss' : mode0;
     const gman = state.settings.gman || {}, manMap = mode === 'group' && $('tGdraw').value === 'manual' ? manualMap() : null;
     state.settings = { mode, useTTR: withTTR, rounds: parseInt($('tRounds').value, 10), setsToWin: parseInt($('tSets').value, 10),
       setsKO: mode === 'group' ? parseInt($('tSetsKO').value, 10) : parseInt($('tSets').value, 10), setsFinal: (mode === 'swiss' || mode === 'rr') ? 0 : (parseInt($('tSetsFin').value, 10) || 0),
       tieMode: $('tTie').value, firstRound: $('tFirst').value, draw: $('tDraw').value, third: $('tThird').value === '1', tables: readTables(),
-      groups: parseInt($('tGroups').value, 10), adv: parseInt($('tAdv').value, 10), gdraw: $('tGdraw').value, gman };
+      groups: parseInt($('tGroups').value, 10), adv: parseInt($('tAdv').value, 10), gdraw: $('tGdraw').value, gman,
+      teams, tdraw: $('tTdraw').value, tfmt: parseInt($('tTfmt').value, 10), tpair: $('tTpair').value, tman };
     if (mode === 'group') {
       const G = state.settings.groups, ga = manMap || Core.groupAssign(state);
       state.players.forEach((p, i) => { p.group = ga[i]; });
@@ -1471,11 +1652,21 @@ const Core = (() => {
   $('btnStart').addEventListener('click', () => {
     const msg = $('setupMsg'); clearMsg(msg);
     if (!state.listDone) return showMsg(msg, 'Bitte zuerst die Teilnehmereingabe abschließen.', 'err');
+    if ($('tKind').value === 'team') {
+      const np = state.draft.length;
+      if (np % 2) return showMsg(msg, np + ' Teilnehmer: Für 2er-Teams wird eine gerade Teilnehmerzahl benötigt. Bitte einen Spieler ergänzen oder streichen.', 'err');
+      if (np < 4) return showMsg(msg, 'Für 2er-Teams sind mindestens 4 Teilnehmer nötig.', 'err');
+      if ($('tTdraw').value === 'manual') {
+        const map = tmanualMap();
+        for (let t = 0; t < np / 2; t++) if (map.filter(x => x === t).length !== 2) return showMsg(msg, 'Team ' + (t + 1) + ' hat nicht genau 2 Spieler. Bitte die Teameinteilung anpassen.', 'err');
+      }
+    }
+    const units = $('tKind').value === 'team' ? state.draft.length / 2 : state.draft.length, uLbl = $('tKind').value === 'team' ? ' Teams' : ' Teilnehmer', uDat = $('tKind').value === 'team' ? ' Teams' : ' Teilnehmern';
     if ($('tMode').value === 'ko') return doStart();
     if ($('tMode').value === 'rr') {
-      const n = state.draft.length;
-      if (n < 3) return showMsg(msg, 'Für „Jeder gegen Jeden“ sind mindestens 3 Teilnehmer nötig.', 'err');
-      if (n > 16) return ask(n + ' Teilnehmer bei „Jeder gegen Jeden“ ergeben ' + Core.rrGames(n) + ' Spiele in ' + Core.maxRounds(n) + ' Runden.\n\nEmpfehlung: „Gruppen & Finale“.', 'Trotzdem starten', doStart);
+      const n = units;
+      if (n < 3) return showMsg(msg, 'Für „Jeder gegen Jeden“ sind mindestens 3' + uLbl + ' nötig.', 'err');
+      if (n > 16) return ask(n + uLbl + ' bei „Jeder gegen Jeden“ ergeben ' + Core.rrGames(n) + ' Spiele in ' + Core.maxRounds(n) + ' Runden.\n\nEmpfehlung: „Gruppen & Finale“.', 'Trotzdem starten', doStart);
       return doStart();
     }
     if ($('tMode').value === 'group') {
@@ -1487,12 +1678,12 @@ const Core = (() => {
       }
       return doStart();
     }
-    const n = state.draft.length, x = parseInt($('tRounds').value, 10);
+    const n = units, x = parseInt($('tRounds').value, 10);
     const max = Core.maxRounds(n), safe = Core.safeRounds(n);
     if (!(x >= 1)) return showMsg(msg, 'Bitte eine gültige Rundenzahl (mind. 1) eingeben.', 'err');
-    if (x > max) return showMsg(msg, x + ' Runden sind bei ' + n + ' Teilnehmern nicht möglich (max. ' + max + '). Bitte Rundenzahl anpassen.', 'err');
+    if (x > max) return showMsg(msg, x + ' Runden sind bei ' + n + uDat + ' nicht möglich (max. ' + max + '). Bitte Rundenzahl anpassen.', 'err');
     if (x > safe) {
-      return ask('Bei ' + n + ' Teilnehmern und ' + x + ' Runden findet sich in den letzten Runden eventuell keine neue Paarung mehr.\n\nSicher möglich sind ' + safe + ' Runden.', 'Trotzdem starten', doStart);
+      return ask('Bei ' + n + uDat + ' und ' + x + ' Runden findet sich in den letzten Runden eventuell keine neue Paarung mehr.\n\nSicher möglich sind ' + safe + ' Runden.', 'Trotzdem starten', doStart);
     }
     doStart();
   });
@@ -1562,6 +1753,27 @@ const Core = (() => {
       '</div>';
   }
 
+  function teamSlipHtml(ri, m, tableNo) {
+    const n = 2 * stw(m) - 1, wG = 34, wR = 13, wSet = ((100 - wG - wR) / n).toFixed(2);
+    let cols = '<col style="width:' + wG + '%">'; for (let k = 0; k < n; k++) cols += '<col style="width:' + wSet + '%">'; cols += '<col style="width:' + wR + '%">';
+    let head = '<tr><th class="pl">Spiel</th>'; for (let k = 1; k <= n; k++) head += '<th>' + k + '. Satz</th>'; head += '<th>Spiel</th></tr>';
+    let rows = '', ne = 0;
+    m.sub.forEach(g => {
+      if (g.k === 'E') ne++;
+      rows += '<tr><td class="gm"><b>' + (g.k === 'D' ? 'Doppel' : 'Einzel ' + ne) + '</b>' + esc(memNames(m.a, g.a)) + ' – ' + esc(memNames(m.b, g.b)) + '</td>';
+      for (let k = 0; k < n; k++) rows += '<td class="sc">:</td>';
+      rows += '<td class="sc">:</td></tr>';
+    });
+    rows += '<tr class="tot"><td class="gm" colspan="' + (n + 1) + '" style="text-align:right">Begegnung gesamt (Spiele)</td><td class="sc">:</td></tr>';
+    const th = m.sub.length > 3 ? 13 : 17;
+    return '<div class="slip tslip" style="--th:' + th + 'mm">' +
+      '<div class="stop"><div class="stisch">Tisch ' + (tableNo != null ? tableNo : '____') + '</div>' +
+      '<div class="smid">' + SLIP_BALL + 'Let´s SPIN with PASSION</div>' +
+      '<div class="srunde">' + esc(m.p3 ? 'Platz 3' : roundName(ri)) + '<small>Best of ' + n + ' je Spiel</small></div></div>' +
+      '<div class="tvs">' + esc(nameOf(m.a)) + '<span>vs</span>' + esc(nameOf(m.b)) + '</div>' +
+      '<table><colgroup>' + cols + '</colgroup><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
   function printSlips(ri, onlyNew) {
     const round = state.rounds[ri];
     if (!round) return;
@@ -1570,10 +1782,11 @@ const Core = (() => {
     const sel = round.filter(m => m.b !== null && (!onlyNew || (m.table != null && !m.printed && !m.played)))
       .sort((x, y) => order(x) - order(y));
     if (!sel.length) { showMsg($('roundMsg'), onlyNew ? 'Keine neu aufgerufenen Partien zum Drucken.' : 'In dieser Runde gibt es keine Partien zum Drucken.', 'err'); return; }
-    const games = sel.map(m => slipHtml(ri, m, tableOf(ri, m)));
+    const games = sel.map(m => m.sub ? teamSlipHtml(ri, m, tableOf(ri, m)) : slipHtml(ri, m, tableOf(ri, m)));
     if (cur) { sel.forEach(m => { if (m.table != null) m.printed = true; }); save(); renderHall(); }
     let html = '';
-    for (let i = 0; i < games.length; i += 4) html += '<div class="slip-page">' + games.slice(i, i + 4).join('') + '</div>';
+    const per = isTeam() ? 2 : 4;
+    for (let i = 0; i < games.length; i += per) html += '<div class="slip-page">' + games.slice(i, i + per).join('') + '</div>';
     $('slips').innerHTML = html;
     hideKeypad();
     document.body.classList.add('print-slips');
@@ -1601,7 +1814,7 @@ const Core = (() => {
       }
     });
     if (lim > 0) games.forEach(m => {        // Tische reduziert: noch nicht begonnene Partien zurück in die Warteschlange
-      if (!m.played && m.table != null && m.table > lim && !m.raw.some(Boolean)) { m.table = null; m.printed = false; changed = true; }
+      if (!m.played && m.table != null && m.table > lim && !hasInput(m)) { m.table = null; m.printed = false; changed = true; }
     });
     const busy = new Set(games.filter(m => !m.played && m.table != null).map(m => m.table));
     const onTable = new Set();
@@ -1720,17 +1933,65 @@ const Core = (() => {
     return p.score ? (p.score[0] > p.score[1] ? 'prev a' : 'prev b') + full : 'prev';
   }
 
-  function statusHtml(m) {
-    const ev = Core.evalMatch(m.raw, stw(m));
+  function statusHtml(m, sub) {
+    if (m.sub && !sub) {
+      if (m.locked && m.result) return '<span class="status-ok">✔ Begegnung entschieden – Sieger: ' + esc(nameOf(m.result.sa > m.result.sb ? m.a : m.b)) + '</span>';
+      const d = m.sub.filter(g => g.locked && g.result).length;
+      return '<span class="status-open">' + (d ? d + ' von ' + m.sub.length + ' Spielen gespeichert' : 'offen') + '</span>';
+    }
+    if (sub) m = sub;
+    const ev = Core.evalMatch(m.raw, Core.matchStw(m));
     if (ev.error) return '<span class="status-err">⚠ ' + esc(ev.error) + '</span>';
+    if (sub && m.locked && m.result) return '<span class="status-ok">✔ gespeichert</span>';
     if (m.locked && m.result) return '<span class="status-ok">✔ gespeichert – Sieger: ' + esc(nameOf(m.result.sa > m.result.sb ? m.a : m.b)) + '</span>';
     if (ev.decided) return '<span class="status-open">entschieden – bitte speichern</span>';
     if (ev.sets.length) return '<span class="status-open">läuft (' + ev.sa + ':' + ev.sb + ')</span>';
     return '<span class="status-open">offen</span>';
   }
 
+  function setsInputs(g, ri, mi, gi, lockedAll) {
+    const st = Core.matchStw(g), ev = Core.evalMatch(g.raw, st), lastEnabled = ev.decided ? ev.sets.length - 1 : ev.next;
+    let h = '<div class="sets">';
+    g.raw.forEach((v, si) => {
+      const q = Core.parseSet(v);
+      if (q.score && (g.locked || si < lastEnabled || ev.decided)) { v = q.score[0] + ':' + q.score[1]; g.raw[si] = v; }
+      const dis = g.locked || lockedAll || si > lastEnabled;
+      h += '<div class="set"><span class="lbl">Satz ' + (si + 1) + '</span>' +
+        '<input class="setin' + (ev.errIdx === si ? ' bad' : '') + '" type="text" inputmode="none" autocomplete="off" maxlength="5"' +
+        ' data-r="' + ri + '" data-m="' + mi + '" data-g="' + gi + '" data-s="' + si + '" value="' + esc(v) + '"' + (dis ? ' disabled' : '') + '>' +
+        '<div class="' + previewClass(v) + '" id="pv-' + gKey(ri, mi, gi) + '-' + si + '">' + previewHtml(v) + '</div></div>';
+    });
+    return h + '</div>';
+  }
+  function teamMatchHtml(ri, mi) {
+    const m = state.rounds[ri][mi], r = Core.teamResult(m), done = m.locked && m.result;
+    const wa = done && m.result.sa > m.result.sb, wb = done && m.result.sb > m.result.sa;
+    let h = '<div class="match team' + (m.locked ? ' locked' : ' editing') + '" id="mc-' + ri + '-' + mi + '">' +
+      '<div class="mhead">' + (m.p3 ? '<span class="rlabel">Spiel um Platz 3</span>' : '') + tableBadge(ri, m, mi) +
+      '<span class="pname' + (wa ? ' win' : '') + '">' + labelOf(m.a) + '</span><span>–</span>' +
+      '<span class="pname' + (wb ? ' win' : '') + '">' + labelOf(m.b) + '</span>' +
+      '<span class="mres">' + (r.sa + r.sb ? r.sa + ':' + r.sb : '') + '</span>' +
+      (mixedSets() ? '<span class="bo">Best of ' + (2 * stw(m) - 1) + '</span>' : '') + '</div>';
+    let ne = 0;
+    m.sub.forEach((g, gi) => {
+      if (g.k === 'E') ne++;
+      const gd = g.locked && g.result, ga = gd && g.result.sa > g.result.sb, gb = gd && !ga, ev = Core.evalMatch(g.raw, Core.matchStw(g));
+      h += '<div class="tg" id="tg-' + gKey(ri, mi, gi) + '"><div class="tg-h"><span class="tg-k' + (g.k === 'D' ? ' d' : '') + '">' + (g.k === 'D' ? 'Doppel' : 'Einzel ' + ne) + '</span>' +
+        '<span class="pname' + (ga ? ' win' : '') + '">' + esc(memNames(m.a, g.a)) + '</span><span>–</span>' +
+        '<span class="pname' + (gb ? ' win' : '') + '">' + esc(memNames(m.b, g.b)) + '</span>' +
+        '<span class="tg-r">' + (ev.sets.length ? ev.sa + ':' + ev.sb : '') + '</span></div>' +
+        setsInputs(g, ri, mi, gi, false) +
+        '<div class="mfoot"><span id="st-' + gKey(ri, mi, gi) + '">' + statusHtml(m, g) + '</span>' +
+        (g.locked ? '<button type="button" class="btn sec small" data-act="edit" data-r="' + ri + '" data-m="' + mi + '" data-g="' + gi + '">Ändern</button>'
+                  : '<button type="button" class="btn small" data-act="save" data-r="' + ri + '" data-m="' + mi + '" data-g="' + gi + '">Speichern</button>') +
+        '</div></div>';
+    });
+    return h + '<div class="mfoot"><span id="st-' + ri + '-' + mi + '">' + statusHtml(m) + '</span></div></div>';
+  }
+
   function matchHtml(ri, mi) {
     const m = state.rounds[ri][mi];
+    if (m.sub && m.b !== null) return teamMatchHtml(ri, mi);
     if (m.b === null) {
       return '<div class="match locked"><div class="mhead"><span class="tisch">Freilos</span><span class="pname">' + labelOf(m.a) +
         '</span><span class="bye">' + (isKO() ? 'kommt direkt in die nächste Runde' : 'spielfrei – wird neutral gewertet') + '</span></div></div>';
@@ -1796,7 +2057,7 @@ const Core = (() => {
     const cur = state.rounds[n - 1];
     const games = cur.filter(m => m.b !== null);
     const done = games.filter(m => m.result && m.locked).length;
-    let txt = (ko ? roundName(n - 1) : 'Runde ' + n + ' von ' + total) + ' – ' + done + ' von ' + games.length + ' Spielen gespeichert.';
+    let txt = (ko ? roundName(n - 1) : 'Runde ' + n + ' von ' + total) + ' – ' + done + ' von ' + games.length + (isTeam() ? ' Begegnungen entschieden.' : ' Spielen gespeichert.');
     if (n === total && roundComplete(cur)) {
       const c = champion();
       txt += ko && c ? ' \uD83C\uDFC6 Turnier beendet – Sieger: ' + nameOf(c) : ' \uD83C\uDFC6 Turnier beendet – siehe Rangliste.';
@@ -1881,7 +2142,8 @@ const Core = (() => {
     const ri = +b.dataset.r;
     if (b.dataset.act === 'slips') { e.preventDefault(); e.stopPropagation(); printSlips(ri); return; }
     if (b.dataset.act === 'rprint') { e.preventDefault(); e.stopPropagation(); printRound(ri); return; }
-    const mi = +b.dataset.m, m = state.rounds[ri][mi];
+    const mi = +b.dataset.m, m = state.rounds[ri][mi], gi = giOf(b);
+    if (gi >= 0) return subAction(b.dataset.act, ri, mi, gi);
     if (b.dataset.act === 'edit') {
       if (koBlocked(ri, mi)) return showMsg($('roundMsg'), 'Dieses Ergebnis kann nicht mehr geändert werden, weil das Folgespiel schon begonnen hat. Bitte zuerst dort das Ergebnis löschen oder „Letzte Runde zurücknehmen“.', 'err');
       m.locked = false; save(); rerenderMatch(ri, mi);
@@ -1914,12 +2176,46 @@ const Core = (() => {
     }
     assignTables(); save(); renderRounds();
   });
+  // 2er-Teams: einzelnes Spiel einer Begegnung ändern/speichern
+  function subAction(act, ri, mi, gi) {
+    const m = state.rounds[ri][mi], g = m.sub[gi];
+    if (act === 'edit') {
+      if (m.locked && koBlocked(ri, mi)) return showMsg($('roundMsg'), 'Dieses Ergebnis kann nicht mehr geändert werden, weil das Folgespiel schon begonnen hat. Bitte zuerst dort das Ergebnis löschen oder „Letzte Runde zurücknehmen“.', 'err');
+      g.locked = false; m.locked = false; m.result = null; save(); rerenderMatch(ri, mi);
+      focusField(ri, mi, 0, gi);
+      return;
+    }
+    g.raw = g.raw.map(v => { const q = Core.parseSet(v); return q.score ? q.score[0] + ':' + q.score[1] : v; });
+    const ev = Core.evalMatch(g.raw, Core.matchStw(g));
+    if (!ev.decided) {
+      $('st-' + gKey(ri, mi, gi)).innerHTML = '<span class="status-err">⚠ ' + esc(ev.error || ('Spiel noch nicht entschieden – ' + Core.matchStw(g) + ' Gewinnsatz/-sätze nötig')) + '</span>';
+      return;
+    }
+    const wasOld = ri < state.rounds.length - 1;
+    const info = finishSub(ri, mi, gi, ev);
+    hideKeypad();
+    if (info.newRound || !info.done) return;
+    if (wasOld) showMsg($('roundMsg'), hasKO() ? 'Ergebnis geändert – der Sieger wurde ins Folgespiel übernommen.' : 'Ergebnis einer früheren Runde geändert. Die Rangliste wurde angepasst; bereits ausgeloste Runden bleiben unverändert.', 'ok');
+    else if (roundComplete(state.rounds[ri])) showMsg($('roundMsg'), roundDoneMsg(), 'ok');
+  }
+  // Spiel speichern; sind alle Spiele der Begegnung gespeichert, wird die Begegnung abgeschlossen
+  function finishSub(ri, mi, gi, ev) {
+    const m = state.rounds[ri][mi], g = m.sub[gi];
+    for (let i = ev.sets.length; i < g.raw.length; i++) g.raw[i] = '';
+    g.result = { sa: ev.sa, sb: ev.sb, sets: ev.sets }; g.locked = true;
+    if (m.sub.every(x => x.locked && x.result)) {
+      const r = Core.teamResult(m);
+      return Object.assign({ done: true }, finishMatch(ri, mi, { team: r, sets: [] }));
+    }
+    m.locked = false; m.result = null; save(); rerenderMatch(ri, mi);
+    return { done: false };
+  }
   function koBlocked(ri, mi) {
     if (!hasKO() || ri >= state.rounds.length - 1) return false;
     const next = state.rounds[ri + 1];
-    if (isGroup() && ri === 0) return state.rounds.length > 2 || next.some(d => d.locked || d.raw.some(Boolean));
+    if (isGroup() && ri === 0) return state.rounds.length > 2 || next.some(d => d.locked || hasInput(d));
     const deps = [next[Math.floor(mi / 2)]].concat(next.filter(x => x.p3));
-    return deps.some(d => d && d.b !== null && (d.locked || d.raw.some(Boolean)));
+    return deps.some(d => d && d.b !== null && (d.locked || hasInput(d)));
   }
   function roundDoneMsg() {
     if (state.rounds.length >= state.settings.rounds) return 'Alle Spiele gespeichert – das Turnier ist beendet. \uD83C\uDFC6';
@@ -1928,9 +2224,9 @@ const Core = (() => {
   }
 
   function storeValue(inp) {
-    const ri = +inp.dataset.r, mi = +inp.dataset.m, si = +inp.dataset.s, m = state.rounds[ri][mi];
+    const ri = +inp.dataset.r, mi = +inp.dataset.m, si = +inp.dataset.s, gi = giOf(inp), m = gobj(ri, mi, gi);
     m.raw[si] = inp.value;
-    const pv = $('pv-' + ri + '-' + mi + '-' + si);
+    const pv = $('pv-' + gKey(ri, mi, gi) + '-' + si);
     pv.className = previewClass(inp.value); pv.textContent = previewHtml(inp.value);
     inp.classList.remove('bad');
     updateKpInfo();
@@ -1940,7 +2236,7 @@ const Core = (() => {
   function finishMatch(ri, mi, ev) {
     const m = state.rounds[ri][mi];
     for (let i = ev.sets.length; i < m.raw.length; i++) m.raw[i] = '';
-    m.result = { sa: ev.sa, sb: ev.sb, sets: ev.sets };
+    m.result = ev.team ? ev.team : { sa: ev.sa, sb: ev.sb, sets: ev.sets };
     m.locked = true; m.played = true; m.hold = false;
     let structural = false, msg = null;
     if (isGroup() && ri === 0 && state.rounds.length === 2) {   // Gruppenergebnis geändert: KO-Runde neu erstellen
@@ -1972,13 +2268,45 @@ const Core = (() => {
     return { newRound: !!msg };
   }
 
-  function focusField(ri, mi, si) {
-    const el = document.querySelector('.setin[data-r="' + ri + '"][data-m="' + mi + '"][data-s="' + si + '"]');
+  function focusField(ri, mi, si, gi) {
+    const el = document.querySelector('.setin[data-r="' + ri + '"][data-m="' + mi + '"][data-s="' + si + '"]' + (gi >= 0 ? '[data-g="' + gi + '"]' : ''));
     if (el && !el.disabled) { el.focus(); const l = el.value.length; try { el.setSelectionRange(l, l); } catch (e) {} return true; }
     return false;
   }
 
+  // nächstes offenes Eingabefeld einer Begegnung/Partie
+  function focusOpen(ri, j) {
+    const o = state.rounds[ri][j];
+    if (o.b === null || o.locked) return false;
+    if (o.sub) {
+      for (let gi = 0; gi < o.sub.length; gi++) { const g = o.sub[gi]; if (g.locked) continue; const e2 = Core.evalMatch(g.raw, Core.matchStw(g)); if (focusField(ri, j, e2.decided ? 0 : e2.next, gi)) return true; }
+      return false;
+    }
+    const e2 = Core.evalMatch(o.raw, stw(o));
+    return focusField(ri, j, e2.decided ? 0 : e2.next);
+  }
+  function commitSub(inp) {
+    const ri = +inp.dataset.r, mi = +inp.dataset.m, si = +inp.dataset.s, gi = giOf(inp), g = gobj(ri, mi, gi);
+    const p = Core.parseSet(inp.value);
+    if (p.score) { inp.value = p.score[0] + ':' + p.score[1]; storeValue(inp); }
+    g.raw[si] = inp.value;
+    const st = $('st-' + gKey(ri, mi, gi));
+    if (p.empty) { st.innerHTML = '<span class="status-err">⚠ Bitte zuerst ein Ergebnis für Satz ' + (si + 1) + ' eingeben</span>'; return; }
+    if (p.error) { inp.classList.add('bad'); st.innerHTML = '<span class="status-err">⚠ Satz ' + (si + 1) + ': ' + esc(p.error) + '</span>'; return; }
+    const ev = Core.evalMatch(g.raw, Core.matchStw(g));
+    if (!ev.decided) { save(); rerenderMatch(ri, mi); focusField(ri, mi, ev.error ? ev.errIdx : ev.next, gi); return; }
+    const wasOld = ri < state.rounds.length - 1;
+    const info = finishSub(ri, mi, gi, ev);
+    if (info.newRound) { hideKeypad(); return; }
+    if (!info.done) { if (!focusOpen(ri, mi)) hideKeypad(); return; }
+    if (wasOld && hasKO()) { hideKeypad(); showMsg($('roundMsg'), 'Ergebnis geändert – der Sieger wurde ins Folgespiel übernommen.', 'ok'); return; }
+    const round = state.rounds[ri];
+    for (let k = 1; k <= round.length; k++) if (focusOpen(ri, (mi + k) % round.length)) return;
+    hideKeypad();
+    if (roundComplete(round) && ri === state.rounds.length - 1) showMsg($('roundMsg'), roundDoneMsg(), 'ok');
+  }
   function commit(inp) {
+    if (giOf(inp) >= 0) return commitSub(inp);
     const ri = +inp.dataset.r, mi = +inp.dataset.m, si = +inp.dataset.s, m = state.rounds[ri][mi];
     let p = Core.parseSet(inp.value);
     if (p.score) { inp.value = p.score[0] + ':' + p.score[1]; storeValue(inp); }
@@ -1997,12 +2325,7 @@ const Core = (() => {
         return;
       }
       const round = state.rounds[ri];
-      for (let k = 1; k <= round.length; k++) {
-        const j = (mi + k) % round.length, o = round[j];
-        if (o.b === null || o.locked) continue;
-        const e2 = Core.evalMatch(o.raw, stw(o));
-        if (focusField(ri, j, e2.decided ? 0 : e2.next)) return;
-      }
+      for (let k = 1; k <= round.length; k++) if (focusOpen(ri, (mi + k) % round.length)) return;
       hideKeypad();
       if (roundComplete(round) && ri === state.rounds.length - 1) showMsg($('roundMsg'), roundDoneMsg(), 'ok');
       return;
@@ -2022,9 +2345,10 @@ const Core = (() => {
   }
   function updateKpInfo() {
     if (!activeInput) { $('kpInfo').textContent = ''; return; }
-    const ri = +activeInput.dataset.r, mi = +activeInput.dataset.m, si = +activeInput.dataset.s, m = state.rounds[ri][mi];
+    const ri = +activeInput.dataset.r, mi = +activeInput.dataset.m, si = +activeInput.dataset.s, gi = giOf(activeInput), m = state.rounds[ri][mi];
     const pv = previewHtml(activeInput.value) || (Core.parseSet(activeInput.value).score ? activeInput.value.trim() : '');
-    $('kpInfo').textContent = 'Satz ' + (si + 1) + ':  ' + nameOf(m.a) + '  ' + (pv && pv !== '?' ? pv : '__:__') + '  ' + nameOf(m.b);
+    const g = gi >= 0 ? m.sub[gi] : null, na = g ? memNames(m.a, g.a) : nameOf(m.a), nb = g ? memNames(m.b, g.b) : nameOf(m.b);
+    $('kpInfo').textContent = (g ? subName(g) + ' · ' : '') + 'Satz ' + (si + 1) + ':  ' + na + '  ' + (pv && pv !== '?' ? pv : '__:__') + '  ' + nb;
   }
   function pressKey(k) {
     if (k === 'hide') { hideKeypad(); return; }
@@ -2058,7 +2382,7 @@ const Core = (() => {
   $('btnUndo').addEventListener('click', () => {
     const n = state.rounds.length;
     if (n <= 1) return;
-    const has = state.rounds[n - 1].some(m => m.b !== null && m.raw.some(Boolean));
+    const has = state.rounds[n - 1].some(m => m.b !== null && hasInput(m));
     ask(roundName(n - 1) + ' wirklich löschen?' + (has ? '\nAchtung: Bereits eingetragene Ergebnisse dieser Runde gehen verloren.' : ''), 'Runde löschen', () => {
       state.rounds.pop(); save(); renderRounds();
       showMsg($('roundMsg'), roundName(n - 1) + ' wurde zurückgenommen.', 'ok');
@@ -2114,7 +2438,7 @@ const Core = (() => {
   function renderKOTable() {
     const tt = !!state.settings.useTTR;
     let h = '<thead><tr><th class="num">Platz</th><th>Name</th>' + (tt ? '<th class="num">TTR</th>' : '') +
-      '<th>Ergebnis</th><th class="num">Spiele</th><th class="num">Siege</th><th class="num">Niederl.</th><th class="num">Sätze</th><th class="num">Bälle</th></tr></thead><tbody>';
+      '<th>Ergebnis</th><th class="num">' + (isTeam() ? 'Begegn.' : 'Spiele') + '</th><th class="num">Siege</th><th class="num">Niederl.</th><th class="num">Sätze</th><th class="num">Bälle</th></tr></thead><tbody>';
     Core.koRanking(state).forEach(s => {
       h += '<tr class="' + (s.rank === 1 ? 'rank1' : '') + '"><td class="num"><b>' + (s.rank ? s.rank + '.' : '–') + '</b></td><td>' + esc(s.name) + '</td>' +
         (tt ? '<td class="num">' + (s.ttr != null ? s.ttr : '') + '</td>' : '') +
@@ -2186,24 +2510,27 @@ const Core = (() => {
     const done = state.rounds.filter(roundComplete).length;
     const finished = n === total && roundComplete(state.rounds[n - 1]);
     $('tableTitle').textContent = (finished ? '🏆 Endstand' : 'Zwischenstand nach ' + done + ' von ' + total + ' Runden') + (state.name ? ' – ' + state.name : '');
-    const tt = !!state.settings.useTTR, rr = isRR(), fl = !rr || state.players.length % 2 === 1;
+    const tt = !!state.settings.useTTR, tm = isTeam(), rr = isRR(), fl = !rr || state.players.length % 2 === 1, nb = rr || tm;
     const sign = v => (v > 0 ? '+' : '') + v;
     let h = '<thead><tr><th class="num">Platz</th><th>Name</th>' + (tt ? '<th class="num">TTR</th>' : '') +
-      '<th class="num">Spiele</th><th class="num">Siege</th><th class="num">Niederl.</th>' +
-      (fl ? '<th class="num">Freilos</th>' : '') + (rr ? '' : '<th class="num">Buchholz</th><th class="num">Fein-BH</th>') + '<th class="num">Sätze</th><th class="num">Satzdiff.</th>' +
+      '<th class="num">' + (tm ? 'Begegn.' : 'Spiele') + '</th><th class="num">Siege</th><th class="num">Niederl.</th>' +
+      (fl ? '<th class="num">Freilos</th>' : '') + (nb ? '' : '<th class="num">Buchholz</th><th class="num">Fein-BH</th>') +
+      (tm ? '<th class="num">Spiele</th><th class="num">Spieldiff.</th>' : '') + '<th class="num">Sätze</th><th class="num">Satzdiff.</th>' +
       '<th class="num">Bälle</th><th class="num">Balldiff.</th></tr></thead><tbody>';
     Core.ranking(state).forEach(s => {
       h += '<tr class="' + (s.rank === 1 && finished ? 'rank1' : '') + '"><td class="num"><b>' + s.rank + '.</b></td><td>' + esc(s.name) + '</td>' +
         (tt ? '<td class="num">' + (s.ttr != null ? s.ttr : '') + '</td>' : '') +
         '<td class="num">' + s.played + '</td><td class="num"><b>' + s.wins + '</b></td><td class="num">' + s.losses + '</td>' +
-        (fl ? '<td class="num">' + s.byes + '</td>' : '') + (rr ? '' : '<td class="num">' + s.bhz + '</td><td class="num">' + s.fbhz + '</td>') +
+        (fl ? '<td class="num">' + s.byes + '</td>' : '') + (nb ? '' : '<td class="num">' + s.bhz + '</td><td class="num">' + s.fbhz + '</td>') +
+        (tm ? '<td class="num">' + s.gamesW + ':' + s.gamesL + '</td><td class="num">' + sign(s.gameDiff) + '</td>' : '') +
         '<td class="num">' + s.setsW + ':' + s.setsL + '</td><td class="num">' + sign(s.setDiff) + '</td>' +
         '<td class="num">' + s.ballsW + ':' + s.ballsL + '</td><td class="num">' + sign(s.ballDiff) + '</td></tr>';
     });
     $('rankTable').innerHTML = h + '</tbody>';
     const labels = { points: 'Siege', bhz: 'Buchholz', fbhz: 'Feinbuchholz', setDiff: 'Satzdifferenz', ballDiff: 'Balldifferenz' };
     const keys = Core.CRITERIA[state.settings.tieMode] || Core.CRITERIA.bhz;
-    if (rr) { $('legend').textContent = 'Wertung: Siege → direkter Vergleich der punktgleichen Spieler (Siege, Sätze, Bälle) → Satzdifferenz → Balldifferenz → Setzliste' + (tt ? ' (TTR)' : ''); return; }
+    if (tm && !rr) { $('legend').textContent = 'Wertung: Begegnungssiege → Spieldifferenz → Satzdifferenz → Balldifferenz → direkter Vergleich → Setzliste' + (tt ? ' (TTR)' : ''); return; }
+    if (rr) { $('legend').textContent = 'Wertung: ' + (tm ? 'Begegnungssiege → direkter Vergleich (Siege, Spiele, Bälle) → Spieldifferenz → ' : 'Siege → direkter Vergleich der punktgleichen Spieler (Siege, Sätze, Bälle) → ') + 'Satzdifferenz → Balldifferenz → Setzliste' + (tt ? ' (TTR)' : ''); return; }
     $('legend').textContent = 'Wertung: ' + keys.map(k => labels[k]).join(' → ') + ' → direkter Vergleich → Setzliste' + (tt ? ' (TTR)' : '');
   }
   /* ---------- Druckdokumente ---------- */
@@ -2227,6 +2554,7 @@ const Core = (() => {
     return (m.raw || []).map(v => { const p = Core.parseSet(v); return p.score ? p.score[0] + ':' + p.score[1] : ''; }).filter(Boolean).join('   ');
   }
   function openTxt(ri, m) {
+    if (m.sub) { const r = Core.teamResult(m); if (r.sa + r.sb) return 'läuft ' + r.sa + ':' + r.sb; }
     const ev = Core.evalMatch(m.raw, stw(m));
     if (ev.sets.length) return 'läuft ' + ev.sa + ':' + ev.sb;
     const t = tableOf(ri, m);
@@ -2240,7 +2568,16 @@ const Core = (() => {
       const done = !!(m.result && m.locked), wa = done && m.result.sa > m.result.sb, wb = done && !wa, t = tableOf(ri, m);
       h += '<tr><td class="c">' + (t != null ? t : '') + '</td><td' + (wa ? ' class="w"' : '') + '>' + esc(nameOf(m.a)) + '</td>' +
         '<td' + (wb ? ' class="w"' : '') + '>' + esc(nameOf(m.b)) + (m.p3 ? ' <i>(Spiel um Platz 3)</i>' : '') + '</td>' +
-        '<td>' + esc(setsTxt(m)) + '</td><td class="c">' + (done ? '<b>' + m.result.sa + ':' + m.result.sb + '</b>' : '<span style="color:#6b7280">' + openTxt(ri, m) + '</span>') + '</td></tr>';
+        '<td>' + (m.sub ? '' : esc(setsTxt(m))) + '</td><td class="c">' + (done ? '<b>' + m.result.sa + ':' + m.result.sb + '</b>' : '<span style="color:#6b7280">' + openTxt(ri, m) + '</span>') + '</td></tr>';
+      if (m.sub) {
+        let ne = 0;
+        m.sub.forEach(g => {
+          if (g.k === 'E') ne++;
+          const gd = !!(g.result && g.locked);
+          h += '<tr style="font-size:.88em;color:#374151"><td class="c" style="color:#6b7280">' + (g.k === 'D' ? 'D' : 'E' + ne) + '</td><td>' + esc(memNames(m.a, g.a)) + '</td><td>' + esc(memNames(m.b, g.b)) + '</td>' +
+            '<td>' + esc(setsTxt(g)) + '</td><td class="c">' + (gd ? g.result.sa + ':' + g.result.sb : '') + '</td></tr>';
+        });
+      }
     });
     return h;
   }
@@ -2319,7 +2656,7 @@ const Core = (() => {
   function printReport() {
     if (!state.started) return;
     const fin = finishedNow();
-    const info = '<div class="pd-info"><b>Modus:</b> ' + esc(modeTxt()) + ' &nbsp;·&nbsp; <b>Teilnehmer:</b> ' + state.players.length +
+    const info = '<div class="pd-info"><b>Modus:</b> ' + esc(modeTxt()) + (isTeam() ? ' &nbsp;·&nbsp; <b>2er-Teams:</b> Doppel + ' + state.settings.tfmt + ' Einzel' : '') + ' &nbsp;·&nbsp; <b>' + (isTeam() ? 'Teams' : 'Teilnehmer') + ':</b> ' + state.players.length +
       ' &nbsp;·&nbsp; <b>Gewinnsätze:</b> ' + esc(setsInfo()) + (limitT() ? ' &nbsp;·&nbsp; <b>Tische:</b> ' + limitT() : '') + '</div>';
     const pod = podiumHtml();
     const r = rankPart('port', pod ? 190 : 215);

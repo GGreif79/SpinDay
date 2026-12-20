@@ -635,9 +635,9 @@ let autoSwitched = false;
       for (const k of ks) { if (k.startsWith('_')) continue; if (canon((a || {})[k]) !== canon((b || {})[k])) return false; }
       return true;
     }
-    const mSig = m => m ? stable([m.raw || [], m.result || null, !!m.locked, m.table == null ? null : m.table, !!m.hold]) : '';
+    const mSig = m => m ? stable([m.raw || [], m.result || null, !!m.locked, m.table == null ? null : m.table, !!m.hold, m.sub || null]) : '';
     function structSig(st) {
-      const se = Object.assign({}, st.settings || {}); ['tables', 'tieMode', 'setsKO', 'setsFinal', 'gman'].forEach(k => delete se[k]);
+      const se = Object.assign({}, st.settings || {}); ['tables', 'tieMode', 'setsKO', 'setsFinal', 'gman', 'tman'].forEach(k => delete se[k]);
       return stable([!!st.started, (st.players || []).map(p => [p.id, p.name, p.group]), se, (st.rounds || []).map(r => r.map(m => [m.a, m.b, !!m.p3]))]);
     }
     // 3-Wege-Zusammenführung des Turnierstands: Basis (letzter gemeinsamer Stand), lokal, Cloud
@@ -667,15 +667,15 @@ let autoSwitched = false;
         if (!om || om.a !== m.a || om.b !== m.b) { if (bSig !== null) conf.push(nm(m.a) + ' – ' + nm(m.b) + ': Partie existiert nicht mehr'); return; }
         const outSig = mSig(om);
         if (outSig === oSig) return;
-        const onlyTable = stable([om.raw, om.result, !!om.locked]) === stable([m.raw, m.result, !!m.locked]);
+        const onlyTable = stable([om.raw, om.result, !!om.locked, om.sub || null]) === stable([m.raw, m.result, !!m.locked, m.sub || null]);
         if (outSig === bSig || onlyTable) {
-          if (outSig === bSig) { ['raw', 'result', 'locked', 'played', 'table', 'hold'].forEach(k => { om[k] = m[k] === undefined ? om[k] : JSON.parse(JSON.stringify(m[k])); }); }
+          if (outSig === bSig) { ['raw', 'sub', 'result', 'locked', 'played', 'table', 'hold'].forEach(k => { om[k] = m[k] === undefined ? om[k] : JSON.parse(JSON.stringify(m[k])); }); }
           return;
         }
         conf.push(nm(m.a) + ' – ' + nm(m.b) + ': hier ' + res(base === L ? om : m) + ' · anderes Gerät ' + res(base === L ? m : om));
       }));
       ['name', 'draft', 'listDone'].forEach(k => { if (stable(other[k]) !== stable(B[k]) && stable(out[k]) === stable(B[k])) out[k] = other[k]; });
-      ['tables', 'tieMode', 'setsKO', 'setsFinal', 'gman'].forEach(k => {
+      ['tables', 'tieMode', 'setsKO', 'setsFinal', 'gman', 'tman'].forEach(k => {
         const o = other.settings || {}, b0 = B.settings || {}; out.settings = out.settings || {};
         if (stable(o[k]) !== stable(b0[k]) && stable(out.settings[k]) === stable(b0[k])) out.settings[k] = o[k];
       });
