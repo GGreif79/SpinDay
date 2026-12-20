@@ -37,22 +37,32 @@
     body.viewer-mode.not-started #view-table .muted,
     body.viewer-mode.not-started #view-table p,
     body.viewer-mode.not-started #view-table button { display: none !important; }
-    #sd-bar { max-width: 1100px; margin: 20px auto 28px; padding: 10px 12px; background: #fff; border: 1px solid #d1d5db; border-radius: 10px; color: #374151; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
-    .sd-row { display: flex; align-items: center; gap: 6px; width: 100%; flex-wrap: nowrap; }
-    .sd-right { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    #sd-bar select { padding: 6px 8px; border: 1px solid #0b5394; border-radius: 6px; font-size: 13px; font-weight: 600; color: #0b5394; background: #fff; max-width: 195px; }
-    #sd-bar button { background: #0b5394; color: #fff; border: none; padding: 6px 8px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 12px; white-space: nowrap; }
-    #sd-bar button.sec { background: #e8f0fa; color: #0b5394; }
-    #sd-bar button.del-sd { background: #fff; color: #b3261e; border: 1px solid #b3261e; }
-    #sd-bar button#sd-out { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
+    #sd-bar { max-width: 520px; margin: 28px auto 36px; padding: 18px 16px; background: #fff; border: 1px solid #d1d5db; border-radius: 16px; box-shadow: 0 4px 16px rgba(11,83,148,.08); color: #374151; display: flex; flex-direction: column; gap: 12px; font-size: 14px; }
+    #sd-bar .sd-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; text-align: center; }
+    #sd-lbl { font-weight: 800; color: #0b5394; font-size: 16px; white-space: nowrap; }
+    #sd-live { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; background: #f3f4f6; color: #6b7280; }
+    #sd-live.ok { background: #e7f5ea; color: #1e7b34; }
+    #sd-live.warn { background: #fff4e0; color: #9a5b00; }
+    #sd-live.err { background: #fdecea; color: #b3261e; }
+    #sd-bar .sd-sub { text-align: center; font-size: 12px; color: #6b7280; margin-top: -6px; }
+    #sd-sel-wrap select { width: 100%; min-height: 48px; padding: 10px 12px; border: 2px solid #0b5394; border-radius: 10px; font-size: 16px; font-weight: 700; color: #0b5394; background: #fff; }
+    #sd-bar .sd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    #sd-bar button { font-family: inherit; cursor: pointer; white-space: nowrap; }
+    #sd-bar .sd-grid button { min-height: 48px; padding: 10px 8px; border-radius: 10px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; background: #e8f0fa; color: #0b5394; border: 1px solid #c7dbf2; }
+    #sd-bar .sd-grid button:active { filter: brightness(.95); }
+    #sd-bar .sd-grid button.del-sd { background: #fff; color: #b3261e; border: 1px solid #e6a49f; }
+    #sd-bar #sd-in { width: 100%; min-height: 52px; border: none; border-radius: 12px; background: #0b5394; color: #fff; font-size: 16px; font-weight: 800; }
+    #sd-bar #sd-out { width: 100%; min-height: 40px; border: none; background: none; color: #6b7280; font-size: 14px; font-weight: 600; text-decoration: underline; }
+    #sd-bar button:focus-visible, #sd-sel-wrap select:focus-visible { outline: 3px solid #0e9aa7; outline-offset: 2px; }
+    #sd-bar .sd-sep { height: 1px; background: #e5e7eb; margin: 2px 0; }
+    @media (min-width: 700px) { #sd-bar { max-width: 640px; } #sd-admin-r2 { grid-template-columns: repeat(4, 1fr); } }
     .sd-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 100000; align-items: center; justify-content: center; padding: 16px; }
     .sd-dialog { background: #fff; padding: 20px; border-radius: 10px; width: 100%; max-width: 350px; box-shadow: 0 10px 25px rgba(0,0,0,.25); }
-    #sd-info { font-size: 12px; color: #374151; margin-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    #sd-net { display: none; font-size: 12px; font-weight: 700; color: #b3261e; margin-left: 6px; white-space: nowrap; }
+    #sd-info { display: block; }
+    #sd-net { display: none; font-size: 12px; font-weight: 700; color: #b3261e; white-space: nowrap; }
     body.sd-offline #sd-net { display: inline; }
     body.sd-offline #sd-share, body.sd-offline #sd-poster, body.sd-offline #sd-in,
     body.sd-offline #sd-new, body.sd-offline #sd-del, body.sd-offline #sd-sel { opacity: .45; pointer-events: none; }
-    body:not(.viewer-mode) #sd-info { display: none; }
     @media print {
       #sd-bar, #sd-warn, .sd-overlay { display: none !important; }
       .tablewrap { overflow: visible !important; }
@@ -68,28 +78,26 @@
   const bar = document.createElement('div');
   bar.id = 'sd-bar';
   bar.innerHTML = `
-    <div class="sd-row" id="sd-r1">
-      <span id="sd-lbl" style="font-weight:600;white-space:nowrap;">👀 Live-Ansicht</span><span id="sd-net" role="status">📴 offline – nur lokal</span><span id="sd-info" aria-live="polite"></span>
-      <div class="sd-right">
-        <select id="sd-sel" title="SpinDay auswählen" style="display:none"></select>
-      </div>
+    <div class="sd-head" id="sd-r1">
+      <span id="sd-lbl">\uD83D\uDC40 Live-Ansicht</span>
+      <span id="sd-live" role="status">verbinde …</span>
+      <span id="sd-net" role="status">\uD83D\uDCF4 offline – nur lokal</span>
     </div>
-    <div class="sd-row" id="sd-admin-r2" style="display:none">
-      <button id="sd-new" type="button" class="sec"><svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-2px;margin-right:3px"><circle cx="13" cy="9" r="7" fill="#0b5394"/><path d="M8.5 14.5L3 20l2.5 2.5 5.5-5.5z" fill="#9a5b00"/></svg>Neu</button>
-      <button id="sd-del" type="button" class="del-sd">🗑 Löschen</button>
-      <div class="sd-right">
-        <button id="sd-load-btn" type="button" class="sec">📂 Laden</button>
-        <button id="sd-save-btn" type="button" class="sec">💾 Sichern</button>
-      </div>
+    <div class="sd-sub" id="sd-info" aria-live="polite"></div>
+    <div id="sd-sel-wrap" style="display:none"><select id="sd-sel" title="SpinDay auswählen" aria-label="Turnier auswählen"></select></div>
+    <div class="sd-grid" id="sd-admin-r2" style="display:none">
+      <button id="sd-new" type="button"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="9" r="7" fill="#0b5394"/><path d="M8.5 14.5L3 20l2.5 2.5 5.5-5.5z" fill="#9a5b00"/></svg>Neues Turnier</button>
+      <button id="sd-save-btn" type="button">\uD83D\uDCBE Sichern</button>
+      <button id="sd-load-btn" type="button">\uD83D\uDCC2 Laden</button>
+      <button id="sd-del" type="button" class="del-sd">\uD83D\uDDD1 Löschen</button>
     </div>
-    <div class="sd-row" id="sd-r3">
-      <button id="sd-share" type="button" class="sec">🔗 Link</button>
-      <button id="sd-poster" type="button" class="sec">🖨 Hallen-PDF</button>
-      <div class="sd-right">
-        <button id="sd-in" type="button">🔐 Spielleiter-Login</button>
-        <button id="sd-out" type="button" style="display:none">Abmelden</button>
-      </div>
+    <div class="sd-grid" id="sd-r3">
+      <button id="sd-share" type="button">\uD83D\uDD17 Zuschauer-Link</button>
+      <button id="sd-poster" type="button">\uD83D\uDDA8 Hallen-PDF</button>
     </div>
+    <div class="sd-sep"></div>
+    <button id="sd-in" type="button">\uD83D\uDD10 Als Spielleiter anmelden</button>
+    <button id="sd-out" type="button" style="display:none">Abmelden</button>
   `;
   const mainEl = document.querySelector('main');
   if (mainEl) mainEl.appendChild(bar); else document.body.appendChild(bar);
@@ -114,7 +122,7 @@
   const confModal = document.createElement('div');
   confModal.id = 'sd-conf-modal';
   confModal.className = 'sd-overlay';
-  confModal.innerHTML = `<div class="sd-dialog"><h3 style="margin:0 0 8px;color:#b3261e;font-weight:800">Achtung: anderer Stand in der Cloud</h3><p style="margin:0 0 16px;color:#374151;line-height:1.4">Dieses Turnier wurde inzwischen auf einem <b>anderen Gerät</b> geändert. Welcher Stand soll gelten?</p><div style="display:flex;flex-direction:column;gap:8px"><button id="sd-conf-load" type="button" style="background:#0b5394;color:#fff;border:none;padding:10px 14px;border-radius:6px;font-weight:600">Cloud-Stand laden (empfohlen)</button><button id="sd-conf-keep" type="button" style="padding:10px 14px;border-radius:6px;border:1px solid #b3261e;background:#fff;color:#b3261e;font-weight:600">Meinen Stand behalten (überschreibt die Cloud)</button></div></div>`;
+  confModal.innerHTML = `<div class="sd-dialog"><h3 style="margin:0 0 8px;color:#b3261e;font-weight:800">Achtung: anderer Stand in der Cloud</h3><p style="margin:0 0 16px;color:#374151;line-height:1.4">Dieselbe Eingabe wurde auf einem <b>anderen Gerät</b> anders geändert. Welcher Stand soll gelten?</p><div id="sd-conf-list" style="margin:-6px 0 14px;font-size:13px;color:#111827;line-height:1.45"></div><div style="display:flex;flex-direction:column;gap:8px"><button id="sd-conf-load" type="button" style="background:#0b5394;color:#fff;border:none;padding:10px 14px;border-radius:6px;font-weight:600">Cloud-Stand laden (empfohlen)</button><button id="sd-conf-keep" type="button" style="padding:10px 14px;border-radius:6px;border:1px solid #b3261e;background:#fff;color:#b3261e;font-weight:600">Meinen Stand behalten (überschreibt die Cloud)</button></div></div>`;
   document.body.appendChild(confModal);
 
   function updateNet() {
@@ -207,7 +215,8 @@
     localStorage.setItem('sd_active_tid', tid);
 
     let isAdmin = false, syncing = false;
-    const isAppKey = k => !k.startsWith('sb-') && !k.startsWith('sd_');
+    const NOKEYS = ['setItem', 'getItem', 'removeItem', 'clear', 'key', 'length'];
+    const isAppKey = k => !k.startsWith('sb-') && !k.startsWith('sd_') && !NOKEYS.includes(k);
     let DEVICE = localStorage.getItem('sd_device');
     if (!DEVICE) { DEVICE = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('sd_device', DEVICE); }
     const ownSent = new Set();
@@ -222,7 +231,8 @@
       const st = appState();
       return !st || (!(st.players || []).length && !(st.draft || []).length && !(st.rounds || []).length);
     }
-    const origSet = localStorage.setItem.bind(localStorage);
+    const protoSet = Storage.prototype.setItem;
+    const origSet = (k, v) => protoSet.call(localStorage, k, v);
     const origRemove = localStorage.removeItem.bind(localStorage);
 
     const getNameInput = () => {
@@ -273,6 +283,7 @@
         if (h && (h.textContent || '').includes('Sichern & Laden')) c.classList.add('hide-old-reset');
       });
       document.querySelectorAll('button').forEach(b => {
+        if (b.closest('#sd-bar') || b.closest('.sd-overlay')) return;
         const txt = b.textContent || '';
         if (txt.includes('Neues Turnier')) b.classList.add('hide-old-reset');
         if (txt.includes('Nächste Runde') || txt.includes('Letzte Runde') || txt.includes('Ergebniszettel')) b.classList.add('admin-only');
@@ -289,11 +300,11 @@ let autoSwitched = false;
       document.documentElement.classList.remove('sd-pending');
       document.body.classList.toggle('viewer-mode', !isAdmin);
       if (localStorage.getItem('sd_mode') !== (isAdmin ? 'admin' : 'viewer')) origSet('sd_mode', isAdmin ? 'admin' : 'viewer');
-      setTxt(document.getElementById('sd-lbl'), isAdmin ? '🛠️ Spielleiter:' : '👀 Live-Ansicht');
-      document.getElementById('sd-in').style.display = isAdmin ? 'none' : 'inline-block';
-      document.getElementById('sd-out').style.display = isAdmin ? 'inline-block' : 'none';
-      document.getElementById('sd-sel').style.display = isAdmin ? 'inline-block' : 'none';
-      document.getElementById('sd-admin-r2').style.display = isAdmin ? 'flex' : 'none';
+      setTxt(document.getElementById('sd-lbl'), isAdmin ? '🛠️ Spielleiter-Modus' : '👀 Live-Ansicht');
+      document.getElementById('sd-in').style.display = isAdmin ? 'none' : '';
+      document.getElementById('sd-out').style.display = isAdmin ? '' : 'none';
+      document.getElementById('sd-sel-wrap').style.display = isAdmin ? '' : 'none';
+      document.getElementById('sd-admin-r2').style.display = isAdmin ? '' : 'none';
 
       const navBtns = Array.from(document.querySelectorAll('nav button'));
       const firstNav = navBtns.at(0);
@@ -558,14 +569,17 @@ let autoSwitched = false;
       }
     });
     let syncTimer = null;
-    localStorage.setItem = (k, v) => {
-      origSet(k, v);
-      if (isAdmin && !syncing && isAppKey(k)) {
+    // Speichern abfangen (über den Prototyp – eine direkte Zuweisung an localStorage würde nur einen Eintrag „setItem“ anlegen)
+    try { NOKEYS.forEach(k => { if (localStorage.getItem(k) !== null) origRemove(k); }); } catch (e) {}
+    Storage.prototype.setItem = function (k, v) {
+      protoSet.call(this, k, v);
+      if (this !== localStorage) return;
+      if (isAdmin && !syncing && isAppKey(String(k))) {
         clearTimeout(syncTimer);
         syncTimer = setTimeout(async () => {
           if (renaming) return;
           await up();
-        }, 200);
+        }, 500);
       }
     };
 
@@ -588,12 +602,121 @@ let autoSwitched = false;
       if (box) box.style.display = 'none';
     }
 
+    /* ---- Abgleich mehrerer Geräte: Basisstand + Zusammenführen pro Partie ---- */
+    const BASEKEY = 'sd_base';
+    function getBase() { try { const o = JSON.parse(localStorage.getItem(BASEKEY) || 'null'); return o && o.tid === tid ? o.d : null; } catch (e) { return null; } }
+    function setBase(d) { try { origSet(BASEKEY, JSON.stringify({ tid, d: stripMeta(d) })); } catch (e) {} }
+    function stripMeta(d) { const o = {}; Object.keys(d || {}).forEach(k => { if (!k.startsWith('_') && isAppKey(k)) o[k] = d[k]; }); return o; }
+    function localSnap() { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (isAppKey(k)) o[k] = localStorage.getItem(k); } return o; }
+    // stabile Darstellung, gerätebezogene Felder (gedruckt) zählen nicht
+    function stable(v) {
+      if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
+      if (v && typeof v === 'object') return '{' + Object.keys(v).filter(k => k !== 'printed').sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}';
+      return JSON.stringify(v === undefined ? null : v);
+    }
+    function canon(str) { if (str == null) return ''; try { return stable(JSON.parse(str)); } catch (e) { return String(str); } }
+    function sameSnap(a, b) {
+      const ks = new Set(Object.keys(a || {}).concat(Object.keys(b || {})));
+      for (const k of ks) { if (k.startsWith('_')) continue; if (canon((a || {})[k]) !== canon((b || {})[k])) return false; }
+      return true;
+    }
+    const mSig = m => m ? stable([m.raw || [], m.result || null, !!m.locked, m.table == null ? null : m.table, !!m.hold]) : '';
+    function structSig(st) {
+      const se = Object.assign({}, st.settings || {}); ['tables', 'tieMode', 'setsKO', 'setsFinal', 'gman'].forEach(k => delete se[k]);
+      return stable([!!st.started, (st.players || []).map(p => [p.id, p.name, p.group]), se, (st.rounds || []).map(r => r.map(m => [m.a, m.b, !!m.p3]))]);
+    }
+    // 3-Wege-Zusammenführung des Turnierstands: Basis (letzter gemeinsamer Stand), lokal, Cloud
+    function mergeApp(bS, lS, rS) {
+      const cb = canon(bS), cl = canon(lS), cr = canon(rS);
+      if (cl === cr) return { ok: true, s: rS };
+      if (cl === cb) return { ok: true, s: rS };
+      if (cr === cb) return { ok: true, s: lS };
+      let B, L, R;
+      try { B = JSON.parse(bS); L = JSON.parse(lS); R = JSON.parse(rS); } catch (e) { return { ok: false, conf: [] }; }
+      if (!B || !L || !R) return { ok: false, conf: [] };
+      const sb0 = structSig(B), sl = structSig(L), sr = structSig(R);
+      let base, other;
+      if (sr === sb0) { base = L; other = R; }
+      else if (sl === sb0 || sl === sr) { base = R; other = L; }
+      else return { ok: false, conf: ['Auf beiden Geräten wurde gleichzeitig die Turnierstruktur geändert (z. B. Runde ausgelost oder zurückgenommen).'] };
+      const out = JSON.parse(JSON.stringify(base)), conf = [];
+      const nm = id => { const p = (out.players || []).find(x => x.id === id); return p ? p.name : '?'; };
+      const res = m => m && m.result ? m.result.sa + ':' + m.result.sb : ((m && (m.raw || []).filter(Boolean).join(' ')) || 'leer');
+      (other.rounds || []).forEach((r, ri) => r.forEach((m, mi) => {
+        if (m.b === null) return;
+        const bm = B.rounds && B.rounds[ri] && B.rounds[ri][mi];
+        const bSig = bm && bm.a === m.a && bm.b === m.b ? mSig(bm) : null;
+        const oSig = mSig(m);
+        if (oSig === bSig) return;                                   // auf dem anderen Gerät unverändert
+        const om = out.rounds && out.rounds[ri] && out.rounds[ri][mi];
+        if (!om || om.a !== m.a || om.b !== m.b) { if (bSig !== null) conf.push(nm(m.a) + ' – ' + nm(m.b) + ': Partie existiert nicht mehr'); return; }
+        const outSig = mSig(om);
+        if (outSig === oSig) return;
+        const onlyTable = stable([om.raw, om.result, !!om.locked]) === stable([m.raw, m.result, !!m.locked]);
+        if (outSig === bSig || onlyTable) {
+          if (outSig === bSig) { ['raw', 'result', 'locked', 'played', 'table', 'hold'].forEach(k => { om[k] = m[k] === undefined ? om[k] : JSON.parse(JSON.stringify(m[k])); }); }
+          return;
+        }
+        conf.push(nm(m.a) + ' – ' + nm(m.b) + ': hier ' + res(base === L ? om : m) + ' · anderes Gerät ' + res(base === L ? m : om));
+      }));
+      ['name', 'draft', 'listDone'].forEach(k => { if (stable(other[k]) !== stable(B[k]) && stable(out[k]) === stable(B[k])) out[k] = other[k]; });
+      ['tables', 'tieMode', 'setsKO', 'setsFinal', 'gman'].forEach(k => {
+        const o = other.settings || {}, b0 = B.settings || {}; out.settings = out.settings || {};
+        if (stable(o[k]) !== stable(b0[k]) && stable(out.settings[k]) === stable(b0[k])) out.settings[k] = o[k];
+      });
+      // gedruckt-Status bleibt gerätebezogen
+      (out.rounds || []).forEach((r, ri) => r.forEach((m, mi) => { const lm = L.rounds && L.rounds[ri] && L.rounds[ri][mi]; if (lm && lm.a === m.a && lm.b === m.b) m.printed = lm.printed; }));
+      if (conf.length) return { ok: false, conf };
+      return { ok: true, s: JSON.stringify(out) };
+    }
+    function writeLocal(d) {
+      syncing = true;
+      Object.keys(localStorage).forEach(k => { if (isAppKey(k)) origRemove(k); });
+      Object.entries(d).forEach(([k, v]) => { if (!k.startsWith('_') && isAppKey(k)) origSet(k, v); });
+      syncing = false;
+    }
+    // Neu zeichnen ohne Seiten-Reload (verhindert Flackern und die Reload-Sperre)
+    let refreshT = null;
+    function refreshApp() {
+      if (!(window.SpinDay && window.SpinDay.refresh)) { scheduleReload(); return; }
+      // sofort: der Speicherstand der App muss sofort zum neuen Datenstand passen
+      try { window.SpinDay.refresh(); if (isAdmin && window.SpinDay.heal) window.SpinDay.heal(); } catch (e) { scheduleReload(); return; }
+      clearTimeout(refreshT);
+      refreshT = setTimeout(() => { ui(); updateInfo(); }, 60);
+    }
+    // Cloud-Stand eines anderen Geräts übernehmen bzw. mit den eigenen Eingaben zusammenführen
+    // Rückgabe: false = echter Konflikt, 'push' = eigene Änderungen müssen noch hoch, true = fertig
+    let lastConflict = null;
+    function syncRemote(row) {
+      if (!row || !row.daten) return true;
+      const R = stripMeta(row.daten), L = localSnap(), Bm = getBase();
+      const key = 'spinday-app';
+      let res;
+      if (sameSnap(L, R)) res = { ok: true, s: R[key] };
+      else if (Bm) res = mergeApp(Bm[key] == null ? null : Bm[key], L[key] == null ? null : L[key], R[key] == null ? null : R[key]);
+      else if (localEmpty()) res = { ok: true, s: R[key] };
+      else res = { ok: false, conf: [] };
+      if (!res.ok) { lastConflict = row; showConflict(res.conf); return false; }
+      const merged = Object.assign({}, R); if (res.s != null) merged[key] = res.s; else delete merged[key];
+      const changedLocal = !sameSnap(L, merged);
+      if (changedLocal) writeLocal(merged);
+      setBase(R); markSynced(row.updated_at); lastCloudAt = row.updated_at;
+      if (changedLocal) refreshApp(); else updateInfo();
+      return sameSnap(merged, R) ? true : 'push';
+    }
+    async function ensureBase() {
+      if (getBase() || !knownAt()) return;
+      const row = await fetchRow();
+      if (row && row.daten && sameTime(row.updated_at, knownAt())) setBase(row.daten);
+    }
+
     let pending = false, conflictOpen = false, lastSentAt = null, upChain = Promise.resolve();
     function up(force) {
       upChain = upChain.then(() => doUp(force)).catch(() => false);
       return upChain;
     }
-    async function doUp(force) {
+    async function doUp(force, tries) {
+      tries = tries || 0;
       if (!isAdmin) return false;
       if (conflictOpen && !force) return false;
       if (!navigator.onLine) {
@@ -602,26 +725,40 @@ let autoSwitched = false;
         return false;
       }
       try {
+        let cur = null;
         if (!force) {
-          const { data: cur, error: chkErr } = await sb.from('turniere').select('updated_at').eq('id', tid).maybeSingle();
-          if (chkErr) throw chkErr;
+          const r0 = await sb.from('turniere').select('updated_at').eq('id', tid).maybeSingle();
+          if (r0.error) throw r0.error;
+          cur = r0.data;
           if (cur && !sameTime(cur.updated_at, knownAt()) && !ownSent.has(Date.parse(cur.updated_at))) {
-            if (localEmpty()) { await down(true); return false; }
-            showConflict();
-            return false;
+            const row = await fetchRow();
+            const r = syncRemote(row);
+            if (r === false) return false;
+            if (r === true) { pending = false; sdWarnClear(); return true; }
+            cur = row;
           }
+          const base = getBase();
+          if (cur && base && sameTime(cur.updated_at, knownAt()) && sameSnap(localSnap(), base)) { pending = false; sdWarnClear(); return true; }
         }
-        const snap = {};
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (isAppKey(k)) snap[k] = localStorage.getItem(k);
-        }
+        const snap = localSnap();
         snap._dev = DEVICE;
         const at = new Date().toISOString();
         lastSentAt = at;
         ownSent.add(Date.parse(at));
-        const { data: saved, error } = await sb.from('turniere').upsert({ id: tid, daten: snap, updated_at: at }).select('updated_at').maybeSingle();
-        if (error) throw error;
+        const kat = knownAt();
+        let saved = null;
+        if (!force && cur && kat && tries < 3) {
+          // nur schreiben, wenn seit dem letzten Abgleich niemand anderes gespeichert hat
+          const r1 = await sb.from('turniere').update({ daten: snap, updated_at: at }).eq('id', tid).eq('updated_at', kat).select('updated_at');
+          if (r1.error) throw r1.error;
+          saved = Array.isArray(r1.data) ? r1.data[0] : r1.data;
+          if (!saved) return doUp(false, tries + 1);   // zwischenzeitlich geändert → erneut abgleichen
+        } else {
+          const r2 = await sb.from('turniere').upsert({ id: tid, daten: snap, updated_at: at }).select('updated_at').maybeSingle();
+          if (r2.error) throw r2.error;
+          saved = r2.data;
+        }
+        setBase(snap);
         const realAt = (saved && saved.updated_at) || at;
         lastSentAt = realAt;
         ownSent.add(Date.parse(realAt));
@@ -644,7 +781,9 @@ let autoSwitched = false;
     window.addEventListener('online', () => { if (isAdmin && pending) up(); });
     setInterval(() => { if (isAdmin && pending && navigator.onLine) up(); }, 15000);
 
-    function showConflict() {
+    function showConflict(list) {
+      const box = document.getElementById('sd-conf-list');
+      if (box) box.innerHTML = (list || []).length ? '<ul style="margin:0;padding-left:18px">' + list.slice(0, 6).map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '';
       if (conflictOpen) return;
       conflictOpen = true;
       document.getElementById('sd-conf-modal').style.display = 'flex';
@@ -653,6 +792,7 @@ let autoSwitched = false;
       document.getElementById('sd-conf-modal').style.display = 'none';
       conflictOpen = false;
       await down(true);
+      const s0 = localSnap(); setBase(s0);
     });
     document.getElementById('sd-conf-keep').addEventListener('click', async () => {
       document.getElementById('sd-conf-modal').style.display = 'none';
@@ -671,10 +811,11 @@ let autoSwitched = false;
         syncing = true;
         Object.keys(localStorage).forEach(k => { if (isAppKey(k)) origRemove(k); });
         Object.entries(data.daten).forEach(([k, v]) => {
-          if (!k.startsWith('_')) origSet(k, v);
+          if (!k.startsWith('_') && isAppKey(k)) origSet(k, v);
         });
         syncing = false;
-        if (rel) safeReload();
+        setBase(data.daten);
+        if (rel) refreshApp();
         updateInfo();
         return true;
       }
@@ -700,7 +841,7 @@ let autoSwitched = false;
         const d = new Date(lastCloudAt);
         txt += ' · aktualisiert ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
       }
-      el.textContent = '· ' + txt;
+      el.textContent = txt;
     }
     function reloadAllowed() {
       const now = Date.now();
@@ -752,7 +893,7 @@ let autoSwitched = false;
       if (sessionStorage.getItem('sd_applied') === s1) return false;
       syncing = true;
       Object.keys(localStorage).forEach(k => { if (isAppKey(k)) origRemove(k); });
-      Object.entries(daten).forEach(([k, v]) => { if (!k.startsWith('_')) origSet(k, v); });
+      Object.entries(daten).forEach(([k, v]) => { if (!k.startsWith('_') && isAppKey(k)) origSet(k, v); });
       syncing = false;
       try { sessionStorage.setItem('sd_applied', s1); } catch (e) {}
       return true;
@@ -764,19 +905,72 @@ let autoSwitched = false;
       } catch (e) { return null; }
     }
 
-    let liveCh = null;
-    function subscribeLive() {
-      if (liveCh) sb.removeChannel(liveCh);
-      liveCh = sb.channel('live-' + tid).on('postgres_changes', { event: '*', schema: 'public', table: 'turniere', filter: 'id=eq.' + tid }, p => {
-      if (!p.new || !p.new.daten) return;
+    let liveCh = null, liveOk = false, retryMs = 2000, retryT = null, lastOkAt = Date.now();
+    function setLive() {
+      const el = document.getElementById('sd-live'); if (!el) return;
+      let cls, t;
+      if (!navigator.onLine) { cls = 'err'; t = '\uD83D\uDD34 offline'; }
+      else if (liveOk) { cls = 'ok'; t = '\uD83D\uDFE2 Live'; }
+      else if (Date.now() - lastOkAt > 180000) { cls = 'err'; t = '\uD83D\uDD34 keine Verbindung – Seite neu laden'; }
+      else { cls = 'warn'; t = '\uD83D\uDFE1 verbindet neu …'; }
+      if (el.className !== cls) el.className = cls;
+      if (el.textContent !== t) el.textContent = t;
+    }
+    function remoteRow(row) {
+      if (!row) return;
+      lastOkAt = Date.now();
       if (isAdmin) {
-        const mine = p.new.daten._dev === DEVICE || ownSent.has(Date.parse(p.new.updated_at));
-        if (!mine && !sameTime(p.new.updated_at, knownAt())) showConflict();
+        const mine = (row.daten && row.daten._dev === DEVICE) || ownSent.has(Date.parse(row.updated_at));
+        if (mine || sameTime(row.updated_at, knownAt())) { updateInfo(); return; }
+        upChain = upChain.then(async () => { const r = syncRemote(row); if (r === 'push') await doUp(); }).catch(() => false);
         return;
       }
-      if (applyIfNew(p.new.daten, p.new.updated_at)) scheduleReload(); else updateInfo();
-    }).subscribe();
+      if (applyIfNew(row.daten, row.updated_at)) refreshApp(); else updateInfo();
     }
+    async function catchUp() {
+      if (!navigator.onLine) { setLive(); return; }
+      const row = await fetchRow();
+      if (row) { lastOkAt = Date.now(); remoteRow(row); }
+      setLive();
+    }
+    function scheduleResub() {
+      if (retryT) return;
+      retryT = setTimeout(() => { retryT = null; subscribeLive(); }, retryMs);
+      retryMs = Math.min(Math.round(retryMs * 2.5), 30000);
+    }
+    function subscribeLive() {
+      const old = liveCh; liveCh = null; liveOk = false; setLive();
+      if (old) { try { sb.removeChannel(old); } catch (e) {} }
+      const ch = sb.channel('live-' + tid + '-' + Math.random().toString(36).slice(2, 7));
+      liveCh = ch;
+      ch.on('postgres_changes', { event: '*', schema: 'public', table: 'turniere', filter: 'id=eq.' + tid }, async p => {
+        if (ch !== liveCh) return;
+        // Inhalt immer frisch holen (große Datensätze kommen per Realtime evtl. unvollständig)
+        const row = await fetchRow();
+        remoteRow(row || (p.new && p.new.daten ? p.new : null));
+      }).subscribe(status => {
+        if (ch !== liveCh) return;
+        if (status === 'SUBSCRIBED') { liveOk = true; retryMs = 2000; lastOkAt = Date.now(); setLive(); catchUp(); }
+        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') { liveOk = false; setLive(); scheduleResub(); }
+      });
+    }
+    // Zurück in die App / Netz wieder da: sofort nachladen und ggf. neu verbinden
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      catchUp();
+      if (!liveOk) { clearTimeout(retryT); retryT = null; retryMs = 2000; subscribeLive(); }
+    });
+    window.addEventListener('online', () => { setLive(); catchUp(); if (!liveOk) { clearTimeout(retryT); retryT = null; retryMs = 2000; subscribeLive(); } });
+    window.addEventListener('offline', setLive);
+    // Sicherheitsnetz: regelmäßig nachsehen (ohne Live-Verbindung öfter)
+    let pollTick = 0;
+    setInterval(() => {
+      setLive();
+      if (!sessionKnown || !navigator.onLine || document.visibilityState === 'hidden') return;
+      pollTick += 5;
+      const every = liveOk ? 30 : 10;
+      if (pollTick >= every) { pollTick = 0; catchUp(); }
+    }, 5000);
 
     document.getElementById('sd-login-form').addEventListener('submit', e => { e.preventDefault(); document.getElementById('sd-go').click(); });
     const loginMsg = m => {
@@ -802,6 +996,7 @@ let autoSwitched = false;
         document.getElementById('sd-modal').style.display = 'none';
         isAdmin = true;
         ui();
+        await ensureBase();
         await up();
         await loadTournamentList();
       }
@@ -830,19 +1025,13 @@ let autoSwitched = false;
       subscribeLive();
       if (!isAdmin) {
         const row = await fetchRow();
-        if (row && applyIfNew(row.daten, row.updated_at)) {
-          softReload();
-          return;
-        }
+        if (row) lastOkAt = Date.now();
+        if (row && applyIfNew(row.daten, row.updated_at)) refreshApp();
         ui();
         restoreView();
         updateInfo();
-        setInterval(async () => {
-          if (!navigator.onLine || reloadTimer) return;
-          const r = await fetchRow();
-          if (r && applyIfNew(r.daten, r.updated_at)) scheduleReload(); else updateInfo();
-        }, 10000);
       } else {
+        await ensureBase();
         await up();
         const inp = getNameInput();
         if (inp) {

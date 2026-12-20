@@ -204,6 +204,65 @@
     .setin { font-size:1.15rem; }
   }
 
+  /* Rundenkopf mit zwei Buttons */
+  details.round > summary { flex-wrap:wrap; }
+  .rbtns { margin-left:auto; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; }
+  .rbtns .btn.small { margin:0; }
+  /* Gruppen-Reiter & Gruppenfarben */
+  .gbar { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 4px; }
+  .gchip { border:1px solid var(--border); background:#fff; color:#374151; border-radius:999px; padding:7px 14px; min-height:40px; font-size:.92rem; font-weight:700; font-family:inherit; cursor:pointer; display:inline-flex; align-items:center; gap:7px; }
+  .gchip .gdot { width:10px; height:10px; border-radius:50%; background:var(--gc); flex:none; }
+  .gchip small { font-weight:500; opacity:.85; }
+  .gchip.active { background:var(--gc); border-color:var(--gc); color:#fff; }
+  .gchip.active .gdot { background:#fff; }
+  .gchip:focus-visible { outline:3px solid var(--gc); outline-offset:2px; }
+  .gtag { display:inline-block; min-width:22px; text-align:center; color:#fff; background:var(--gc); border-radius:4px; padding:1px 6px; font-size:.8rem; font-weight:700; }
+  .match.gm { border-left:5px solid var(--gc); }
+  .gmini { margin-top:14px; border:1px solid var(--border); border-left:5px solid var(--gc); border-radius:8px; padding:8px 10px; background:#fff; }
+  .gmini h4 { margin:0 0 6px; color:var(--gc); font-size:.95rem; }
+  .gcard { border-top:4px solid var(--gc, var(--blue)); }
+  .gcard h4 { color:var(--gc, var(--blue)); }
+  .ht.g { border-left:4px solid var(--gc); }
+  .pbtns { display:flex; flex-wrap:wrap; }
+  /* ===== Druckdokumente (Rundenübersicht, Rangliste, Turnierbaum, Bericht) ===== */
+  #printDoc { display:none; }
+  @page land { size:A4 landscape; margin:10mm; }
+  @page port { size:A4 portrait; margin:10mm; }
+  .pd-land { page:land; } .pd-port { page:port; }
+  .pd-sec { break-after:page; page-break-after:always; color:#111827; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .pd-sec:last-child { break-after:auto; page-break-after:auto; }
+  .pd-hd { display:flex; align-items:center; gap:4mm; border-bottom:2px solid #0b5394; padding-bottom:2.5mm; margin-bottom:4mm; }
+  .pd-hd svg { width:13mm; height:13mm; flex:none; }
+  .pd-hd .t1 { font-size:15pt; font-weight:800; color:#0b5394; }
+  .pd-hd .t2 { font-size:10.5pt; font-weight:600; color:#374151; }
+  .pd-hd .t3 { margin-left:auto; text-align:right; font-size:8.5pt; color:#6b7280; line-height:1.4; }
+  .pd-sec h2 { font-size:12.5pt; color:#0b5394; margin:4mm 0 2mm; }
+  table.pd-t { width:100%; border-collapse:collapse; font-size:9.5pt; }
+  table.pd-t th { background:#e8f0fa; color:#0b5394; text-align:left; padding:1.6mm 2mm; border-bottom:1.5px solid #0b5394; white-space:nowrap; }
+  table.pd-t td { padding:1.4mm 2mm; border-bottom:1px solid #e5e7eb; vertical-align:middle; }
+  table.pd-t .c { text-align:center; }
+  table.pd-t td.w { font-weight:700; color:#1e7b34; }
+  table.pd-t tr.gh td { background:#f6f8fb; font-weight:800; color:var(--gc); border-bottom:2px solid var(--gc); padding-top:2.4mm; }
+  table.pd-t thead { display:table-header-group; }
+  table.pd-t tr { break-inside:avoid; page-break-inside:avoid; }
+  table.pd-rank th, table.pd-rank td { height:var(--rh); font-size:var(--fs); padding-top:0; padding-bottom:0; white-space:nowrap; }
+  table.pd-rank th:first-child, table.pd-rank td:first-child { padding-left:2mm; min-width:14mm; }
+  .pd-block { break-inside:avoid; page-break-inside:avoid; margin-bottom:3mm; }
+  .pd-info { font-size:9.5pt; color:#374151; margin:0 0 3mm; line-height:1.5; }
+  .pd-pod { display:flex; gap:4mm; margin:2mm 0 5mm; }
+  .pd-pod div { flex:1; border:1px solid #e5e7eb; border-radius:3mm; padding:3mm; text-align:center; font-size:10pt; color:#374151; }
+  .pd-pod .p1 { background:#fff8db; border-color:#f1d675; }
+  .pd-pod b { display:block; font-size:13pt; color:#111827; margin-top:1mm; }
+  .pd-sec .bracket { overflow:visible; gap:3mm; }
+  .pd-sec .bracket { min-height:150mm; gap:6mm; }
+  .pd-sec .bcol { min-width:0; }
+  .pd-sec .bcol h4 { font-size:11pt; height:auto; margin-bottom:3mm; }
+  .pd-sec .bm { font-size:11pt; border-color:#9ca3af; }
+  .pd-sec .bm .bp { padding:1.6mm 2.5mm; }
+  .pd-sec .bm .bt { font-size:8pt; }
+  .pd-sec.small-b .bm { font-size:7.5pt; } .pd-sec.small-b .bm .bp { padding:1px 4px; } .pd-sec.small-b .bcol h4 { font-size:9pt; }
+  .pd-sec .groups { grid-template-columns:repeat(auto-fill, minmax(85mm,1fr)); gap:4mm; }
+  .pd-sec .champ { margin-bottom:4mm; }
   /* ===== Ergebniszettel (nur Druck): 4 pro A4 hoch ===== */
   #slips { display:none; }
   @page { size:A4 portrait; margin:8mm; }
@@ -232,6 +291,9 @@
     header { position:static; -webkit-print-color-adjust:exact; print-color-adjust:exact; } body { background:#fff; } .card { border:none; padding:0; }
     body.print-slips > *:not(#slips) { display:none !important; }
     body.print-slips #slips { display:block; }
+    body.print-doc > *:not(#printDoc) { display:none !important; }
+    body.print-doc #printDoc { display:block; }
+    body.print-doc { margin:0; background:#fff; }
     body.print-slips { margin:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     .bracket { overflow:visible; gap:6px; }
     .bcol { min-width:0; }
@@ -309,7 +371,7 @@
           </select>
         </div>
         <div id="wRounds">
-          <label for="tRounds">Anzahl Runden (x)</label>
+          <label for="tRounds">Anzahl Runden</label>
           <input type="number" id="tRounds" min="1" value="5" inputmode="numeric">
           <div class="rbar" id="roundHint" aria-live="polite"></div>
         </div>
@@ -426,7 +488,7 @@
       <button type="button" class="btn sec admin-only" id="btnSlips">🖨 Ergebniszettel aktuelle Runde</button>
       <button type="button" class="btn sec admin-only hidden" id="btnSlipsNew">🖨 Neu aufgerufene Ergebniszettel</button>
       <button type="button" class="btn danger admin-only" id="btnUndo">Letzte Runde zurücknehmen</button>
-      <button type="button" class="btn sec" id="btnPrintRound">Rundenübersicht drucken</button>
+      <button type="button" class="btn sec" id="btnPrintRound">📄 Rundenübersicht aktuelle Runde</button>
       <div class="msg" id="roundMsg"></div>
     </div>
     <div id="roundsList"></div>
@@ -439,7 +501,11 @@
       <div id="bracket"></div>
       <div class="tablewrap"><table class="rank" id="rankTable"></table></div>
       <div class="hint" id="legend" style="margin-top:10px"></div>
-      <button type="button" class="btn sec" id="btnPrintTable">Rangliste drucken</button>
+      <div class="pbtns">
+        <button type="button" class="btn sec" id="btnPrintTable">🖨 Rangliste drucken</button>
+        <button type="button" class="btn sec hidden" id="btnPrintBracket">🖨 Turnierbaum drucken</button>
+        <button type="button" class="btn hidden" id="btnReport">📄 Turnierbericht drucken</button>
+      </div>
     </div>
   </section>
 
@@ -467,6 +533,8 @@
         <li><b>„🖨 Ergebniszettel aktuelle Runde“</b> (oder 🖨 neben jeder Runde) erzeugt ein Druckdokument mit allen Partien der Runde: <b>4 Zettel pro DIN-A4-Seite</b> (Hochformat) mit gestrichelten Schnittlinien.</li>
         <li>Jeder Zettel: oben links der Tisch, in der Mitte „Let´s SPIN with PASSION“, oben rechts die Runde. Darunter eine Tabelle: Spalte „Spieler“ mit beiden Namen, danach je Satz eine Spalte passend zum Spielmodus.</li>
         <li>Im Druckdialog einen Drucker oder „Als PDF speichern“ wählen. Freilose bekommen keinen Zettel.</li>
+        <li><b>„📄 Rundenübersicht“</b> (neben jeder Runde) druckt die Paarungen und – soweit gespielt – die Ergebnisse genau dieser Runde. Der Button oben druckt die aktuelle Runde.</li>
+        <li>Unter „3.“: <b>Rangliste drucken</b> (bis 15 Teilnehmer quer, ab 16 hoch – Schrift passt sich der Seite an), <b>Turnierbaum drucken</b> (quer) und <b>Turnierbericht</b> mit Siegerpodest, Endstand, Gruppen, Turnierbaum und allen Ergebnissen. Hinweis: Safari (iPhone) ignoriert die Formatvorgabe – dort Hoch/Quer im Druckdialog wählen.</li>
       </ul>
       <h3>4. Ergebnisse eingeben</h3>
       <p>Satzfeld antippen – es erscheint das Tastenfeld. Eingabe immer aus Sicht des <b>erstgenannten</b> Spielers:</p>
@@ -504,6 +572,7 @@
         <li>Wählen: <b>Anzahl Gruppen</b> (2/4/8), <b>wie viele je Gruppe weiterkommen</b> (1 oder 2), <b>Gruppeneinteilung</b> und „Spiel um Platz 3“. Pro Gruppe sind mindestens 2 Spieler nötig, sinnvoll sind 3–6.</li>
         <li><b>Schlangensystem:</b> Die Setzliste wird verteilt wie 1→A, 2→B, 3→B, 4→A … So sind alle Gruppen gleich stark. <b>Manuell:</b> Nach „Teilnehmereingabe abschließen“ erscheint eine Liste, in der jedem Spieler eine Gruppe zugewiesen wird.</li>
         <li>In jeder Gruppe spielt jeder gegen jeden. Alle Gruppenspiele stehen unter „Gruppenphase“. Ein Spieler bekommt erst dann einen Tisch, wenn er gerade nicht spielt.</li>
+        <li><b>Gruppen-Reiter:</b> Über den Spielen „Alle | A | B …“ antippen – dann sind nur die Paarungen dieser Gruppe zu sehen, darunter die Tabelle. Die Zahl zeigt gespielt/gesamt. Jede Gruppe hat eine feste Farbe (auch in Hallenübersicht und Tabellen). Die Auswahl merkt sich jedes Gerät.</li>
         <li>Gruppenwertung: Siege → bei Gleichstand direkter Vergleich der punktgleichen Spieler (Siege, Sätze, Bälle) → Satz- und Balldifferenz gesamt → Setzliste.</li>
         <li>Sind alle Gruppenspiele gespeichert, wird die <b>KO-Runde automatisch erstellt</b> – über Kreuz (A1–B2, B1–A2 …). Spieler aus derselben Gruppe treffen frühestens im Finale wieder aufeinander.</li>
         <li>Ein Gruppenergebnis kann geändert werden, solange in der KO-Runde noch kein Spiel begonnen hat. Die KO-Runde wird dann neu erstellt.</li>
@@ -559,6 +628,8 @@
 
 <!-- ===== ERGEBNISZETTEL (Druckbereich) ===== -->
 <div id="slips"></div>
+<!-- ===== DRUCKDOKUMENTE ===== -->
+<div id="printDoc"></div>
 
 <script>
 /* ==== CORE START (Turnierlogik) ==== */
@@ -1473,13 +1544,14 @@ const Core = (() => {
     let h = '<h3>Hallenübersicht</h3><div class="hall-t">';
     Array.from(nums).sort((x, y) => x - y).forEach(t => {
       const m = busy[t];
-      h += m ? '<div class="ht"><b>Tisch ' + t + '</b>' + esc(nameOf(m.a)) + ' – ' + esc(nameOf(m.b)) + '</div>'
+      const gt = m && m.g != null && isGroup() && state.rounds.length === 1;
+      h += m ? '<div class="ht' + (gt ? ' g' : '') + '"' + (gt ? ' style="--gc:' + gc(m.g) + '"' : '') + '><b>Tisch ' + t + (gt ? ' <span class="gtag" style="--gc:' + gc(m.g) + '">' + GL[m.g] + '</span>' : '') + '</b>' + esc(nameOf(m.a)) + ' – ' + esc(nameOf(m.b)) + '</div>'
              : '<div class="ht free"><b>Tisch ' + t + '</b>frei</div>';
     });
     h += '</div>';
     const wait = games.filter(m => !m.played && m.table == null);
     if (wait.length) h += '<div class="hall-wait">⏳ <b>Wartend (' + wait.length + '):</b> ' +
-      wait.map(m => esc(nameOf(m.a)) + ' – ' + esc(nameOf(m.b)) + (m.hold ? ' (zurückgestellt)' : '')).join(' · ') + '</div>';
+      wait.map(m => (m.g != null && isGroup() && state.rounds.length === 1 ? '[' + GL[m.g] + '] ' : '') + esc(nameOf(m.a)) + ' – ' + esc(nameOf(m.b)) + (m.hold ? ' (zurückgestellt)' : '')).join(' · ') + '</div>';
     el.innerHTML = h; el.classList.remove('hidden');
     const nNew = games.filter(m => m.table != null && !m.printed && !m.played).length;
     nb.classList.remove('hidden');
@@ -1500,6 +1572,46 @@ const Core = (() => {
     }
     return '<span class="' + cls + ' hasSel">' + txt + '</span><select class="tsel admin-only' + (t == null ? ' wait' : '') +
       '" data-r="' + ri + '" data-m="' + mi + '" aria-label="Tisch zuordnen">' + o + '</select>';
+  }
+
+  /* ---------- Gruppenfarben & Reiter ---------- */
+  const GC = ['#0b5394', '#0e9aa7', '#7b5ea7', '#d9822b', '#2e8b57', '#c2185b', '#6d7f1f', '#8d6e63'];
+  const gc = g => GC[g % GC.length];
+  function gtab() {
+    let v = null; try { v = localStorage.getItem('sd_gtab'); } catch (e) {}
+    if (v === null || v === 'all') return 'all';
+    const g = parseInt(v, 10);
+    return g >= 0 && g < (state.settings.groups || 0) ? g : 'all';
+  }
+  function gbarHtml() {
+    const G = state.settings.groups, round = state.rounds[0] || [], tab = gtab();
+    let h = '<button type="button" class="gchip' + (tab === 'all' ? ' active' : '') + '" data-gtab="all" style="--gc:#0b5394" aria-pressed="' + (tab === 'all') + '">Alle</button>';
+    for (let g = 0; g < G; g++) {
+      const ms = round.filter(m => m.g === g && m.b !== null), dn = ms.filter(m => m.result && m.locked).length;
+      h += '<button type="button" class="gchip' + (tab === g ? ' active' : '') + '" data-gtab="' + g + '" style="--gc:' + gc(g) + '" aria-pressed="' + (tab === g) + '">' +
+        '<span class="gdot"></span>' + GL[g] + ' <small>' + dn + '/' + ms.length + (dn === ms.length ? ' ✔' : '') + '</small></button>';
+    }
+    return h;
+  }
+  function gminiHtml(g) {
+    const t = Core.groupTable(state, g), adv = state.settings.adv, tt = !!state.settings.useTTR;
+    let h = '<h4>Tabelle Gruppe ' + GL[g] + '</h4><div class="tablewrap"><table class="rank gt"><thead><tr><th class="num">Pl.</th><th>Name</th><th class="num">Sp.</th><th class="num">S</th><th class="num">N</th><th class="num">Sätze</th><th class="num">Bälle</th></tr></thead><tbody>';
+    t.forEach(x => {
+      h += '<tr class="' + (x.grank <= adv ? 'adv' : '') + '"><td class="num"><b>' + x.grank + '.</b></td><td class="nmc">' + esc(x.name) + (tt && x.ttr != null ? ' <span class="ttrv">(' + x.ttr + ')</span>' : '') + '</td>' +
+        '<td class="num">' + x.played + '</td><td class="num"><b>' + x.wins + '</b></td><td class="num">' + x.losses + '</td><td class="num">' + x.setsW + ':' + x.setsL + '</td><td class="num">' + x.ballsW + ':' + x.ballsL + '</td></tr>';
+    });
+    return h + '</tbody></table></div>';
+  }
+  function refreshGroupBits() {
+    if (!isGroup() || !state.rounds.length) return;
+    const gb = $('gbar'); if (gb) gb.innerHTML = gbarHtml();
+    const round = state.rounds[0];
+    for (let g = 0; g < state.settings.groups; g++) {
+      const el = $('gs-' + g); if (!el) continue;
+      const ms = round.filter(m => m.g === g), dn = ms.filter(m => m.result && m.locked).length;
+      const sp = el.querySelector('.hint'); if (sp) sp.textContent = '(' + dn + ' von ' + ms.length + ' gespielt)';
+    }
+    const gm = $('gmini'), tab = gtab(); if (gm && tab !== 'all') gm.innerHTML = gminiHtml(tab);
   }
 
   /* ---------- Runden ---------- */
@@ -1540,8 +1652,9 @@ const Core = (() => {
     const decided = m.locked && m.result;
     const wa = decided && m.result.sa > m.result.sb, wb = decided && m.result.sb > m.result.sa;
     const lastEnabled = ev.decided ? ev.sets.length - 1 : ev.next;
-    let h = '<div class="match' + (m.locked ? ' locked' : ' editing') + '" id="mc-' + ri + '-' + mi + '">' +
-      '<div class="mhead">' + (m.p3 ? '<span class="rlabel">Spiel um Platz 3</span>' : '') + tableBadge(ri, m, mi) +
+    const gr = m.g != null && isGroup() && ri === 0;
+    let h = '<div class="match' + (m.locked ? ' locked' : ' editing') + (gr ? ' gm' : '') + '" id="mc-' + ri + '-' + mi + '"' + (gr ? ' style="--gc:' + gc(m.g) + '"' : '') + '>' +
+      '<div class="mhead">' + (m.p3 ? '<span class="rlabel">Spiel um Platz 3</span>' : '') + (gr ? '<span class="gtag" style="--gc:' + gc(m.g) + '" title="Gruppe ' + GL[m.g] + '">' + GL[m.g] + '</span>' : '') + tableBadge(ri, m, mi) +
       '<span class="pname' + (wa ? ' win' : '') + '">' + labelOf(m.a) + '</span><span>–</span>' +
       '<span class="pname' + (wb ? ' win' : '') + '">' + labelOf(m.b) + '</span>' +
       '<span class="mres">' + (ev.sets.length ? ev.sa + ':' + ev.sb : '') + '</span>' +
@@ -1562,7 +1675,8 @@ const Core = (() => {
 
   function summaryHtml(ri) {
     return '<span class="rtitle">' + esc(roundName(ri)) + (roundComplete(state.rounds[ri]) ? ' ✔' : '') + '</span>' +
-      '<button type="button" class="btn sec small noprint" data-act="slips" data-r="' + ri + '" title="Ergebniszettel dieser Runde drucken">\uD83D\uDDA8 Ergebniszettel</button>';
+      '<span class="rbtns">' + '<button type="button" class="btn sec small noprint" data-act="rprint" data-r="' + ri + '" title="Rundenübersicht dieser Runde drucken">\uD83D\uDCC4 Rundenübersicht</button>' +
+      '<button type="button" class="btn sec small noprint" data-act="slips" data-r="' + ri + '" title="Ergebniszettel dieser Runde drucken">\uD83D\uDDA8 Ergebniszettel</button></span>';
   }
 
   function rerenderMatch(ri, mi) {
@@ -1571,6 +1685,7 @@ const Core = (() => {
     el.outerHTML = matchHtml(ri, mi);
     const t = document.querySelector('details[data-round="' + ri + '"] .rtitle');
     if (t) t.textContent = roundName(ri) + (roundComplete(state.rounds[ri]) ? ' ✔' : '');
+    if (isGroup() && ri === 0) refreshGroupBits();
     updateControls();
   }
 
@@ -1603,8 +1718,10 @@ const Core = (() => {
     renderHall();
   }
 
-  function renderRounds() {
+  function renderRounds(keep) {
     const list = $('roundsList');
+    const prevOpen = {};
+    list.querySelectorAll('details.round').forEach(d => { prevOpen[d.dataset.round] = d.open; });
     list.innerHTML = '';
     updateControls();
     if (!state.started) return;
@@ -1612,16 +1729,20 @@ const Core = (() => {
       const round = state.rounds[ri];
       const d = document.createElement('details');
       d.className = 'round';
-      d.open = ri === state.rounds.length - 1;
+      d.open = keep && prevOpen[ri] !== undefined ? prevOpen[ri] : ri === state.rounds.length - 1;
       d.dataset.round = ri;
       let h = '<summary>' + summaryHtml(ri) + '</summary><div class="inner">';
       if (isGroup() && ri === 0) {
-        for (let g = 0; g < state.settings.groups; g++) {
+        const tab = gtab(), gs = [];
+        for (let g = 0; g < state.settings.groups; g++) if (tab === 'all' || tab === g) gs.push(g);
+        h += '<div class="gbar" id="gbar" role="group" aria-label="Gruppe wählen">' + gbarHtml() + '</div>';
+        gs.forEach(g => {
           const idx = round.map((m, mi) => mi).filter(mi => round[mi].g === g).sort((x, y) => (round[x].sp - round[y].sp) || x - y);
           const dn = idx.filter(mi => round[mi].result && round[mi].locked).length;
-          h += '<div class="gsub">Gruppe ' + GL[g] + ' <span class="hint">(' + dn + ' von ' + idx.length + ' gespielt)</span></div>';
+          h += '<div class="gsub" id="gs-' + g + '" style="color:' + gc(g) + ';border-bottom-color:' + gc(g) + '">Gruppe ' + GL[g] + ' <span class="hint">(' + dn + ' von ' + idx.length + ' gespielt)</span></div>';
           idx.forEach(mi => { h += matchHtml(ri, mi); });
-        }
+        });
+        if (tab !== 'all') h += '<div class="gmini" id="gmini" style="--gc:' + gc(tab) + '">' + gminiHtml(tab) + '</div>';
       } else round.forEach((m, mi) => { h += matchHtml(ri, mi); });
       d.innerHTML = h + '</div>';
       list.appendChild(d);
@@ -1659,10 +1780,18 @@ const Core = (() => {
     if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'v' || e.key === 'V') { e.preventDefault(); commit(e.target); }
   });
   list.addEventListener('click', e => {
+    const chip = e.target.closest('.gchip');
+    if (chip) {
+      try { localStorage.setItem('sd_gtab', chip.dataset.gtab); } catch (err) {}
+      hideKeypad(); renderRounds(true);
+      const nb = document.querySelector('.gchip[data-gtab="' + chip.dataset.gtab + '"]'); if (nb) nb.focus();
+      return;
+    }
     const b = e.target.closest('button[data-act]');
     if (!b) return;
     const ri = +b.dataset.r;
     if (b.dataset.act === 'slips') { e.preventDefault(); e.stopPropagation(); printSlips(ri); return; }
+    if (b.dataset.act === 'rprint') { e.preventDefault(); e.stopPropagation(); printRound(ri); return; }
     const mi = +b.dataset.m, m = state.rounds[ri][mi];
     if (b.dataset.act === 'edit') {
       if (koBlocked(ri, mi)) return showMsg($('roundMsg'), 'Dieses Ergebnis kann nicht mehr geändert werden, weil das Folgespiel schon begonnen hat. Bitte zuerst dort das Ergebnis löschen oder „Letzte Runde zurücknehmen“.', 'err');
@@ -1845,8 +1974,8 @@ const Core = (() => {
     }, true);
   });
   $('btnPrintRound').addEventListener('click', () => {
-    document.querySelectorAll('#roundsList details').forEach((d, i) => { d.open = i === 0; });
-    window.print();
+    if (!state.started || !state.rounds.length) return showMsg($('roundMsg'), 'Noch keine Runde vorhanden.', 'err');
+    printRound(state.rounds.length - 1);
   });
 
   /* ---------- Rangliste ---------- */
@@ -1909,7 +2038,7 @@ const Core = (() => {
     let h = '<div class="groups">';
     for (let g = 0; g < G; g++) {
       const t = Core.groupTable(state, g), done = Core.groupDone(state, g);
-      h += '<div class="gcard"><h4>Gruppe ' + GL[g] + (done ? ' ✔' : '') + '</h4><div class="tablewrap"><table class="rank gt"><thead><tr>' +
+      h += '<div class="gcard" style="--gc:' + gc(g) + '"><h4>Gruppe ' + GL[g] + (done ? ' ✔' : '') + '</h4><div class="tablewrap"><table class="rank gt"><thead><tr>' +
         '<th class="num">Pl.</th><th>Name</th><th class="num">Sp.</th><th class="num">S</th><th class="num">N</th><th class="num">Sätze</th><th class="num">Bälle</th></tr></thead><tbody>';
       t.forEach(x => {
         h += '<tr class="' + (x.grank <= adv ? 'adv' : '') + '"><td class="num"><b>' + x.grank + '.</b></td><td class="nmc">' + esc(x.name) +
@@ -1936,10 +2065,26 @@ const Core = (() => {
     renderKOTable();
     $('legend').textContent = 'Gruppenwertung: Siege → direkter Vergleich → Satz-/Balldifferenz → Setzliste. In der KO-Phase teilen sich Spieler, die in derselben Runde ausscheiden, den Platz.';
   }
+  function finishedNow() {
+    const n = state.rounds.length;
+    return state.started && n > 0 && n === state.settings.rounds && roundComplete(state.rounds[n - 1]);
+  }
+  function updPrintBtns() {
+    const st = state.started, grpOnly = st && isGroup() && state.rounds.length === 1;
+    const t1 = grpOnly ? '\uD83D\uDDA8 Gruppentabellen drucken' : '\uD83D\uDDA8 Rangliste drucken';
+    if ($('btnPrintTable').textContent !== t1) $('btnPrintTable').textContent = t1;
+    $('btnPrintTable').classList.toggle('hidden', !st);
+    $('btnPrintBracket').classList.toggle('hidden', !(st && hasKO()));
+    const t2 = isGroup() ? '\uD83D\uDDA8 Gruppen & Turnierbaum drucken' : '\uD83D\uDDA8 Turnierbaum drucken';
+    if ($('btnPrintBracket').textContent !== t2) $('btnPrintBracket').textContent = t2;
+    $('btnReport').classList.toggle('hidden', !st);
+    const t3 = finishedNow() ? '\uD83D\uDCC4 Turnierbericht drucken' : '\uD83D\uDCC4 Zwischenbericht drucken';
+    if ($('btnReport').textContent !== t3) $('btnReport').textContent = t3;
+  }
   function renderTable() {
     $('bracket').innerHTML = '';
-    if (state.started && isGroup()) { $('btnPrintTable').textContent = 'Gruppen & Turnierbaum drucken'; return renderGroups(); }
-    $('btnPrintTable').textContent = state.started && isKO() ? 'Turnierbaum drucken' : 'Rangliste drucken';
+    updPrintBtns();
+    if (state.started && isGroup()) return renderGroups();
     if (state.started && isKO()) return renderKO();
     if (!state.started) {
       $('tableTitle').textContent = 'Rangliste';
@@ -1969,7 +2114,167 @@ const Core = (() => {
     const keys = Core.CRITERIA[state.settings.tieMode] || Core.CRITERIA.bhz;
     $('legend').textContent = 'Wertung: ' + keys.map(k => labels[k]).join(' → ') + ' → direkter Vergleich → Setzliste' + (tt ? ' (TTR)' : '');
   }
-  $('btnPrintTable').addEventListener('click', () => window.print());
+  /* ---------- Druckdokumente ---------- */
+  const BOt = k => 'Best of ' + (2 * k - 1);
+  function pdHead(sub) {
+    const d = new Date();
+    return '<div class="pd-hd">' + SLIP_BALL + '<div><div class="t1">' + esc(state.name || 'SpinDay') + '</div><div class="t2">' + esc(sub) + '</div></div>' +
+      '<div class="t3">SpinDay – Let´s SPIN with PASSION<br>' + d.toLocaleDateString('de-DE') + ' · ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr</div></div>';
+  }
+  function printDoc(html) {
+    hideKeypad();
+    $('printDoc').innerHTML = html;
+    document.body.classList.add('print-doc');
+    const done = () => { document.body.classList.remove('print-doc'); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    window.print();
+    setTimeout(done, 1500);
+  }
+  function setsTxt(m) {
+    if (m.result && m.locked) return m.result.sets.map(x => x[0] + ':' + x[1]).join('   ');
+    return (m.raw || []).map(v => { const p = Core.parseSet(v); return p.score ? p.score[0] + ':' + p.score[1] : ''; }).filter(Boolean).join('   ');
+  }
+  function openTxt(ri, m) {
+    const ev = Core.evalMatch(m.raw, stw(m));
+    if (ev.sets.length) return 'läuft ' + ev.sa + ':' + ev.sb;
+    const t = tableOf(ri, m);
+    return t == null ? (m.hold ? 'zurückgestellt' : 'wartet') : 'offen';
+  }
+  function roundRows(ri, idxs) {
+    const round = state.rounds[ri]; let h = '';
+    idxs.forEach(mi => {
+      const m = round[mi];
+      if (m.b === null) { h += '<tr><td class="c">–</td><td class="w">' + esc(nameOf(m.a)) + '</td><td><i>Freilos</i></td><td></td><td class="c"></td></tr>'; return; }
+      const done = !!(m.result && m.locked), wa = done && m.result.sa > m.result.sb, wb = done && !wa, t = tableOf(ri, m);
+      h += '<tr><td class="c">' + (t != null ? t : '') + '</td><td' + (wa ? ' class="w"' : '') + '>' + esc(nameOf(m.a)) + '</td>' +
+        '<td' + (wb ? ' class="w"' : '') + '>' + esc(nameOf(m.b)) + (m.p3 ? ' <i>(Spiel um Platz 3)</i>' : '') + '</td>' +
+        '<td>' + esc(setsTxt(m)) + '</td><td class="c">' + (done ? '<b>' + m.result.sa + ':' + m.result.sb + '</b>' : '<span style="color:#6b7280">' + openTxt(ri, m) + '</span>') + '</td></tr>';
+    });
+    return h;
+  }
+  function roundTableHtml(ri) {
+    const round = state.rounds[ri];
+    let h = '<table class="pd-t"><thead><tr><th class="c" style="width:12mm">Tisch</th><th>Spieler</th><th>Gegner</th><th>Sätze</th><th class="c" style="width:22mm">Ergebnis</th></tr></thead><tbody>';
+    if (isGroup() && ri === 0) {
+      for (let g = 0; g < state.settings.groups; g++) {
+        const idx = round.map((m, mi) => mi).filter(mi => round[mi].g === g).sort((x, y) => (round[x].sp - round[y].sp) || x - y);
+        h += '<tr class="gh" style="--gc:' + gc(g) + '"><td colspan="5">Gruppe ' + GL[g] + '</td></tr>' + roundRows(ri, idx);
+      }
+    } else h += roundRows(ri, round.map((m, mi) => mi));
+    return h + '</tbody></table>';
+  }
+  function roundSub(ri) {
+    const g = state.rounds[ri].filter(m => m.b !== null), dn = g.filter(m => m.result && m.locked).length;
+    return roundName(ri) + ' – ' + (dn === g.length ? 'abgeschlossen' : dn + ' von ' + g.length + ' Spielen gespielt');
+  }
+  function printRound(ri) {
+    if (!state.rounds[ri]) return;
+    printDoc('<div class="pd-sec pd-port">' + pdHead(roundSub(ri)) + roundTableHtml(ri) + '</div>');
+  }
+  // Rangliste: bis 15 Teilnehmer quer, ab 16 hoch; Zeilenhöhe/Schrift füllen die Seite
+  function rankPart(orient, availMm) {
+    renderTable();
+    if (isGroup() && state.rounds.length === 1) return null;
+    const inner = $('rankTable').innerHTML; if (!inner) return null;
+    const n = state.players.length, land = orient ? orient === 'land' : n <= 15;
+    const avail = availMm || (land ? 158 : 245);
+    const rh = Math.max(5.5, Math.min(13, avail / (n + 1.5)));
+    const fs = Math.max(7, Math.min(15, rh * 1.15));
+    return { land, title: $('tableTitle').textContent,
+      html: '<table class="pd-t pd-rank" style="--rh:' + rh.toFixed(1) + 'mm;--fs:' + fs.toFixed(1) + 'pt">' + inner + '</table>' +
+        '<div class="pd-info" style="margin-top:3mm">' + esc($('legend').textContent) + '</div>' };
+  }
+  function groupsPart() { return groupTablesHtml(); }
+  function bracketPart() {
+    const c = champion();
+    return (finishedNow() && c ? '<div class="champ">\uD83C\uDFC6 Turniersieger: ' + esc(nameOf(c)) + '</div>' : '') + bracketHtml();
+  }
+  const smallB = () => (state.settings.koSize || 0) >= 16 ? ' small-b' : '';
+  function printRanking() {
+    if (!state.started) return;
+    const r = rankPart();
+    if (!r) { printDoc('<div class="pd-sec pd-land">' + pdHead('Gruppenphase – Tabellen') + groupsPart() + '</div>'); return; }
+    printDoc('<div class="pd-sec ' + (r.land ? 'pd-land' : 'pd-port') + '">' + pdHead(r.title.replace(state.name ? ' – ' + state.name : '', '')) + r.html + '</div>');
+  }
+  function printBracket() {
+    if (!state.started || !hasKO()) return;
+    let h = '';
+    if (isGroup()) h += '<div class="pd-sec pd-land">' + pdHead('Gruppentabellen') + groupsPart() + '</div>';
+    h += '<div class="pd-sec pd-land' + smallB() + '">' + pdHead('Turnierbaum') + bracketPart() + '</div>';
+    printDoc(h);
+  }
+  function modeTxt() {
+    const s = state.settings;
+    if (isGroup()) return s.groups + ' Gruppen, ' + (s.adv === 2 ? 'je 2 Aufsteiger' : 'je 1 Aufsteiger') + ', danach KO-Runde';
+    if (isKO()) return 'KO-System (' + (s.koSize || Core.koSize(state.players.length)) + 'er-Feld)';
+    return 'Schweizer System, ' + s.rounds + ' Runden';
+  }
+  function setsInfo() {
+    const s = state.settings;
+    if (!hasKO()) return BOt(s.setsToWin);
+    const p = []; if (isGroup()) p.push('Gruppe ' + BOt(s.setsToWin));
+    p.push((isGroup() ? 'KO ' : '') + BOt(Core.koStw(state)));
+    if (Core.finStw(state) !== Core.koStw(state)) p.push('Finale ' + BOt(Core.finStw(state)));
+    return p.join(' · ');
+  }
+  function podiumHtml() {
+    if (!finishedNow()) return '';
+    const list = hasKO() ? Core.koRanking(state) : Core.ranking(state);
+    const cell = (r, cls, lbl) => { const ns = list.filter(x => x.rank === r).map(x => esc(x.name)); return ns.length ? '<div class="' + cls + '">' + lbl + '<b>' + ns.join(' / ') + '</b></div>' : ''; };
+    return '<div class="pd-pod">' + cell(2, '', '\uD83E\uDD48 Platz 2') + cell(1, 'p1', '\uD83E\uDD47 Turniersieger') + cell(3, '', '\uD83E\uDD49 Platz 3') + '</div>';
+  }
+  function printReport() {
+    if (!state.started) return;
+    const fin = finishedNow();
+    const info = '<div class="pd-info"><b>Modus:</b> ' + esc(modeTxt()) + ' &nbsp;·&nbsp; <b>Teilnehmer:</b> ' + state.players.length +
+      ' &nbsp;·&nbsp; <b>Gewinnsätze:</b> ' + esc(setsInfo()) + (limitT() ? ' &nbsp;·&nbsp; <b>Tische:</b> ' + limitT() : '') + '</div>';
+    const pod = podiumHtml();
+    const r = rankPart('port', pod ? 190 : 215);
+    let h = '<div class="pd-sec pd-port">' + pdHead(fin ? 'Turnierbericht – Endstand' : 'Zwischenbericht – ' + roundSub(state.rounds.length - 1)) + info + pod +
+      (r ? '<h2>' + (fin ? 'Endrangliste' : 'Aktueller Stand') + '</h2>' + r.html : '<h2>Gruppentabellen</h2>' + groupsPart()) + '</div>';
+    if (isGroup() && r) h += '<div class="pd-sec pd-land">' + pdHead('Gruppentabellen') + groupsPart() + '</div>';
+    if (hasKO()) h += '<div class="pd-sec pd-land' + smallB() + '">' + pdHead('Turnierbaum') + bracketPart() + '</div>';
+    let all = '';
+    state.rounds.forEach((rd, ri) => { all += '<div class="pd-block"><h2>' + esc(roundSub(ri)) + '</h2>' + roundTableHtml(ri) + '</div>'; });
+    h += '<div class="pd-sec pd-port">' + pdHead('Alle Spiele und Ergebnisse') + all + '</div>';
+    printDoc(h);
+  }
+  $('btnPrintTable').addEventListener('click', printRanking);
+  $('btnPrintBracket').addEventListener('click', printBracket);
+  $('btnReport').addEventListener('click', printReport);
+
+  /* ---------- Schnittstelle für cloud.js: neu zeichnen ohne Seiten-Reload ---------- */
+  window.SpinDay = {
+    refresh() {
+      const ns = load(); if (!ns) return;
+      const act = activeInput ? { r: +activeInput.dataset.r, m: +activeInput.dataset.m, s: +activeInput.dataset.s } : null;
+      const y = window.scrollY;
+      const nb = document.querySelector('nav button.active'), view = nb ? nb.dataset.view : 'setup';
+      const ae = document.activeElement, typing = ae && ae.closest && ae.closest('#view-setup') && ae.tagName === 'INPUT';
+      const was = !!state.started;
+      state = ns;
+      if (!typing) renderSetup(); else { setTitle(); applyModeUI(); }
+      if (!was && state.started) { showView('rounds'); return; }
+      if (was && !state.started && view !== 'setup') { showView('setup'); return; }
+      renderRounds(true);
+      if (view === 'table') renderTable();
+      window.scrollTo(0, y);
+      if (act && state.rounds[act.r] && state.rounds[act.r][act.m] && !state.rounds[act.r][act.m].locked) focusField(act.r, act.m, act.s);
+    },
+    // nach dem Zusammenführen: fällige KO-Runde erstellen, freie Tische vergeben (nur Spielleiter)
+    heal() {
+      if (!state.started) return false;
+      let ch = false;
+      const n = state.rounds.length;
+      if (hasKO() && n < state.settings.rounds && roundComplete(state.rounds[n - 1])) {
+        const nr = isGroup() && n === 1 ? Core.koFromGroups(state) : Core.koNext(state);
+        if (nr) { state.rounds.push(nr); ch = true; }
+      }
+      if (assignTables()) ch = true;
+      if (ch) { save(); const nb = document.querySelector('nav button.active'); if (nb && nb.dataset.view === 'rounds') renderRounds(true); else updateControls(); }
+      return ch;
+    }
+  };
 
   /* ---------- Start ---------- */
   if (state.started && assignTables()) save();
