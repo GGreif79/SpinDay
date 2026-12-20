@@ -1662,6 +1662,8 @@ const Core = (() => {
       '<span class="mres">' + (ev.sets.length ? ev.sa + ':' + ev.sb : '') + '</span>' +
       (mixedSets() ? '<span class="bo">Best of ' + (2 * stw(m) - 1) + '</span>' : '') + '</div><div class="sets">';
     m.raw.forEach((v, si) => {
+      const q = Core.parseSet(v);
+      if (q.score && (m.locked || si < lastEnabled || ev.decided)) { v = q.score[0] + ':' + q.score[1]; m.raw[si] = v; }
       const dis = m.locked || si > lastEnabled;
       h += '<div class="set"><span class="lbl">Satz ' + (si + 1) + '</span>' +
         '<input class="setin' + (ev.errIdx === si ? ' bad' : '') + '" type="text" inputmode="none" autocomplete="off" maxlength="5"' +
