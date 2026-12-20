@@ -61,7 +61,7 @@
     #sd-info { display: block; }
     #sd-net { display: none; font-size: 12px; font-weight: 700; color: #b3261e; white-space: nowrap; }
     body.sd-offline #sd-net { display: inline; }
-    body.sd-offline #sd-share, body.sd-offline #sd-poster, body.sd-offline #sd-in,
+    body.sd-offline #sd-share, body.sd-offline #sd-qr, body.sd-offline #sd-in,
     body.sd-offline #sd-new, body.sd-offline #sd-del, body.sd-offline #sd-sel { opacity: .45; pointer-events: none; }
     @media print {
       #sd-bar, #sd-warn, .sd-overlay { display: none !important; }
@@ -71,6 +71,13 @@
       table.rank th { white-space: normal !important; vertical-align: bottom; }
       table.rank td:first-child, table.rank th:first-child { padding-left: 2px !important; }
     }
+    #sd-qr-modal .sd-dialog { max-width: 420px; text-align: center; }
+    #sd-qr-box { display: inline-block; padding: 14px; border: 3px solid #0b5394; border-radius: 16px; background: #fff; margin: 4px 0 10px; }
+    #sd-qr-box svg { width: min(72vw, 300px); height: min(72vw, 300px); display: block; }
+    #sd-qr-name { font-size: 20px; font-weight: 800; color: #0b5394; margin: 2px 0 4px; word-break: break-word; }
+    #sd-qr-url { font-size: 12px; color: #374151; word-break: break-all; background: #f3f4f6; padding: 6px 8px; border-radius: 6px; margin: 0 0 14px; }
+    .sd-qr-btns { display: flex; flex-direction: column; gap: 8px; }
+    .sd-qr-btns button { min-height: 46px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
     .sd-dialog input { display: block !important; width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
   `;
   document.head.appendChild(css);
@@ -93,7 +100,7 @@
     </div>
     <div class="sd-grid" id="sd-r3">
       <button id="sd-share" type="button">\uD83D\uDD17 Zuschauer-Link</button>
-      <button id="sd-poster" type="button">\uD83D\uDDA8 Hallen-PDF</button>
+      <button id="sd-qr" type="button">\uD83D\uDCF1 QR-Code</button>
     </div>
     <div class="sd-sep"></div>
     <button id="sd-in" type="button">\uD83D\uDD10 Als Spielleiter anmelden</button>
@@ -136,6 +143,13 @@
   shareModal.className = 'sd-overlay';
   shareModal.innerHTML = `<div class="sd-dialog"><h3 style="margin:0 0 8px;color:#0b5394;font-weight:800">Turnier Link kopiert!</h3><p id="sd-share-txt" style="margin:0 0 16px;color:#374151;font-size:13px;word-break:break-all;background:#f3f4f6;padding:8px;border-radius:6px"></p><div style="display:flex;justify-content:flex-end"><button id="sd-share-ok" type="button" style="background:#0b5394;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:600">OK</button></div></div>`;
   document.body.appendChild(shareModal);
+  const qrModal = document.createElement('div');
+  qrModal.id = 'sd-qr-modal';
+  qrModal.className = 'sd-overlay';
+  qrModal.innerHTML = `<div class="sd-dialog" role="dialog" aria-modal="true" aria-labelledby="sd-qr-name"><div style="font-size:13px;font-weight:700;color:#6b7280;margin-bottom:4px">SpinDay – Let´s SPIN with PASSION</div><div id="sd-qr-name"></div><div style="font-size:13px;color:#374151;margin-bottom:10px">Scannen für Live-Ergebnisse, Paarungen &amp; Rangliste</div><div id="sd-qr-box" aria-live="polite">QR-Code wird erstellt …</div><div id="sd-qr-url"></div><div class="sd-qr-btns"><button id="sd-qr-print" type="button" style="background:#0b5394;color:#fff;border:none">\uD83D\uDDA8 Als A4-Aushang drucken</button><button id="sd-qr-close" type="button" style="background:#fff;color:#0b5394;border:1px solid #0b5394">Schließen</button></div></div>`;
+  document.body.appendChild(qrModal);
+  document.getElementById('sd-qr-close').addEventListener('click', () => { qrModal.style.display = 'none'; });
+  qrModal.addEventListener('click', e => { if (e.target === qrModal) qrModal.style.display = 'none'; });
 
   document.getElementById('sd-in').addEventListener('click', () => { document.getElementById('sd-modal').style.display = 'flex'; });
   document.getElementById('sd-cls').addEventListener('click', () => { document.getElementById('sd-modal').style.display = 'none'; });
@@ -517,10 +531,25 @@ let autoSwitched = false;
       document.getElementById('sd-share-modal').style.display = 'flex';
     });
 
-    document.getElementById('sd-poster').addEventListener('click', async () => {
+    async function qrSvg(text, scale) {
+      for (let i = 0; i < 25 && !window.bwipjs; i++) await new Promise(r => setTimeout(r, 200));
+      if (!window.bwipjs) return '';
+      try { return window.bwipjs.toSVG({ bcid: 'qrcode', text, scale: scale || 8, includetext: false }); } catch (e) { return ''; }
+    }
+    document.getElementById('sd-qr').addEventListener('click', async () => {
+      const shareUrl = location.origin + location.pathname + '?t=' + encodeURIComponent(tid);
+      document.getElementById('sd-qr-name').textContent = tid === 'Aktuelles-Turnier' ? 'SpinDay' : tid;
+      document.getElementById('sd-qr-url').textContent = shareUrl;
+      const box = document.getElementById('sd-qr-box');
+      box.textContent = 'QR-Code wird erstellt …';
+      qrModal.style.display = 'flex';
+      const svg = await qrSvg(shareUrl, 8);
+      box.innerHTML = svg || '<p style="margin:0;max-width:240px">QR-Code konnte nicht erzeugt werden (keine Verbindung?). Bitte den Link unten verwenden.</p>';
+    });
+    document.getElementById('sd-qr-print').addEventListener('click', async () => {
       // Fenster sofort öffnen (sonst blockiert der Browser), Inhalt folgt
       const w = window.open('', '_blank');
-      if (w) w.document.write('<p style="font-family:sans-serif;padding:20px">Hallen-PDF wird erstellt …</p>');
+      if (w) w.document.write('<p style="font-family:sans-serif;padding:20px">Aushang wird erstellt …</p>');
       const shareUrl = location.origin + location.pathname + '?t=' + encodeURIComponent(tid);
       const logoEl = document.querySelector('header .logo');
       let logoSrc = new URL('icon-512.png', location.href).href;

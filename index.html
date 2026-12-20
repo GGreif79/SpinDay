@@ -366,9 +366,9 @@
         <div>
           <label for="tMode">Turniermodus</label>
           <select id="tMode">
-            <option value="swiss" selected>Schweizer System</option>
-            <option value="ko">KO-System (Turnierbaum)</option>
-            <option value="group">Gruppenphase + KO</option>
+            <option value="swiss" selected>Faire Runden (Schweizer System)</option>
+            <option value="ko">Alles oder nichts (K.-o.-System)</option>
+            <option value="group">Gruppen &amp; Finale (mit K.-o.-Runde)</option>
           </select>
         </div>
         <div id="wRounds">
@@ -523,9 +523,9 @@
       </ul>
       <h3>2. Turnier starten</h3>
       <ul>
-        <li><b>Turniermodus</b> wählen: <b>Schweizer System</b> oder <b>KO-System</b> (Turnierbaum). Je nach Modus erscheinen nur die passenden Felder.</li>
-        <li>Schweizer System: Anzahl Runden, Gewinnsätze (Best of 1/3/5/7), Wertungsreihenfolge und Auslosung für Runde 1 wählen.</li>
-        <li>KO-System: Setzliste/Auslosung, Gewinnsätze (optional abweichend fürs Finale) und „Spiel um Platz 3“ wählen. Die Größe des Turnierbaums und die Freilose berechnet die App selbst.</li>
+        <li><b>Turniermodus</b> wählen: <b>Faire Runden (Schweizer System)</b>, <b>Alles oder nichts (K.-o.-System)</b> oder <b>Gruppen &amp; Finale (mit K.-o.-Runde)</b>. Je nach Modus erscheinen nur die passenden Felder.</li>
+        <li>Faire Runden (Schweizer System): Anzahl Runden, Gewinnsätze (Best of 1/3/5/7), Wertungsreihenfolge und Auslosung für Runde 1 wählen.</li>
+        <li>Alles oder nichts (K.-o.-System): Setzliste/Auslosung, Gewinnsätze (optional abweichend fürs Finale) und „Spiel um Platz 3“ wählen. Die Größe des Turnierbaums und die Freilose berechnet die App selbst.</li>
         <li>Direkt unter „Anzahl Runden“ zeigt die App bei jeder Eingabe Minimum, sinnvollen Bereich und Maximum: <b>grün</b> = passt, <b>orange</b> = riskant oder wenig aussagekräftig, <b>rot</b> = nicht möglich ohne gleiche Paarung.</li>
         <li><b>„Turnier starten“</b> lost Runde 1 aus. Danach sind Teilnehmer und Einstellungen gesperrt.</li>
       </ul>
@@ -556,11 +556,11 @@
       <h3>5. Runden</h3>
       <ul>
         <li><b>„Nächste Runde auslosen“</b> ist aktiv, sobald alle Spiele der Runde gespeichert sind.</li>
-        <li>Schweizer System: Spieler mit gleich vielen Siegen spielen gegeneinander, keine Paarung wiederholt sich.</li>
+        <li>Faire Runden (Schweizer System): Spieler mit gleich vielen Siegen spielen gegeneinander, keine Paarung wiederholt sich.</li>
         <li>Bei ungerader Teilnehmerzahl erhält der Schwächste ohne bisheriges Freilos ein <b>Freilos</b> – es wird neutral gewertet (kein Sieg, keine Niederlage).</li>
         <li><b>„Letzte Runde zurücknehmen“</b> löscht eine falsch ausgeloste Runde.</li>
       </ul>
-      <h3>KO-System</h3>
+      <h3>Alles oder nichts (K.-o.-System)</h3>
       <ul>
         <li>Der Turnierbaum wird auf die nächste Zweierpotenz aufgefüllt (z. B. 12 Spieler → 16er-Feld). Die fehlenden Plätze sind <b>Freilose</b> für die bestgesetzten Spieler – sie kommen direkt in die nächste Runde.</li>
         <li><b>Setzliste:</b> Nr. 1 und Nr. 2 treffen frühestens im Finale aufeinander, Nr. 1–4 frühestens im Halbfinale. „Top-Gesetzte fest, Rest zufällig“ setzt die Besten fest und lost den Rest.</li>
@@ -568,7 +568,7 @@
         <li>Ein Ergebnis lässt sich ändern, solange das Folgespiel noch nicht begonnen hat. Der neue Sieger wird dann automatisch übernommen.</li>
         <li>„3. Turnierbaum“ zeigt den Baum und die Platzierung. Ohne Spiel um Platz 3 gibt es zwei 3. Plätze.</li>
       </ul>
-      <h3>Gruppenphase + KO</h3>
+      <h3>Gruppen &amp; Finale (mit K.-o.-Runde)</h3>
       <ul>
         <li>Wählen: <b>Anzahl Gruppen</b> (2/4/8), <b>wie viele je Gruppe weiterkommen</b> (1 oder 2), <b>Gruppeneinteilung</b> und „Spiel um Platz 3“. Pro Gruppe sind mindestens 2 Spieler nötig, sinnvoll sind 3–6.</li>
         <li><b>Schlangensystem:</b> Die Setzliste wird verteilt wie 1→A, 2→B, 3→B, 4→A … So sind alle Gruppen gleich stark. <b>Manuell:</b> Nach „Teilnehmereingabe abschließen“ erscheint eine Liste, in der jedem Spieler eine Gruppe zugewiesen wird.</li>
@@ -2024,7 +2024,7 @@ const Core = (() => {
     $('tableTitle').textContent = (finished ? '\uD83C\uDFC6 Endstand' : 'Turnierbaum – ' + roundName(n - 1) + ' läuft') + (state.name ? ' – ' + state.name : '');
     $('bracket').innerHTML = (finished && c ? '<div class="champ">\uD83C\uDFC6 Turniersieger: ' + esc(nameOf(c)) + '</div>' : '') + bracketHtml();
     renderKOTable();
-    $('legend').textContent = 'KO-System: Wer in derselben Runde ausscheidet, teilt sich den Platz.' + (state.settings.third ? '' : ' Ohne Spiel um Platz 3 gibt es zwei 3. Plätze.');
+    $('legend').textContent = 'Alles oder nichts (K.-o.-System): Wer in derselben Runde ausscheidet, teilt sich den Platz.' + (state.settings.third ? '' : ' Ohne Spiel um Platz 3 gibt es zwei 3. Plätze.');
   }
   function renderKOTable() {
     const tt = !!state.settings.useTTR;
@@ -2211,9 +2211,9 @@ const Core = (() => {
   }
   function modeTxt() {
     const s = state.settings;
-    if (isGroup()) return s.groups + ' Gruppen, ' + (s.adv === 2 ? 'je 2 Aufsteiger' : 'je 1 Aufsteiger') + ', danach KO-Runde';
-    if (isKO()) return 'KO-System (' + (s.koSize || Core.koSize(state.players.length)) + 'er-Feld)';
-    return 'Schweizer System, ' + s.rounds + ' Runden';
+    if (isGroup()) return 'Gruppen & Finale (mit K.-o.-Runde), ' + s.groups + ' Gruppen, ' + (s.adv === 2 ? 'je 2 Aufsteiger' : 'je 1 Aufsteiger');
+    if (isKO()) return 'Alles oder nichts (K.-o.-System), ' + (s.koSize || Core.koSize(state.players.length)) + 'er-Feld';
+    return 'Faire Runden (Schweizer System), ' + s.rounds + ' Runden';
   }
   function setsInfo() {
     const s = state.settings;
