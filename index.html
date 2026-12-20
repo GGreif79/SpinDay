@@ -203,6 +203,22 @@
   #gManual td { padding:3px 6px; }
   #gManual select { width:auto; padding:6px 8px; }
   .gcount { margin-top:6px; font-size:.88rem; color:var(--grey); }
+  #mtBox { margin-top:12px; }
+  #mtBox table.mtman { border-collapse:collapse; width:100%; max-width:640px; }
+  #mtBox table.mtman td { padding:3px 6px; }
+  #mtBox select { width:auto; max-width:100%; padding:6px 8px; }
+  .mtgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:10px; margin-top:10px; }
+  .mtcard { border:1px solid var(--border); border-left:4px solid var(--blue); border-radius:10px; padding:10px 12px; background:#fff; }
+  .mtcard.bad { border-left-color:#dc2626; }
+  .mtcard input.mtname { width:100%; font-weight:700; margin-bottom:6px; }
+  .mtcard h4 { margin:0 0 6px; color:var(--blue); }
+  .mtcard ol { margin:2px 0 6px; padding-left:22px; font-size:.92rem; }
+  .mtcard .mtrow { margin-top:6px; font-size:.88rem; }
+  .mtcard .mtrow select { width:100%; }
+  .mtcard .mtrow label { display:block; font-weight:600; margin:0 0 2px; font-size:.85rem; }
+  .mtcard .mtdo { color:var(--grey); font-size:.88rem; }
+  .tg-k.x { background:#c2410c; }
+  @media (prefers-color-scheme: dark) { .mtcard { background:transparent; } }
 
   /* Handy (schmale Bildschirme) */
   @media (max-width:640px) {
@@ -304,6 +320,8 @@
   .slip td.nm { text-align:left; padding:0 2.5mm; font-size:12pt; font-weight:700; line-height:1.15; overflow-wrap:anywhere; }
   .slip td.nm small { display:block; font-weight:400; color:#6b7280; font-size:8.5pt; }
   .slip.tslip { height:140mm; gap:4mm; }
+  .slip.tslip.mslip { height:276mm; gap:3mm; }
+  .slip.tslip .tline { text-align:center; font-size:8.5pt; color:#374151; margin-top:-2mm; }
   .slip.tslip .tvs { text-align:center; font-size:13pt; font-weight:800; color:#111827; }
   .slip.tslip .tvs span { color:var(--blue); padding:0 3mm; }
   .slip.tslip td { height:var(--th,14mm); }
@@ -393,16 +411,25 @@
           <select id="tKind">
             <option value="single" selected>Einzel (jeder für sich)</option>
             <option value="team">2er-Teams (Doppel + Einzel)</option>
+            <option value="mteam">Mannschaften (4er, 2 Doppel + 8 Einzel)</option>
           </select>
           <div class="rbar" id="teamHint" aria-live="polite"></div>
         </div>
         <div id="wTdraw" class="hidden">
-          <label for="tTdraw">Teambildung</label>
+          <label for="tTdraw" id="lTdraw">Teambildung</label>
           <select id="tTdraw">
             <option value="balanced" selected>Ausgeglichen (Stärkster + Schwächster …)</option>
             <option value="random">Zufällig gelost</option>
             <option value="manual">Manuell</option>
           </select>
+        </div>
+        <div id="wMsys" class="hidden">
+          <label for="tMsys">Spielsystem (10 Spiele)</label>
+          <select id="tMsys">
+            <option value="bund" selected>Bundessystem</option>
+            <option value="bs">Braunschweiger System</option>
+          </select>
+          <div class="rbar" id="msysHint" aria-live="polite"></div>
         </div>
         <div id="wTfmt" class="hidden">
           <label for="tTfmt">Spiele je Begegnung</label>
@@ -527,6 +554,7 @@
 
       <div id="gManual" class="hidden"></div>
       <div id="tManual" class="hidden"></div>
+      <div id="mtBox" class="hidden"></div>
 
       <button type="button" class="btn" id="btnStart">Turnier starten &amp; Runde 1 auslosen</button>
       <button type="button" class="btn danger" id="btnReset">Neues Turnier (alles löschen)</button>
@@ -659,6 +687,17 @@
         <li>Wertung: Begegnungssiege → Spieldifferenz → Satzdifferenz → Balldifferenz → direkter Vergleich → Setzliste.</li>
         <li>Ergebniszettel: ein Zettel je Begegnung mit allen Spielen, 2 Zettel pro DIN-A4-Seite.</li>
       </ul>
+      <h3>Mannschaften (4er, 10 Spiele)</h3>
+      <ul>
+        <li>Unter <b>Spielform</b> „Mannschaften“ wählen. Jede Mannschaft hat <b>4 Einzelspieler</b>, optional einen <b>5. Spieler, der nur Doppel spielt</b>. Möglich sind 8–10, 12–15 oder ab 16 Teilnehmer.</li>
+        <li><b>Mannschaftsbildung:</b> Ausgeglichen (Schlangensystem nach Setzliste) · Zufällig gelost (mit „Neu auslosen“) · Manuell (jeden Spieler einer Mannschaft zuordnen). Mannschaftsnamen sind frei änderbar.</li>
+        <li>Die <b>Einzel-Aufstellung</b> (Position 1–4) richtet sich immer nach der Setzliste. <b>Doppel 1 und Doppel 2</b> werden je Mannschaft in den Einstellungen festgelegt; bei 5 Spielern zusätzlich, wer nur Doppel spielt.</li>
+        <li><b>Spielsystem:</b> Bundessystem (D1–D1, D2–D2, 1–2, 2–1, 3–4, 4–3, 1–1, 2–2, 3–3, 4–4) oder Braunschweiger System (D1–D1, D2–D2, 1–1, 2–2, 3–3, 4–4, 1–2, 2–1, 3–4, 4–3). Es werden immer alle 10 Spiele gespielt.</li>
+        <li>Gewinnsätze (Best of 3, 5, 7) gelten für jedes einzelne Spiel – frei wählbar, z. B. für Freundschaftsspiele.</li>
+        <li><b>Wertung Faire Runden / Jeder gegen Jeden:</b> Sieg 2:0 Punkte, Unentschieden (5:5) 1:1, Niederlage 0:2 → Spieldifferenz → Satzdifferenz → Balldifferenz → direkter Vergleich → Setzliste.</li>
+        <li><b>K.-o.:</b> Bei 5:5 entscheiden die Sätze, danach die Bälle. Ist auch das gleich, erscheint automatisch ein <b>Entscheidungsspiel</b> der beiden Spitzenspieler (1–1).</li>
+        <li>Ergebniszettel: ein Zettel je Begegnung auf einer DIN-A4-Seite.</li>
+      </ul>
       <h3>Tische</h3>
       <ul>
         <li><b>Anzahl Tische</b> eintragen (leer = unbegrenzt). Gibt es mehr Partien als Tische, bekommen die übrigen Partien den Status <b>„wartet“</b>.</li>
@@ -746,11 +785,13 @@ const Core = (() => {
     return { sa, sb, sets, decided, next: sets.length };
   }
 
+  // Sieger einer Partie/Begegnung: 1 = A, -1 = B, 0 = unentschieden
+  function wside(r) { if (!r) return 0; if (r.w != null) return r.w; return r.sa > r.sb ? 1 : r.sb > r.sa ? -1 : 0; }
   function computeStats(state) {
     const st = {};
     state.players.forEach((p, i) => {
       st[p.id] = { id: p.id, name: p.name, ttr: p.ttr, seed: i, played: 0, wins: 0, losses: 0, byes: 0,
-        setsW: 0, setsL: 0, ballsW: 0, ballsL: 0, gamesW: 0, gamesL: 0, opps: [], h2h: {} };
+        setsW: 0, setsL: 0, ballsW: 0, ballsL: 0, gamesW: 0, gamesL: 0, draws: 0, opps: [], h2h: {} };
     });
     state.rounds.forEach(round => round.forEach(m => {
       if (m.b === null) { st[m.a].byes++; return; }     // Freilos = neutral
@@ -763,11 +804,13 @@ const Core = (() => {
         A.setsW += r.ssa; A.setsL += r.ssb; B.setsW += r.ssb; B.setsL += r.ssa;
       } else { A.setsW += r.sa; A.setsL += r.sb; B.setsW += r.sb; B.setsL += r.sa; }
       r.sets.forEach(([x, y]) => { A.ballsW += x; A.ballsL += y; B.ballsW += y; B.ballsL += x; });
-      if (r.sa > r.sb) { A.wins++; B.losses++; A.h2h[B.id] = 1; B.h2h[A.id] = -1; }
-      else { B.wins++; A.losses++; B.h2h[A.id] = 1; A.h2h[B.id] = -1; }
+      const w = wside(r);
+      if (w > 0) { A.wins++; B.losses++; A.h2h[B.id] = 1; B.h2h[A.id] = -1; }
+      else if (w < 0) { B.wins++; A.losses++; B.h2h[A.id] = 1; A.h2h[B.id] = -1; }
+      else { A.draws++; B.draws++; A.h2h[B.id] = 0; B.h2h[A.id] = 0; }      // Unentschieden (Mannschaft 5:5)
     }));
-    const all = Object.values(st);
-    all.forEach(s => { s.points = s.wins; s.gameDiff = s.gamesW - s.gamesL; s.setDiff = s.setsW - s.setsL; s.ballDiff = s.ballsW - s.ballsL; });
+    const all = Object.values(st), two = +state.settings.tsize === 4;
+    all.forEach(s => { s.points = two ? 2 * s.wins + s.draws : s.wins; s.pointsL = two ? 2 * s.losses + s.draws : s.losses; s.gameDiff = s.gamesW - s.gamesL; s.setDiff = s.setsW - s.setsL; s.ballDiff = s.ballsW - s.ballsL; });
     all.forEach(s => { s.bhz = s.opps.reduce((t, o) => t + st[o].points, 0); });
     all.forEach(s => { s.fbhz = s.opps.reduce((t, o) => t + st[o].bhz, 0); });
     return st;
@@ -790,7 +833,7 @@ const Core = (() => {
         const r = m.result, A = t[m.a], B = t[m.b];
         A.s += r.sa - r.sb; B.s += r.sb - r.sa;
         r.sets.forEach(([x, y]) => { A.b += x - y; B.b += y - x; });
-        if (r.sa > r.sb) A.w++; else B.w++;
+        const w = wside(r); if (w > 0) A.w += 2; else if (w < 0) B.w += 2; else { A.w++; B.w++; }
       });
       return t;
     };
@@ -939,8 +982,8 @@ const Core = (() => {
     return round;
   }
   const isDone = m => m.b === null || !!(m.result && m.locked);
-  function winnerOf(m) { if (!m || m.a == null) return null; if (m.b === null) return m.a; if (!isDone(m)) return null; return m.result.sa > m.result.sb ? m.a : m.b; }
-  function loserOf(m) { if (!m || m.b === null || !isDone(m)) return null; return m.result.sa > m.result.sb ? m.b : m.a; }
+  function winnerOf(m) { if (!m || m.a == null) return null; if (m.b === null) return m.a; if (!isDone(m)) return null; return wside(m.result) > 0 ? m.a : m.b; }
+  function loserOf(m) { if (!m || m.b === null || !isDone(m)) return null; return wside(m.result) > 0 ? m.b : m.a; }
   function koNext(state) {
     const R = state.rounds, last = R[R.length - 1], stw = koStw(state);
     const main = last.filter(m => !m.p3);
@@ -1059,24 +1102,48 @@ const Core = (() => {
   }
 
   /* ---- 2er-Teams: jede Begegnung besteht aus Doppel + 2 bzw. 4 Einzeln ---- */
-  function teamSubs(state, setsToWin) {
-    const n = 2 * setsToWin - 1, g = (k, a, b) => ({ k, a, b, raw: Array(n).fill(''), result: null, locked: false });
+  // Mannschaften (4er): Einzel-Reihenfolge nach Spielsystem, davor Doppel 1 und Doppel 2
+  const MT_ORDER = {
+    bund: [[0, 1], [1, 0], [2, 3], [3, 2], [0, 0], [1, 1], [2, 2], [3, 3]],
+    bs:   [[0, 0], [1, 1], [2, 2], [3, 3], [0, 1], [1, 0], [2, 3], [3, 2]] };
+  function teamSubs(state, setsToWin, m) {
+    const n = 2 * setsToWin - 1, g = (k, a, b, x) => Object.assign({ k, a, b, raw: Array(n).fill(''), result: null, locked: false }, x || {});
+    if (+state.settings.tsize === 4) {
+      const pa = m && state.players.find(p => p.id === m.a), pb = m && state.players.find(p => p.id === m.b);
+      const da = (pa && pa.dbl) || [[0, 1], [2, 3]], db = (pb && pb.dbl) || [[0, 1], [2, 3]];
+      const out = [g('D', da[0], db[0], { n: 'Doppel 1', s: 'D1' }), g('D', da[1], db[1], { n: 'Doppel 2', s: 'D2' })];
+      (MT_ORDER[state.settings.msys] || MT_ORDER.bund).forEach(([x, y]) => out.push(g('E', [x], [y], { n: 'Einzel ' + (x + 1) + '–' + (y + 1), s: (x + 1) + '–' + (y + 1) })));
+      return out;
+    }
     if (+state.settings.tfmt === 4) return [g('E', [0], [0]), g('E', [1], [1]), g('D', [0, 1], [0, 1]), g('E', [0], [1]), g('E', [1], [0])];
     const x = state.settings.tpair === 'random' && Math.random() < 0.5;
     return [g('D', [0, 1], [0, 1]), g('E', [0], [x ? 1 : 0]), g('E', [1], [x ? 0 : 1])];
   }
   function teamize(state, round) {
     if (!round || !state.settings.teams) return round;
-    round.forEach(m => { if (m.b === null || m.sub) return; m.sub = teamSubs(state, matchStw(m)); m.raw = []; });
+    round.forEach(m => { if (m.b === null || m.sub) return; m.sub = teamSubs(state, matchStw(m), m); m.raw = []; });
     return round;
   }
-  function teamResult(m) {
-    const r = { sa: 0, sb: 0, ssa: 0, ssb: 0, sets: [] };
-    m.sub.forEach(g => { if (!g.result) return; if (g.result.sa > g.result.sb) r.sa++; else r.sb++; r.ssa += g.result.sa; r.ssb += g.result.sb; r.sets = r.sets.concat(g.result.sets); });
+  // ko = true: kein Unentschieden – bei Spielgleichheit entscheiden Sätze, dann Bälle, dann das Entscheidungsspiel
+  function teamResult(m, ko) {
+    const r = { sa: 0, sb: 0, ssa: 0, ssb: 0, sets: [] }; let ba = 0, bb = 0, dec = null;
+    m.sub.forEach(g => {
+      if (!g.result) return;
+      if (g.x) { dec = g; return; }
+      if (g.result.sa > g.result.sb) r.sa++; else r.sb++;
+      r.ssa += g.result.sa; r.ssb += g.result.sb; r.sets = r.sets.concat(g.result.sets);
+      g.result.sets.forEach(([p, q]) => { ba += p; bb += q; });
+    });
+    const sg = v => v > 0 ? 1 : v < 0 ? -1 : 0;
+    r.w = sg(r.sa - r.sb);
+    if (ko && !r.w) { r.w = sg(r.ssa - r.ssb) || sg(ba - bb); if (!r.w && dec && dec.locked) r.w = sg(dec.result.sa - dec.result.sb); r.tb = true; }
     return r;
   }
+  function teamDecider(setsToWin) {
+    return { k: 'E', a: [0], b: [0], x: true, n: 'Entscheidungsspiel 1–1', s: 'Ent.', raw: Array(2 * setsToWin - 1).fill(''), result: null, locked: false };
+  }
 
-  return { teamSubs, teamize, teamResult, koStw, finStw, matchStw, parseSet, evalMatch, computeStats, ranking, rrGames, maxRounds,
+  return { wside, teamDecider, MT_ORDER, teamSubs, teamize, teamResult, koStw, finStw, matchStw, parseSet, evalMatch, computeStats, ranking, rrGames, maxRounds,
     nextRound: st => teamize(st, nextRound(st)), safeRounds, recRange, CRITERIA,
     koSize, koRounds, koFirstRound: st => teamize(st, koFirstRound(st)), koNext: st => teamize(st, koNext(st)), koRoundName, koRanking, winnerOf, loserOf,
     GL, snakeGroups, groupAssign, groupRound, groupTable, groupDone, koGroupPairs, koFromGroups };
@@ -1103,6 +1170,9 @@ const Core = (() => {
   const hasKO = () => isKO() || isGroup();
   const isRR = () => state.settings.mode === 'rr';
   const isTeam = () => !!state.settings.teams;
+  const isMT = () => !!state.settings.teams && +state.settings.tsize === 4;
+  const subLbl = (g, ne) => g.n || (g.k === 'D' ? 'Doppel' : 'Einzel ' + ne);
+  const subShort = (g, ne) => g.s || (g.k === 'D' ? 'D' : 'E' + ne);
   // Eingaben vorhanden? (Einzel: raw, Team: Einzelspiele)
   const hasInput = m => (m.raw || []).some(Boolean) || (m.sub || []).some(g => g.locked || g.raw.some(Boolean));
   const gKey = (ri, mi, gi) => ri + '-' + mi + (gi >= 0 ? '-' + gi : '');
@@ -1230,16 +1300,31 @@ const Core = (() => {
   });
 
   /* ---------- Runden-Hinweis ---------- */
-  const teamNow = () => state.started ? isTeam() : $('tKind').value === 'team';
+  const teamNow = () => state.started ? isTeam() : $('tKind').value !== 'single';
+  const mtNow = () => state.started ? isMT() : $('tKind').value === 'mteam';
+  // Mannschaften: k = Anzahl Mannschaften (je 4 Einzelspieler, höchstens ein 5. Spieler fürs Doppel), 0 = nicht möglich
+  function mtCount(n) { const k = Math.floor(n / 4); return k >= 2 && n - 4 * k <= k ? k : 0; }
   // Personen (Teilnehmer) bzw. Einheiten (Spieler oder Teams), die gegeneinander antreten
   function personCountNow() {
-    if (state.started) return isTeam() ? state.players.length * 2 : state.players.length;
+    if (state.started) return isTeam() ? state.players.reduce((t, p) => t + (p.members || []).length, 0) : state.players.length;
     return state.listDone ? state.draft.length : readRows().filter(r => r.name).length;
   }
-  function playerCountNow() { const n = personCountNow(); return teamNow() ? Math.floor(n / 2) : n; }
+  function playerCountNow() {
+    if (state.started) return state.players.length;
+    const n = personCountNow(); if (mtNow()) return mtCount(n) || Math.floor(n / 4);
+    return teamNow() ? Math.floor(n / 2) : n;
+  }
   function updateTeamHint() {
     const el = $('teamHint');
     if (!teamNow()) { el.className = 'rbar'; el.innerHTML = ''; return; }
+    if (mtNow()) {
+      const n = personCountNow(), k = state.started ? state.players.length : mtCount(n);
+      if (!state.started && n < 8) { el.className = 'rbar'; el.innerHTML = 'Mannschaften erscheinen ab 8 Teilnehmern (2 × 4)'; return; }
+      if (!k) { el.className = 'rbar err'; el.innerHTML = '✖ ' + n + ' Teilnehmer – so lassen sich keine Mannschaften mit 4 (bzw. 5) Spielern bilden. Bitte einen Spieler ergänzen oder streichen.'; return; }
+      const five = state.started ? state.players.filter(p => (p.members || []).length > 4).length : n - 4 * k;
+      el.className = 'rbar ok'; el.innerHTML = '✔ ' + k + ' Mannschaften' + (five ? ' (' + five + ' davon mit 5. Spieler fürs Doppel)' : '') + ' · je Begegnung 10 Spiele (2 Doppel + 8 Einzel)';
+      return;
+    }
     const n = personCountNow(), f = state.started ? +state.settings.tfmt : +$('tTfmt').value;
     if (n % 2) { el.className = 'rbar err'; el.innerHTML = '✖ ' + n + ' Teilnehmer – für 2er-Teams bitte eine gerade Zahl'; return; }
     if (n < 4) { el.className = 'rbar'; el.innerHTML = 'Teams erscheinen ab 4 Teilnehmern'; return; }
@@ -1260,7 +1345,7 @@ const Core = (() => {
   function updateRoundHint() {
     const n = readRows().filter(r => r.name).length;
     const pc = state.listDone || state.started ? personCountNow() : n;
-    $('playerCount').textContent = pc + ' Teilnehmer' + (teamNow() && pc >= 2 ? ' · ' + Math.floor(pc / 2) + ' Teams' : '');
+    $('playerCount').textContent = pc + ' Teilnehmer' + (mtNow() ? (playerCountNow() >= 2 && (state.started || mtCount(pc)) ? ' · ' + playerCountNow() + ' Mannschaften' : '') : (teamNow() && pc >= 2 ? ' · ' + Math.floor(pc / 2) + ' Teams' : ''));
     updateTeamHint();
     const c = roundCheck(), el = $('roundHint');
     el.className = 'rbar' + (c.level === 'none' ? '' : ' ' + c.level);
@@ -1298,9 +1383,9 @@ const Core = (() => {
   }
   function updateRRHint() {
     const el = $('rrHint'), n = playerCountNow();
-    if (n < 3) { el.className = 'rbar'; el.innerHTML = 'Spielplan erscheint ab 3 ' + (teamNow() ? 'Teams' : 'Teilnehmern'); return; }
+    if (n < 3) { el.className = 'rbar'; el.innerHTML = 'Spielplan erscheint ab 3 ' + (mtNow() ? 'Mannschaften' : teamNow() ? 'Teams' : 'Teilnehmern'); return; }
     const R = Core.maxRounds(n), g = Core.rrGames(n);
-    const tm = teamNow(), txt = n + (tm ? ' Teams' : ' Teilnehmer') + ' · <b>' + R + ' Runden</b> · ' + g + (tm ? ' Begegnungen' : ' Spiele') + (n % 2 ? ' · jede' + (tm ? 's Team' : 'r') + ' 1× spielfrei' : '');
+    const tm = teamNow(), mq = mtNow(), txt = n + (mq ? ' Mannschaften' : tm ? ' Teams' : ' Teilnehmer') + ' · <b>' + R + ' Runden</b> · ' + g + (tm ? ' Begegnungen' : ' Spiele') + (n % 2 ? ' · jede' + (mq ? ' Mannschaft' : tm ? 's Team' : 'r') + ' 1× spielfrei' : '');
     if (n > 12) { el.className = 'rbar warn'; el.innerHTML = '⚠ ' + txt + ' – sehr viele Spiele, ggf. „Gruppen &amp; Finale“ wählen'; return; }
     el.className = 'rbar ok'; el.innerHTML = '✔ ' + txt;
   }
@@ -1309,8 +1394,15 @@ const Core = (() => {
     gopt.disabled = tm; gopt.hidden = tm;
     if (tm && !state.started && $('tMode').value === 'group') { $('tMode').value = 'swiss'; state.settings.mode = 'swiss'; save(); }
     $('wTdraw').classList.toggle('hidden', !tm);
-    $('wTfmt').classList.toggle('hidden', !tm);
-    $('wTpair').classList.toggle('hidden', !tm || $('tTfmt').value !== '2');
+    const mt = mtNow();
+    $('wTfmt').classList.toggle('hidden', !tm || mt);
+    $('wTpair').classList.toggle('hidden', !tm || mt || $('tTfmt').value !== '2');
+    $('wMsys').classList.toggle('hidden', !mt);
+    if (mt) { const o = Core.MT_ORDER[$('tMsys').value] || Core.MT_ORDER.bund; $('msysHint').innerHTML = 'Reihenfolge: D1–D1 · D2–D2 · ' + o.map(([x, y]) => (x + 1) + '–' + (y + 1)).join(' · '); }
+    const lt = mt ? 'Mannschaftsbildung' : 'Teambildung';
+    if ($('lTdraw').textContent !== lt) $('lTdraw').textContent = lt;
+    const bo = $('tTdraw').querySelector('option[value="balanced"]'), bt = mt ? 'Ausgeglichen (Schlangensystem nach Setzliste)' : 'Ausgeglichen (Stärkster + Schwächster …)';
+    if (bo.textContent !== bt) bo.textContent = bt;
     const md = modeNow(), ko = md === 'ko', grp = md === 'group', rr = md === 'rr';
     $('wRounds').classList.toggle('hidden', ko || grp || rr);
     $('wTie').classList.toggle('hidden', ko || grp || rr || tm);
@@ -1357,7 +1449,7 @@ const Core = (() => {
     const el = $('durHint'), x = setsNow(), lim = state.started ? limitT() : readTables(), INF = 1e9;
     const n = state.started ? state.players.length : playerCountNow();
     const T = lim || INF;
-    const F = teamNow() ? (state.started ? +state.settings.tfmt : +$('tTfmt').value) + 1 : 1;
+    const F = mtNow() ? 10 : teamNow() ? (state.started ? +state.settings.tfmt : +$('tTfmt').value) + 1 : 1;
     const MIN = { 1: 5 * F, 2: 10 * F, 3: 15 * F, 4: 20 * F };
     if (n < 2) { el.className = 'rbar'; el.innerHTML = ''; return; }
     const koTime = (size, firstGames) => {      // KO-Baum: Runde für Runde
@@ -1454,6 +1546,8 @@ const Core = (() => {
   }
   function renderTManual() {
     const box = $('tManual');
+    renderMT();
+    if (mtNow()) { box.classList.add('hidden'); box.innerHTML = ''; return; }
     if (state.started && isTeam()) {
       box.classList.remove('hidden');
       box.innerHTML = '<div class="tlist"><label>Teams</label><ol>' + state.players.map(p => '<li>' + labelOf(p.id) + '</li>').join('') + '</ol></div>';
@@ -1488,6 +1582,128 @@ const Core = (() => {
     return groups.map(g => g.sort((x, y) => x - y));
   }
 
+
+  /* ---------- Mannschaften (4er): Einteilung, Einzel-Aufstellung, Doppel ---------- */
+  function mtCfg() { const s = state.settings; if (!s.mt || typeof s.mt !== 'object') s.mt = {}; ['man', 'names', 'cfg'].forEach(k => { if (!s.mt[k]) s.mt[k] = {}; }); return s.mt; }
+  // Schlangensystem: 1→M1, 2→M2 … dann rückwärts; übrige (schwächste) Spieler als 5. Spieler von hinten
+  function mtBalanced(n, k) {
+    const a = Array(n);
+    for (let i = 0; i < n; i++) { if (i < 4 * k) { const row = Math.floor(i / k), col = i % k; a[i] = row % 2 ? k - 1 - col : col; } else a[i] = k - 1 - (i - 4 * k); }
+    return a;
+  }
+  function mtRandom(n, k) {
+    const sh = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+    const idx = sh(Array.from({ length: n }, (x, i) => i)), tt = sh(Array.from({ length: k }, (x, i) => i)), a = Array(n);
+    idx.forEach((p, j) => { a[p] = j < 4 * k ? j % k : tt[j - 4 * k]; });
+    return a;
+  }
+  function mtMap() {
+    const list = state.draft || [], n = list.length, k = mtCount(n);
+    if (!k) return null;
+    const c = mtCfg(), keys = gkeys(list), how = $('tTdraw').value;
+    if (how === 'manual') { const def = mtBalanced(n, k); return keys.map((x, i) => { const v = c.man[x]; return v >= 0 && v < k ? v : def[i]; }); }
+    if (how === 'random') {
+      const ok = c.rnd && c.rnd.k === k && Object.keys(c.rnd.m || {}).length === n && keys.every(x => c.rnd.m[x] >= 0 && c.rnd.m[x] < k);
+      if (!ok) { const a = mtRandom(n, k), m = {}; keys.forEach((x, i) => { m[x] = a[i]; }); c.rnd = { k, m }; save(); }
+      return keys.map(x => c.rnd.m[x]);
+    }
+    return mtBalanced(n, k);
+  }
+  // Doppel-Varianten: Liste von [Doppel 1, Doppel 2] (Indizes in die Teilnehmerliste)
+  function mtDblOpts(sing, x) {
+    const out = [], add = P => [[[P[0], P[1]], [P[2], P[3]]], [[P[0], P[2]], [P[1], P[3]]], [[P[0], P[3]], [P[1], P[2]]]].forEach(([u, v]) => { out.push([u, v]); out.push([v, u]); });
+    if (x == null) add(sing); else for (let s2 = 3; s2 >= 0; s2--) add(sing.filter((q, j) => j !== s2).concat([x]));
+    return out;
+  }
+  function mtTeams() {
+    const map = mtMap(); if (!map) return null;
+    const list = state.draft, k = mtCount(list.length), c = mtCfg(), keys = gkeys(list), T = [];
+    for (let t = 0; t < k; t++) {
+      const idx = map.map((v, i) => v === t ? i : -1).filter(i => i >= 0), cf = c.cfg[t] || {}, ok = idx.length === 4 || idx.length === 5;
+      let x = null;
+      if (idx.length === 5) { const xi = keys.indexOf(cf.x); x = idx.indexOf(xi) >= 0 ? xi : idx[4]; }
+      const sing = idx.filter(i => i !== x), dopts = ok ? mtDblOpts(sing, x) : [];
+      T.push({ t, idx, ok, x, sing, dopts, d: cf.d >= 0 && cf.d < dopts.length ? cf.d : 0, name: String(c.names[t] || '').trim() || 'Mannschaft ' + (t + 1) });
+    }
+    return T;
+  }
+  function mtLbl(i) { const r = state.draft[i]; return esc(r.name) + (state.settings.useTTR && r.ttr ? ' <span class="ttrv">(' + esc(r.ttr) + ')</span>' : ''); }
+  const nmD = i => state.draft[i].name;
+  function mtOptTxt(o, sing, x) {
+    let t = 'D1: ' + nmD(o[0][0]) + ' / ' + nmD(o[0][1]) + '  ·  D2: ' + nmD(o[1][0]) + ' / ' + nmD(o[1][1]);
+    return t;
+  }
+  // Aufstellung einer gestarteten Mannschaft (für Einstellungen und Turnierbericht)
+  function lineupHtml(p) {
+    const mem = p.members || [], nm = i => mem[i] ? esc(mem[i].name) : '?';
+    let h = '<ol>' + mem.slice(0, 4).map(x => '<li>' + esc(x.name) + (state.settings.useTTR && x.ttr != null ? ' <span class="ttrv">(' + x.ttr + ')</span>' : '') + '</li>').join('') + '</ol>';
+    if (mem[4]) h += '<div class="mtdo">nur Doppel: ' + nm(4) + '</div>';
+    if (p.dbl) h += '<div class="mtrow"><b>Doppel 1:</b> ' + nm(p.dbl[0][0]) + ' / ' + nm(p.dbl[0][1]) + '<br><b>Doppel 2:</b> ' + nm(p.dbl[1][0]) + ' / ' + nm(p.dbl[1][1]) + '</div>';
+    return h;
+  }
+  function renderMT() {
+    const box = $('mtBox');
+    if (state.started && isMT()) {
+      box.classList.remove('hidden');
+      box.innerHTML = '<label>Mannschaften &amp; Aufstellungen (' + (state.settings.msys === 'bs' ? 'Braunschweiger System' : 'Bundessystem') + ')</label><div class="mtgrid">' +
+        state.players.map(p => '<div class="mtcard"><h4>' + esc(p.name) + '</h4>' + lineupHtml(p) + '</div>').join('') + '</div>';
+      return;
+    }
+    const show = !state.started && state.listDone && mtNow() && (state.draft || []).length >= 8 && mtCount(state.draft.length) > 0;
+    box.classList.toggle('hidden', !show);
+    if (!show) { box.innerHTML = ''; return; }
+    const T = mtTeams(), how = $('tTdraw').value, k = T.length, map = mtMap();
+    let h = '';
+    if (how === 'manual') {
+      h += '<label>Spieler den Mannschaften zuordnen (je Mannschaft 4 Spieler, optional ein 5. für das Doppel)</label><table class="mtman"><tbody>';
+      state.draft.forEach((r, i) => {
+        let o = ''; T.forEach(tm => { o += '<option value="' + tm.t + '"' + (map[i] === tm.t ? ' selected' : '') + '>' + esc(tm.name) + '</option>'; });
+        h += '<tr><td class="hint">' + (i + 1) + '.</td><td>' + mtLbl(i) + '</td><td><select class="mtsel" data-i="' + i + '" aria-label="Mannschaft für ' + esc(r.name) + '">' + o + '</select></td></tr>';
+      });
+      h += '</tbody></table><div class="gcount">Spieler je Mannschaft – ' + T.map(tm => (tm.ok ? '' : '⚠ ') + esc(tm.name) + ': ' + tm.idx.length).join(' · ') + '</div>';
+    } else if (how === 'random') {
+      h += '<button type="button" class="btn sec small" id="mtReroll">\uD83C\uDFB2 Mannschaften neu auslosen</button>';
+    }
+    h += '<label style="margin-top:10px">Aufstellung je Mannschaft – Einzel nach Setzliste, Doppel frei wählbar</label><div class="mtgrid">';
+    T.forEach(tm => {
+      h += '<div class="mtcard' + (tm.ok ? '' : ' bad') + '"><input type="text" class="mtname" data-t="' + tm.t + '" value="' + esc(tm.name) + '" aria-label="Name ' + esc(tm.name) + '" maxlength="40">';
+      if (!tm.ok) { h += '<div class="status-err">⚠ ' + tm.idx.length + ' Spieler – bitte 4 oder 5 zuordnen.</div></div>'; return; }
+      h += '<ol>' + tm.sing.map(i => '<li>' + mtLbl(i) + '</li>').join('') + '</ol>';
+      if (tm.x != null) {
+        h += '<div class="mtrow"><label>Nur Doppel (5. Spieler)</label><select class="mtx" data-t="' + tm.t + '">' +
+          tm.idx.map(i => '<option value="' + i + '"' + (i === tm.x ? ' selected' : '') + '>' + esc(state.draft[i].name) + '</option>').join('') + '</select></div>';
+      }
+      h += '<div class="mtrow"><label>Doppel 1 / Doppel 2</label><select class="mtd" data-t="' + tm.t + '">' +
+        tm.dopts.map((o, j) => '<option value="' + j + '"' + (j === tm.d ? ' selected' : '') + '>' + esc(mtOptTxt(o, tm.sing, tm.x)) + '</option>').join('') + '</select>';
+      if (tm.x != null) { const o = tm.dopts[tm.d], used = o[0].concat(o[1]), out = tm.sing.find(i => used.indexOf(i) < 0); if (out != null) h += '<div class="mtdo">spielt kein Doppel: ' + esc(nmD(out)) + '</div>'; }
+      h += '</div></div>';
+    });
+    box.innerHTML = h + '</div>';
+  }
+  $('mtBox').addEventListener('change', e => {
+    if (state.started) return;
+    const el = e.target, c = mtCfg(), keys = gkeys(state.draft);
+    if (el.classList.contains('mtsel')) {
+      const map = mtMap(); keys.forEach((x, i) => { c.man[x] = map[i]; });
+      c.man[keys[+el.dataset.i]] = +el.value;
+    } else if (el.classList.contains('mtx')) {
+      const t = +el.dataset.t; c.cfg[t] = { x: keys[+el.value], d: 0 };
+    } else if (el.classList.contains('mtd')) {
+      const t = +el.dataset.t, cur = mtTeams()[t]; c.cfg[t] = { x: cur && cur.x != null ? keys[cur.x] : null, d: +el.value };
+    } else if (el.classList.contains('mtname')) {
+      c.names[+el.dataset.t] = el.value.trim();
+    } else return;
+    save(); renderMT(); updateTeamHint();
+  });
+  $('mtBox').addEventListener('input', e => {
+    if (state.started || !e.target.classList.contains('mtname')) return;
+    mtCfg().names[+e.target.dataset.t] = e.target.value.trim(); save();
+  });
+  $('mtBox').addEventListener('click', e => {
+    if (state.started || !e.target.closest('#mtReroll')) return;
+    const c = mtCfg(); c.rnd = null; c.cfg = {}; mtMap(); save(); renderMT();
+  });
+
   /* ---------- Einstellungen ---------- */
   function renderSetup() {
     const locked = listLocked();
@@ -1519,11 +1735,12 @@ const Core = (() => {
     $('tGroups').value = String(state.settings.groups || 2);
     $('tAdv').value = String(state.settings.adv || 2);
     $('tGdraw').value = state.settings.gdraw || 'snake';
-    $('tKind').value = state.settings.teams ? 'team' : 'single';
+    $('tKind').value = state.settings.teams ? (+state.settings.tsize === 4 ? 'mteam' : 'team') : 'single';
+    $('tMsys').value = state.settings.msys === 'bs' ? 'bs' : 'bund';
     $('tTdraw').value = state.settings.tdraw || 'balanced';
     $('tTfmt').value = String(state.settings.tfmt || 2);
     $('tTpair').value = state.settings.tpair || 'strong';
-    ['tName', 'tRounds', 'tSets', 'tFirst', 'tMode', 'tDraw', 'tThird', 'tGroups', 'tAdv', 'tGdraw', 'tKind', 'tTdraw', 'tTfmt', 'tTpair'].forEach(id => { $(id).disabled = state.started; });
+    ['tName', 'tRounds', 'tSets', 'tFirst', 'tMode', 'tDraw', 'tThird', 'tGroups', 'tAdv', 'tGdraw', 'tKind', 'tTdraw', 'tTfmt', 'tTpair', 'tMsys'].forEach(id => { $(id).disabled = state.started; });
     $('tSetsKO').disabled = state.started && !koSetsOpen();
     $('tSetsFin').disabled = state.started && !finSetsOpen();
     applyModeUI();
@@ -1557,7 +1774,7 @@ const Core = (() => {
       round.forEach(m => {
         if (m.b === null || begun(m)) return;
         const want = ri === R - 1 && !m.p3 ? Core.finStw(state) : Core.koStw(state);
-        if (stw(m) !== want) { m.stw = want; if (m.sub) m.sub = Core.teamSubs(state, want); else m.raw = Array(2 * want - 1).fill(''); m.result = null; ch++; }
+        if (stw(m) !== want) { m.stw = want; if (m.sub) m.sub = Core.teamSubs(state, want, m); else m.raw = Array(2 * want - 1).fill(''); m.result = null; ch++; }
       });
     });
     return ch;
@@ -1575,7 +1792,7 @@ const Core = (() => {
     } else { save(); clearMsg($('setupMsg')); }
     updateSetsHint(); updateDurHint();
   }));
-  ['tSets', 'tFirst', 'tMode', 'tDraw', 'tThird', 'tGroups', 'tAdv', 'tGdraw', 'tKind', 'tTdraw', 'tTfmt', 'tTpair'].forEach(id => $(id).addEventListener('change', () => {
+  ['tSets', 'tFirst', 'tMode', 'tDraw', 'tThird', 'tGroups', 'tAdv', 'tGdraw', 'tKind', 'tTdraw', 'tTfmt', 'tTpair', 'tMsys'].forEach(id => $(id).addEventListener('change', () => {
     if (state.started) return;
     if (id === 'tMode' && $('tMode').value === 'group' && state.settings.mode !== 'group') {   // Vorschlag: Gruppe Best of 3, KO Best of 5
       $('tSets').value = '2'; $('tSetsKO').value = '3';
@@ -1590,7 +1807,9 @@ const Core = (() => {
     state.settings.groups = parseInt($('tGroups').value, 10);
     state.settings.adv = parseInt($('tAdv').value, 10);
     state.settings.gdraw = $('tGdraw').value;
-    state.settings.teams = $('tKind').value === 'team';
+    state.settings.teams = $('tKind').value !== 'single';
+    state.settings.tsize = $('tKind').value === 'mteam' ? 4 : 2;
+    state.settings.msys = $('tMsys').value;
     state.settings.tdraw = $('tTdraw').value;
     state.settings.tfmt = parseInt($('tTfmt').value, 10);
     state.settings.tpair = $('tTpair').value;
@@ -1610,8 +1829,18 @@ const Core = (() => {
   function doStart() {
     const entries = state.draft, withTTR = !!state.settings.useTTR;
     state.name = $('tName').value.trim();
-    const teams = $('tKind').value === 'team', tman = state.settings.tman || {};
-    if (teams) {
+    const kind = $('tKind').value, teams = kind !== 'single', mteam = kind === 'mteam', tman = state.settings.tman || {}, mt = state.settings.mt || null;
+    if (mteam) {
+      const T = mtTeams(), ttr = j => +entries[j].ttr || 0;
+      const list = T.map(tm => {
+        const memIdx = tm.sing.concat(tm.x != null ? [tm.x] : []), pos = j => memIdx.indexOf(j), o = tm.dopts[tm.d];
+        const mem = memIdx.map(j => ({ name: entries[j].name, ttr: withTTR ? +entries[j].ttr : null }));
+        return { name: tm.name, ttr: withTTR ? Math.round(tm.sing.reduce((t, j) => t + ttr(j), 0) / 4) : null, members: mem,
+          dbl: [o[0].map(pos), o[1].map(pos)], str: withTTR ? -tm.sing.reduce((t, j) => t + ttr(j), 0) : tm.sing.reduce((t, j) => t + j, 0), t: tm.t };
+      });
+      list.sort((x, y) => x.str - y.str || x.t - y.t);
+      state.players = list.map((p, i) => ({ id: i + 1, name: p.name, ttr: p.ttr, members: p.members, dbl: p.dbl }));
+    } else if (teams) {
       const groups = buildTeams(entries.length, $('tTdraw').value);
       const strength = g => withTTR ? -g.reduce((t, i) => t + (+entries[i].ttr || 0), 0) : g.reduce((t, i) => t + i, 0);
       groups.sort((x, y) => strength(x) - strength(y) || x[0] - y[0]);
@@ -1627,7 +1856,7 @@ const Core = (() => {
       setsKO: mode === 'group' ? parseInt($('tSetsKO').value, 10) : parseInt($('tSets').value, 10), setsFinal: (mode === 'swiss' || mode === 'rr') ? 0 : (parseInt($('tSetsFin').value, 10) || 0),
       tieMode: $('tTie').value, firstRound: $('tFirst').value, draw: $('tDraw').value, third: $('tThird').value === '1', tables: readTables(),
       groups: parseInt($('tGroups').value, 10), adv: parseInt($('tAdv').value, 10), gdraw: $('tGdraw').value, gman,
-      teams, tdraw: $('tTdraw').value, tfmt: parseInt($('tTfmt').value, 10), tpair: $('tTpair').value, tman };
+      teams, tsize: mteam ? 4 : 2, msys: $('tMsys').value, mt, tdraw: $('tTdraw').value, tfmt: parseInt($('tTfmt').value, 10), tpair: $('tTpair').value, tman };
     if (mode === 'group') {
       const G = state.settings.groups, ga = manMap || Core.groupAssign(state);
       state.players.forEach((p, i) => { p.group = ga[i]; });
@@ -1652,6 +1881,12 @@ const Core = (() => {
   $('btnStart').addEventListener('click', () => {
     const msg = $('setupMsg'); clearMsg(msg);
     if (!state.listDone) return showMsg(msg, 'Bitte zuerst die Teilnehmereingabe abschließen.', 'err');
+    if ($('tKind').value === 'mteam') {
+      const np = state.draft.length;
+      if (!mtCount(np)) return showMsg(msg, np + ' Teilnehmer: Für Mannschaften (je 4 Einzelspieler, optional ein 5. Spieler fürs Doppel) sind 8–10, 12–15 oder ab 16 Teilnehmer nötig.', 'err');
+      const bad = mtTeams().find(t => !t.ok);
+      if (bad) return showMsg(msg, bad.name + ' hat ' + bad.idx.length + ' Spieler. Jede Mannschaft braucht 4 Spieler (optional einen 5. für das Doppel). Bitte die Einteilung anpassen.', 'err');
+    }
     if ($('tKind').value === 'team') {
       const np = state.draft.length;
       if (np % 2) return showMsg(msg, np + ' Teilnehmer: Für 2er-Teams wird eine gerade Teilnehmerzahl benötigt. Bitte einen Spieler ergänzen oder streichen.', 'err');
@@ -1661,7 +1896,8 @@ const Core = (() => {
         for (let t = 0; t < np / 2; t++) if (map.filter(x => x === t).length !== 2) return showMsg(msg, 'Team ' + (t + 1) + ' hat nicht genau 2 Spieler. Bitte die Teameinteilung anpassen.', 'err');
       }
     }
-    const units = $('tKind').value === 'team' ? state.draft.length / 2 : state.draft.length, uLbl = $('tKind').value === 'team' ? ' Teams' : ' Teilnehmer', uDat = $('tKind').value === 'team' ? ' Teams' : ' Teilnehmern';
+    const kd = $('tKind').value, units = kd === 'mteam' ? mtCount(state.draft.length) : kd === 'team' ? state.draft.length / 2 : state.draft.length;
+    const uLbl = kd === 'mteam' ? ' Mannschaften' : kd === 'team' ? ' Teams' : ' Teilnehmer', uDat = kd === 'mteam' ? ' Mannschaften' : kd === 'team' ? ' Teams' : ' Teilnehmern';
     if ($('tMode').value === 'ko') return doStart();
     if ($('tMode').value === 'rr') {
       const n = units;
@@ -1760,17 +1996,18 @@ const Core = (() => {
     let rows = '', ne = 0;
     m.sub.forEach(g => {
       if (g.k === 'E') ne++;
-      rows += '<tr><td class="gm"><b>' + (g.k === 'D' ? 'Doppel' : 'Einzel ' + ne) + '</b>' + esc(memNames(m.a, g.a)) + ' – ' + esc(memNames(m.b, g.b)) + '</td>';
+      rows += '<tr><td class="gm"><b>' + esc(subLbl(g, ne)) + '</b>' + esc(memNames(m.a, g.a)) + ' – ' + esc(memNames(m.b, g.b)) + '</td>';
       for (let k = 0; k < n; k++) rows += '<td class="sc">:</td>';
       rows += '<td class="sc">:</td></tr>';
     });
     rows += '<tr class="tot"><td class="gm" colspan="' + (n + 1) + '" style="text-align:right">Begegnung gesamt (Spiele)</td><td class="sc">:</td></tr>';
-    const th = m.sub.length > 3 ? 13 : 17;
-    return '<div class="slip tslip" style="--th:' + th + 'mm">' +
+    const big = m.sub.length > 5, th = big ? 19 : m.sub.length > 3 ? 13 : 17;
+    return '<div class="slip tslip' + (big ? ' mslip' : '') + '" style="--th:' + th + 'mm">' +
       '<div class="stop"><div class="stisch">Tisch ' + (tableNo != null ? tableNo : '____') + '</div>' +
       '<div class="smid">' + SLIP_BALL + 'Let´s SPIN with PASSION</div>' +
       '<div class="srunde">' + esc(m.p3 ? 'Platz 3' : roundName(ri)) + '<small>Best of ' + n + ' je Spiel</small></div></div>' +
       '<div class="tvs">' + esc(nameOf(m.a)) + '<span>vs</span>' + esc(nameOf(m.b)) + '</div>' +
+      (big ? '<div class="tline">' + (state.settings.msys === 'bs' ? 'Braunschweiger System' : 'Bundessystem') + ' · alle 10 Spiele werden gespielt</div>' : '') +
       '<table><colgroup>' + cols + '</colgroup><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div>';
   }
 
@@ -1785,7 +2022,7 @@ const Core = (() => {
     const games = sel.map(m => m.sub ? teamSlipHtml(ri, m, tableOf(ri, m)) : slipHtml(ri, m, tableOf(ri, m)));
     if (cur) { sel.forEach(m => { if (m.table != null) m.printed = true; }); save(); renderHall(); }
     let html = '';
-    const per = isTeam() ? 2 : 4;
+    const per = isMT() ? 1 : isTeam() ? 2 : 4;
     for (let i = 0; i < games.length; i += per) html += '<div class="slip-page">' + games.slice(i, i + per).join('') + '</div>';
     $('slips').innerHTML = html;
     hideKeypad();
@@ -1935,9 +2172,14 @@ const Core = (() => {
 
   function statusHtml(m, sub) {
     if (m.sub && !sub) {
-      if (m.locked && m.result) return '<span class="status-ok">✔ Begegnung entschieden – Sieger: ' + esc(nameOf(m.result.sa > m.result.sb ? m.a : m.b)) + '</span>';
-      const d = m.sub.filter(g => g.locked && g.result).length;
-      return '<span class="status-open">' + (d ? d + ' von ' + m.sub.length + ' Spielen gespeichert' : 'offen') + '</span>';
+      if (m.locked && m.result) {
+        const w = Core.wside(m.result);
+        if (!w) return '<span class="status-ok">✔ Begegnung beendet – Unentschieden ' + m.result.sa + ':' + m.result.sb + '</span>';
+        return '<span class="status-ok">✔ Begegnung entschieden – Sieger: ' + esc(nameOf(w > 0 ? m.a : m.b)) + (m.result.tb ? ' (' + (m.sub.some(g => g.x && g.locked) ? 'Entscheidungsspiel' : m.result.ssa !== m.result.ssb ? 'Sätze ' + m.result.ssa + ':' + m.result.ssb : 'Bälle') + ')' : '') + '</span>';
+      }
+      const base = m.sub.filter(g => !g.x), d = base.filter(g => g.locked && g.result).length, xg = m.sub.find(g => g.x);
+      if (xg && d === base.length) return '<span class="status-open">Gleichstand nach Spielen, Sätzen und Bällen – Entscheidungsspiel offen</span>';
+      return '<span class="status-open">' + (d ? d + ' von ' + base.length + ' Spielen gespeichert' : 'offen') + '</span>';
     }
     if (sub) m = sub;
     const ev = Core.evalMatch(m.raw, Core.matchStw(m));
@@ -1964,8 +2206,8 @@ const Core = (() => {
     return h + '</div>';
   }
   function teamMatchHtml(ri, mi) {
-    const m = state.rounds[ri][mi], r = Core.teamResult(m), done = m.locked && m.result;
-    const wa = done && m.result.sa > m.result.sb, wb = done && m.result.sb > m.result.sa;
+    const m = state.rounds[ri][mi], r = Core.teamResult(m), done = m.locked && m.result, ws = done ? Core.wside(m.result) : 0;
+    const wa = ws > 0, wb = ws < 0;
     let h = '<div class="match team' + (m.locked ? ' locked' : ' editing') + '" id="mc-' + ri + '-' + mi + '">' +
       '<div class="mhead">' + (m.p3 ? '<span class="rlabel">Spiel um Platz 3</span>' : '') + tableBadge(ri, m, mi) +
       '<span class="pname' + (wa ? ' win' : '') + '">' + labelOf(m.a) + '</span><span>–</span>' +
@@ -1976,7 +2218,7 @@ const Core = (() => {
     m.sub.forEach((g, gi) => {
       if (g.k === 'E') ne++;
       const gd = g.locked && g.result, ga = gd && g.result.sa > g.result.sb, gb = gd && !ga, ev = Core.evalMatch(g.raw, Core.matchStw(g));
-      h += '<div class="tg" id="tg-' + gKey(ri, mi, gi) + '"><div class="tg-h"><span class="tg-k' + (g.k === 'D' ? ' d' : '') + '">' + (g.k === 'D' ? 'Doppel' : 'Einzel ' + ne) + '</span>' +
+      h += '<div class="tg" id="tg-' + gKey(ri, mi, gi) + '"><div class="tg-h"><span class="tg-k' + (g.x ? ' x' : g.k === 'D' ? ' d' : '') + '">' + esc(subLbl(g, ne)) + '</span>' +
         '<span class="pname' + (ga ? ' win' : '') + '">' + esc(memNames(m.a, g.a)) + '</span><span>–</span>' +
         '<span class="pname' + (gb ? ' win' : '') + '">' + esc(memNames(m.b, g.b)) + '</span>' +
         '<span class="tg-r">' + (ev.sets.length ? ev.sa + ':' + ev.sb : '') + '</span></div>' +
@@ -2203,9 +2445,21 @@ const Core = (() => {
     const m = state.rounds[ri][mi], g = m.sub[gi];
     for (let i = ev.sets.length; i < g.raw.length; i++) g.raw[i] = '';
     g.result = { sa: ev.sa, sb: ev.sb, sets: ev.sets }; g.locked = true;
-    if (m.sub.every(x => x.locked && x.result)) {
-      const r = Core.teamResult(m);
-      return Object.assign({ done: true }, finishMatch(ri, mi, { team: r, sets: [] }));
+    const base = m.sub.filter(x => !x.x);
+    if (base.every(x => x.locked && x.result)) {
+      const ko = hasKO(), xi = m.sub.findIndex(x => x.x);
+      if (ko) {
+        const r0 = Core.teamResult({ sub: base }, true);
+        if (!r0.w && xi < 0) {           // K.-o.: Spiele, Sätze und Bälle gleich → Entscheidungsspiel
+          m.sub.push(Core.teamDecider(Core.matchStw(g)));
+          m.locked = false; m.result = null; save(); rerenderMatch(ri, mi);
+          showMsg($('roundMsg'), nameOf(m.a) + ' – ' + nameOf(m.b) + ': Gleichstand nach Spielen, Sätzen und Bällen. Das Entscheidungsspiel (Spieler 1 gegen Spieler 1) wurde ergänzt.', 'ok');
+          return { done: false };
+        }
+        if (r0.w && xi >= 0) m.sub.splice(xi, 1);   // Entscheidungsspiel nicht mehr nötig
+      }
+      const r = Core.teamResult(m, ko);
+      if (r.w || !ko) return Object.assign({ done: true }, finishMatch(ri, mi, { team: r, sets: [] }));
     }
     m.locked = false; m.result = null; save(); rerenderMatch(ri, mi);
     return { done: false };
@@ -2252,9 +2506,9 @@ const Core = (() => {
       if (ri < state.rounds.length - 1) {          // Ergebnis nachträglich geändert: Sieger/Verlierer weiterreichen
         const next = state.rounds[ri + 1], slot = mi % 2 ? 'b' : 'a';
         const tgt = next[Math.floor(mi / 2)];
-        if (tgt && !tgt.p3) tgt[slot] = Core.winnerOf(m);
+        if (tgt && !tgt.p3) { tgt[slot] = Core.winnerOf(m); if (tgt.sub) tgt.sub = Core.teamSubs(state, stw(tgt), tgt); }
         const p3 = next.find(x => x.p3);
-        if (p3) p3[slot] = Core.loserOf(m);
+        if (p3) { p3[slot] = Core.loserOf(m); if (p3.sub) p3.sub = Core.teamSubs(state, stw(p3), p3); }
         structural = true;
       } else if (roundComplete(state.rounds[ri]) && state.rounds.length < state.settings.rounds) {
         const nr = Core.koNext(state);
@@ -2510,17 +2764,17 @@ const Core = (() => {
     const done = state.rounds.filter(roundComplete).length;
     const finished = n === total && roundComplete(state.rounds[n - 1]);
     $('tableTitle').textContent = (finished ? '🏆 Endstand' : 'Zwischenstand nach ' + done + ' von ' + total + ' Runden') + (state.name ? ' – ' + state.name : '');
-    const tt = !!state.settings.useTTR, tm = isTeam(), rr = isRR(), fl = !rr || state.players.length % 2 === 1, nb = rr || tm;
+    const tt = !!state.settings.useTTR, tm = isTeam(), mt = isMT(), rr = isRR(), fl = !rr || state.players.length % 2 === 1, nb = rr || tm;
     const sign = v => (v > 0 ? '+' : '') + v;
     let h = '<thead><tr><th class="num">Platz</th><th>Name</th>' + (tt ? '<th class="num">TTR</th>' : '') +
-      '<th class="num">' + (tm ? 'Begegn.' : 'Spiele') + '</th><th class="num">Siege</th><th class="num">Niederl.</th>' +
+      '<th class="num">' + (tm ? 'Begegn.' : 'Spiele') + '</th>' + (mt ? '<th class="num">Punkte</th>' : '') + '<th class="num">Siege</th>' + (mt ? '<th class="num">Unent.</th>' : '') + '<th class="num">Niederl.</th>' +
       (fl ? '<th class="num">Freilos</th>' : '') + (nb ? '' : '<th class="num">Buchholz</th><th class="num">Fein-BH</th>') +
       (tm ? '<th class="num">Spiele</th><th class="num">Spieldiff.</th>' : '') + '<th class="num">Sätze</th><th class="num">Satzdiff.</th>' +
       '<th class="num">Bälle</th><th class="num">Balldiff.</th></tr></thead><tbody>';
     Core.ranking(state).forEach(s => {
       h += '<tr class="' + (s.rank === 1 && finished ? 'rank1' : '') + '"><td class="num"><b>' + s.rank + '.</b></td><td>' + esc(s.name) + '</td>' +
         (tt ? '<td class="num">' + (s.ttr != null ? s.ttr : '') + '</td>' : '') +
-        '<td class="num">' + s.played + '</td><td class="num"><b>' + s.wins + '</b></td><td class="num">' + s.losses + '</td>' +
+        '<td class="num">' + s.played + '</td>' + (mt ? '<td class="num"><b>' + s.points + ':' + s.pointsL + '</b></td><td class="num">' + s.wins + '</td><td class="num">' + s.draws + '</td>' : '<td class="num"><b>' + s.wins + '</b></td>') + '<td class="num">' + s.losses + '</td>' +
         (fl ? '<td class="num">' + s.byes + '</td>' : '') + (nb ? '' : '<td class="num">' + s.bhz + '</td><td class="num">' + s.fbhz + '</td>') +
         (tm ? '<td class="num">' + s.gamesW + ':' + s.gamesL + '</td><td class="num">' + sign(s.gameDiff) + '</td>' : '') +
         '<td class="num">' + s.setsW + ':' + s.setsL + '</td><td class="num">' + sign(s.setDiff) + '</td>' +
@@ -2529,6 +2783,7 @@ const Core = (() => {
     $('rankTable').innerHTML = h + '</tbody>';
     const labels = { points: 'Siege', bhz: 'Buchholz', fbhz: 'Feinbuchholz', setDiff: 'Satzdifferenz', ballDiff: 'Balldifferenz' };
     const keys = Core.CRITERIA[state.settings.tieMode] || Core.CRITERIA.bhz;
+    if (mt) { $('legend').textContent = 'Wertung: Punkte (Sieg 2:0, Unentschieden 1:1, Niederlage 0:2) → ' + (rr ? 'direkter Vergleich (Punkte, Spiele, Bälle) → Spieldifferenz' : 'Spieldifferenz') + ' → Satzdifferenz → Balldifferenz → ' + (rr ? '' : 'direkter Vergleich → ') + 'Setzliste' + (tt ? ' (TTR)' : ''); return; }
     if (tm && !rr) { $('legend').textContent = 'Wertung: Begegnungssiege → Spieldifferenz → Satzdifferenz → Balldifferenz → direkter Vergleich → Setzliste' + (tt ? ' (TTR)' : ''); return; }
     if (rr) { $('legend').textContent = 'Wertung: ' + (tm ? 'Begegnungssiege → direkter Vergleich (Siege, Spiele, Bälle) → Spieldifferenz → ' : 'Siege → direkter Vergleich der punktgleichen Spieler (Siege, Sätze, Bälle) → ') + 'Satzdifferenz → Balldifferenz → Setzliste' + (tt ? ' (TTR)' : ''); return; }
     $('legend').textContent = 'Wertung: ' + keys.map(k => labels[k]).join(' → ') + ' → direkter Vergleich → Setzliste' + (tt ? ' (TTR)' : '');
@@ -2565,16 +2820,16 @@ const Core = (() => {
     idxs.forEach(mi => {
       const m = round[mi];
       if (m.b === null) { h += '<tr><td class="c">–</td><td class="w">' + esc(nameOf(m.a)) + '</td><td><i>Freilos</i></td><td></td><td class="c"></td></tr>'; return; }
-      const done = !!(m.result && m.locked), wa = done && m.result.sa > m.result.sb, wb = done && !wa, t = tableOf(ri, m);
+      const done = !!(m.result && m.locked), ws = done ? Core.wside(m.result) : 0, wa = ws > 0, wb = ws < 0, t = tableOf(ri, m);
       h += '<tr><td class="c">' + (t != null ? t : '') + '</td><td' + (wa ? ' class="w"' : '') + '>' + esc(nameOf(m.a)) + '</td>' +
         '<td' + (wb ? ' class="w"' : '') + '>' + esc(nameOf(m.b)) + (m.p3 ? ' <i>(Spiel um Platz 3)</i>' : '') + '</td>' +
-        '<td>' + (m.sub ? '' : esc(setsTxt(m))) + '</td><td class="c">' + (done ? '<b>' + m.result.sa + ':' + m.result.sb + '</b>' : '<span style="color:#6b7280">' + openTxt(ri, m) + '</span>') + '</td></tr>';
+        '<td>' + (m.sub ? '' : esc(setsTxt(m))) + '</td><td class="c">' + (done ? '<b>' + m.result.sa + ':' + m.result.sb + '</b>' + (m.sub && !ws ? '<br><small>unentsch.</small>' : '') : '<span style="color:#6b7280">' + openTxt(ri, m) + '</span>') + '</td></tr>';
       if (m.sub) {
         let ne = 0;
         m.sub.forEach(g => {
           if (g.k === 'E') ne++;
           const gd = !!(g.result && g.locked);
-          h += '<tr style="font-size:.88em;color:#374151"><td class="c" style="color:#6b7280">' + (g.k === 'D' ? 'D' : 'E' + ne) + '</td><td>' + esc(memNames(m.a, g.a)) + '</td><td>' + esc(memNames(m.b, g.b)) + '</td>' +
+          h += '<tr style="font-size:.88em;color:#374151"><td class="c" style="color:#6b7280">' + esc(subShort(g, ne)) + '</td><td>' + esc(memNames(m.a, g.a)) + '</td><td>' + esc(memNames(m.b, g.b)) + '</td>' +
             '<td>' + esc(setsTxt(g)) + '</td><td class="c">' + (gd ? g.result.sa + ':' + g.result.sb : '') + '</td></tr>';
         });
       }
@@ -2656,7 +2911,7 @@ const Core = (() => {
   function printReport() {
     if (!state.started) return;
     const fin = finishedNow();
-    const info = '<div class="pd-info"><b>Modus:</b> ' + esc(modeTxt()) + (isTeam() ? ' &nbsp;·&nbsp; <b>2er-Teams:</b> Doppel + ' + state.settings.tfmt + ' Einzel' : '') + ' &nbsp;·&nbsp; <b>' + (isTeam() ? 'Teams' : 'Teilnehmer') + ':</b> ' + state.players.length +
+    const info = '<div class="pd-info"><b>Modus:</b> ' + esc(modeTxt()) + (isMT() ? ' &nbsp;·&nbsp; <b>Mannschaften:</b> ' + (state.settings.msys === 'bs' ? 'Braunschweiger System' : 'Bundessystem') + ', 2 Doppel + 8 Einzel' : isTeam() ? ' &nbsp;·&nbsp; <b>2er-Teams:</b> Doppel + ' + state.settings.tfmt + ' Einzel' : '') + ' &nbsp;·&nbsp; <b>' + (isMT() ? 'Mannschaften' : isTeam() ? 'Teams' : 'Teilnehmer') + ':</b> ' + state.players.length +
       ' &nbsp;·&nbsp; <b>Gewinnsätze:</b> ' + esc(setsInfo()) + (limitT() ? ' &nbsp;·&nbsp; <b>Tische:</b> ' + limitT() : '') + '</div>';
     const pod = podiumHtml();
     const r = rankPart('port', pod ? 190 : 215);
@@ -2664,6 +2919,7 @@ const Core = (() => {
       (r ? '<h2>' + (fin ? 'Endrangliste' : 'Aktueller Stand') + '</h2>' + r.html : '<h2>Gruppentabellen</h2>' + groupsPart()) + '</div>';
     if (isGroup() && r) h += '<div class="pd-sec pd-land">' + pdHead('Gruppentabellen') + groupsPart() + '</div>';
     if (hasKO()) h += '<div class="pd-sec pd-land' + smallB() + '">' + pdHead('Turnierbaum') + bracketPart() + '</div>';
+    if (isMT()) h += '<div class="pd-sec pd-port">' + pdHead('Mannschaften & Aufstellungen') + '<div class="mtgrid">' + state.players.map(p => '<div class="mtcard"><h4>' + esc(p.name) + '</h4>' + lineupHtml(p) + '</div>').join('') + '</div></div>';
     let all = '';
     state.rounds.forEach((rd, ri) => { all += '<div class="pd-block"><h2>' + esc(roundSub(ri)) + '</h2>' + roundTableHtml(ri) + '</div>'; });
     h += '<div class="pd-sec pd-port">' + pdHead('Alle Spiele und Ergebnisse') + all + '</div>';
