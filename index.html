@@ -1626,6 +1626,7 @@ const Core = (() => {
     const p = Core.parseSet(raw);
     if (p.empty) return '';
     if (p.error) return '?';
+    if (/^\s*\d{1,2}:\d{1,2}\s*$/.test(String(raw))) return '';
     return p.score[0] + ':' + p.score[1];
   }
   function previewClass(raw) {
@@ -1798,6 +1799,7 @@ const Core = (() => {
       m.locked = false; save(); rerenderMatch(ri, mi);
       focusField(ri, mi, 0);
     } else {
+      m.raw = m.raw.map(v => { const q = Core.parseSet(v); return q.score ? q.score[0] + ':' + q.score[1] : v; });
       const ev = Core.evalMatch(m.raw, stw(m));
       if (!ev.decided) {
         $('st-' + ri + '-' + mi).innerHTML = '<span class="status-err">⚠ ' + esc(ev.error || ('Spiel noch nicht entschieden – ' + stw(m) + ' Gewinnsatz/-sätze nötig (Best of ' + (2 * stw(m) - 1) + ')')) + '</span>';
@@ -1890,8 +1892,9 @@ const Core = (() => {
 
   function commit(inp) {
     const ri = +inp.dataset.r, mi = +inp.dataset.m, si = +inp.dataset.s, m = state.rounds[ri][mi];
+    let p = Core.parseSet(inp.value);
+    if (p.score) { inp.value = p.score[0] + ':' + p.score[1]; storeValue(inp); }
     m.raw[si] = inp.value;
-    const p = Core.parseSet(inp.value);
     const st = $('st-' + ri + '-' + mi);
     if (p.empty) { st.innerHTML = '<span class="status-err">⚠ Bitte zuerst ein Ergebnis für Satz ' + (si + 1) + ' eingeben</span>'; return; }
     if (p.error) { inp.classList.add('bad'); st.innerHTML = '<span class="status-err">⚠ Satz ' + (si + 1) + ': ' + esc(p.error) + '</span>'; return; }
@@ -1932,7 +1935,7 @@ const Core = (() => {
   function updateKpInfo() {
     if (!activeInput) { $('kpInfo').textContent = ''; return; }
     const ri = +activeInput.dataset.r, mi = +activeInput.dataset.m, si = +activeInput.dataset.s, m = state.rounds[ri][mi];
-    const pv = previewHtml(activeInput.value);
+    const pv = previewHtml(activeInput.value) || (Core.parseSet(activeInput.value).score ? activeInput.value.trim() : '');
     $('kpInfo').textContent = 'Satz ' + (si + 1) + ':  ' + nameOf(m.a) + '  ' + (pv && pv !== '?' ? pv : '__:__') + '  ' + nameOf(m.b);
   }
   function pressKey(k) {
