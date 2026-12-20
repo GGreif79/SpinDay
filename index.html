@@ -91,7 +91,7 @@
   .setin:disabled { background:#eceff3; color:#1f2937; border-color:#e5e7eb; font-weight:700; opacity:1; -webkit-text-fill-color:#1f2937; }
   .setin.bad { border-color:var(--red); }
   .prev { font-size:.85rem; margin-top:3px; min-height:1.1em; color:var(--grey); }
-  .prev.a { color:var(--green); font-weight:600; } .prev.b { color:var(--red); font-weight:600; }
+  .prev.a { color:var(--green); font-weight:600; } body:not(.viewer-mode) .prev.full { visibility:hidden; } .prev.b { color:var(--red); font-weight:600; }
   .mfoot { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:8px; }
   .mfoot .btn { margin:0 0 0 auto; padding:8px 16px; }
   .status-ok { color:var(--green); font-weight:500; font-size:.82rem; }
@@ -1627,12 +1627,12 @@ const Core = (() => {
     const p = Core.parseSet(raw);
     if (p.empty) return '';
     if (p.error) return '?';
-    if (/^\s*\d{1,2}:\d{1,2}\s*$/.test(String(raw))) return '';
     return p.score[0] + ':' + p.score[1];
   }
   function previewClass(raw) {
     const p = Core.parseSet(raw);
-    return p.score ? (p.score[0] > p.score[1] ? 'prev a' : 'prev b') : 'prev';
+    const full = /^\s*\d{1,2}:\d{1,2}\s*$/.test(String(raw)) ? ' full' : '';
+    return (p.score ? (p.score[0] > p.score[1] ? 'prev a' : 'prev b') : 'prev') + full;
   }
 
   function statusHtml(m) {
