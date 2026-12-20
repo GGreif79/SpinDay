@@ -146,6 +146,17 @@
   .kgrid button.k-minus { background:#fecaca; font-weight:700; }
   .kgrid button.k-colon { background:#bfdbfe; font-weight:700; }
 
+  /* Mannschaft: Spielstand */
+  .mtb { border:2px solid var(--blue); border-radius:12px; padding:14px 12px; margin:6px 0 14px; text-align:center; }
+  .mtb .row { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; }
+  .mtb .tn { font-weight:800; font-size:1.15rem; color:var(--blue); overflow-wrap:anywhere; }
+  .mtb .tn.l { text-align:right; } .mtb .tn.r { text-align:left; }
+  .mtb .tn.win { color:#1e7b34; }
+  .mtb .sc { font-size:2.6rem; font-weight:900; line-height:1; white-space:nowrap; }
+  .mtb .sub { margin-top:8px; font-size:.9rem; color:#6b7280; }
+  .mtb .st { margin-top:6px; font-weight:700; }
+  table.mtt td.w { font-weight:700; color:#1e7b34; }
+  table.mtt td.sres { font-weight:700; font-size:1.05rem; }
   /* Rangliste */
   .tablewrap { overflow-x:auto; }
   table.rank { width:100%; border-collapse:collapse; font-size:.95rem; }
@@ -1202,7 +1213,18 @@ const Core = (() => {
   const subName = g => g.k === 'D' ? 'Doppel' : 'Einzel';
   const GL = Core.GL;
   const limitT = () => isMT() ? 0 : Math.max(0, parseInt(state.settings.tables, 10) || 0);
+  function navMT() {
+    const one = state.started ? mtSingle() : (mtNow() && mtE().teams.length === 2);
+    const b2 = document.querySelector('nav button[data-view="rounds"]'), b3 = document.querySelector('nav button[data-view="table"]');
+    if (!b2 || !b3) return;
+    const t2 = one ? '2. Spiele' : '2. Runden';
+    if (b2.textContent !== t2) b2.textContent = t2;
+    if (one && b3.textContent !== '3. Spielstand') b3.textContent = '3. Spielstand';
+    else if (!one && b3.textContent === '3. Spielstand') b3.textContent = '3. Rangliste';
+  }
+  const mtSingle = () => isMT() && state.started && +state.settings.rounds === 1;
   function roundName(ri) {
+    if (isMT()) return +state.settings.rounds === 1 ? 'Begegnung' : 'Spieltag ' + (ri + 1) + ' von ' + state.settings.rounds;
     if (isGroup()) return ri === 0 ? 'Gruppenphase' : Core.koRoundName(state.settings.koSize, ri - 1);
     return isKO() ? Core.koRoundName(state.settings.koSize || Core.koSize(state.players.length), ri) : 'Runde ' + (ri + 1) + (isRR() ? ' von ' + state.settings.rounds : '');
   }
@@ -1338,7 +1360,7 @@ const Core = (() => {
     const n = personCountNow();
     return teamNow() ? Math.floor(n / 2) : n;
   }
-  function updateTeamHint() {
+  function updateTeamHint() { navMT();
     const el = $('teamHint');
     if (!teamNow()) { el.className = 'rbar'; el.innerHTML = ''; return; }
     if (mtNow()) {
@@ -1451,6 +1473,7 @@ const Core = (() => {
     const nb = document.querySelector('nav button[data-view="table"]');
     const t = ko ? '3. Turnierbaum' : (grp ? '3. Gruppen & KO' : '3. Rangliste');
     if (nb.textContent !== t) nb.textContent = t;
+    navMT();
     updateKoHint(); updateTableHint(); updateGroupHint(); renderManual(); renderTManual(); updateTeamHint(); updateSetsHint(); updateDurHint();
   }
   /* ---------- Gewinnsätze-Hinweis & Zeitschätzung ---------- */
@@ -2335,6 +2358,14 @@ const Core = (() => {
     const cur = state.rounds[n - 1];
     const games = cur.filter(m => m.b !== null);
     const done = games.filter(m => m.result && m.locked).length;
+    if (mtSingle()) {
+      const m = cur[0], r = Core.teamResult(m), nd = m.sub.filter(g => !g.x && g.result && g.locked).length, nt = m.sub.filter(g => !g.x).length;
+      let t2 = 'Stand ' + r.sa + ':' + r.sb + ' – ' + nd + ' von ' + nt + ' Spielen gespeichert.';
+      if (m.result && m.locked) { const w = Core.wside(m.result); t2 += w ? ' \uD83C\uDFC6 Sieger: ' + nameOf(w > 0 ? m.a : m.b) : ' Unentschieden.'; }
+      $('roundProgress').textContent = t2;
+      $('btnNext').classList.add('hidden'); $('btnUndo').classList.add('hidden'); renderHall(); return;
+    }
+    $('btnNext').classList.remove('hidden'); $('btnUndo').classList.remove('hidden');
     let txt = (ko ? roundName(n - 1) : 'Runde ' + n + ' von ' + total) + ' – ' + done + ' von ' + games.length + (isTeam() ? ' Begegnungen entschieden.' : ' Spielen gespeichert.');
     if (n === total && roundComplete(cur)) {
       const c = champion();
@@ -2776,7 +2807,7 @@ const Core = (() => {
   }
   function updPrintBtns() {
     const st = state.started, grpOnly = st && isGroup() && state.rounds.length === 1;
-    const t1 = grpOnly ? '\uD83D\uDDA8 Gruppentabellen drucken' : '\uD83D\uDDA8 Rangliste drucken';
+    const t1 = mtSingle() ? '\uD83D\uDDA8 Spielstand drucken' : grpOnly ? '\uD83D\uDDA8 Gruppentabellen drucken' : '\uD83D\uDDA8 Rangliste drucken';
     if ($('btnPrintTable').textContent !== t1) $('btnPrintTable').textContent = t1;
     $('btnPrintTable').classList.toggle('hidden', !st);
     $('btnPrintBracket').classList.toggle('hidden', !(st && hasKO()));
@@ -2791,6 +2822,8 @@ const Core = (() => {
     updPrintBtns();
     if (state.started && isGroup()) return renderGroups();
     if (state.started && isKO()) return renderKO();
+    navMT();
+    if (mtSingle()) return renderMTBoard();
     if (!state.started) {
       $('tableTitle').textContent = 'Rangliste';
       $('rankTable').innerHTML = '<tr><td>Noch kein Turnier gestartet.</td></tr>';
@@ -2823,6 +2856,34 @@ const Core = (() => {
     if (tm && !rr) { $('legend').textContent = 'Wertung: Begegnungssiege → Spieldifferenz → Satzdifferenz → Balldifferenz → direkter Vergleich → Setzliste' + (tt ? ' (TTR)' : ''); return; }
     if (rr) { $('legend').textContent = 'Wertung: ' + (tm ? 'Begegnungssiege → direkter Vergleich (Siege, Spiele, Bälle) → Spieldifferenz → ' : 'Siege → direkter Vergleich der punktgleichen Spieler (Siege, Sätze, Bälle) → ') + 'Satzdifferenz → Balldifferenz → Setzliste' + (tt ? ' (TTR)' : ''); return; }
     $('legend').textContent = 'Wertung: ' + keys.map(k => labels[k]).join(' → ') + ' → direkter Vergleich → Setzliste' + (tt ? ' (TTR)' : '');
+  }
+  // Mannschaft (eine Begegnung): Spielstand oben, darunter alle Spiele
+  function mtBoardHtml(print) {
+    const m = state.rounds[0][0], r = Core.teamResult(m), done = !!(m.result && m.locked), w = done ? Core.wside(m.result) : 0;
+    let ba = 0, bb = 0, sa = 0, sb = 0;
+    m.sub.forEach(g => { if (g.x || !g.result || !g.locked) return; sa += g.result.sa; sb += g.result.sb; g.result.sets.forEach(([x, y]) => { ba += x; bb += y; }); });
+    const nd = m.sub.filter(g => !g.x && g.result && g.locked).length, nt = m.sub.filter(g => !g.x).length;
+    const st = done ? (w ? '\uD83C\uDFC6 Sieger: ' + esc(nameOf(w > 0 ? m.a : m.b)) : 'Unentschieden') : (nd ? 'läuft – ' + nd + ' von ' + nt + ' Spielen' : 'noch nicht begonnen');
+    let h = '<div class="mtb"><div class="row"><div class="tn l' + (w > 0 ? ' win' : '') + '">' + esc(nameOf(m.a)) + '</div><div class="sc">' + r.sa + ' : ' + r.sb + '</div><div class="tn r' + (w < 0 ? ' win' : '') + '">' + esc(nameOf(m.b)) + '</div></div>' +
+      '<div class="sub">Sätze ' + sa + ':' + sb + ' &nbsp;·&nbsp; Bälle ' + ba + ':' + bb + '</div><div class="st">' + st + '</div></div>';
+    h += '<table class="' + (print ? 'pd-t' : 'rank mtt') + '"><thead><tr><th>Spiel</th><th>' + esc(nameOf(m.a)) + '</th><th>' + esc(nameOf(m.b)) + '</th><th>Sätze</th><th class="num c">Ergebnis</th><th class="num c">Stand</th></tr></thead><tbody>';
+    let ne = 0, ca = 0, cb = 0;
+    m.sub.forEach(g => {
+      if (g.k === 'E' && !g.x) ne++;
+      if (g.x && !g.result && !done) return;
+      const gd = !!(g.result && g.locked), gw = gd ? Core.wside(g.result) : 0;
+      if (gd && !g.x) { if (gw > 0) ca++; else cb++; }
+      h += '<tr><td><b>' + esc(g.x ? 'Entsch.' : subShort(g, ne)) + '</b></td><td' + (gw > 0 ? ' class="w"' : '') + '>' + esc(memNames(m.a, g.a)) + '</td><td' + (gw < 0 ? ' class="w"' : '') + '>' + esc(memNames(m.b, g.b)) + '</td>' +
+        '<td>' + esc(setsTxt(g)) + '</td><td class="num c sres">' + (gd ? g.result.sa + ':' + g.result.sb : '<span style="color:#6b7280;font-weight:400">offen</span>') + '</td><td class="num c">' + (gd && !g.x ? ca + ':' + cb : '') + '</td></tr>';
+    });
+    return h + '</tbody></table>';
+  }
+  function renderMTBoard() {
+    const m = state.rounds[0][0], done = !!(m.result && m.locked);
+    $('tableTitle').textContent = (done ? '\uD83C\uDFC6 Endstand' : 'Aktueller Stand') + (state.name ? ' – ' + state.name : '');
+    $('bracket').innerHTML = mtBoardHtml(false);
+    $('rankTable').innerHTML = '';
+    $('legend').textContent = 'Gewertet werden die gewonnenen Spiele (' + (state.settings.msys === 'bs' ? 'Braunschweiger System' : 'Bundessystem') + ', 2 Doppel + 8 Einzel). Bei 5:5 endet die Begegnung unentschieden.';
   }
   /* ---------- Druckdokumente ---------- */
   const BOt = k => 'Best of ' + (2 * k - 1);
@@ -2874,7 +2935,7 @@ const Core = (() => {
   }
   function roundTableHtml(ri) {
     const round = state.rounds[ri];
-    let h = '<table class="pd-t"><thead><tr><th class="c" style="width:12mm">Tisch</th><th>Spieler</th><th>Gegner</th><th>Sätze</th><th class="c" style="width:22mm">Ergebnis</th></tr></thead><tbody>';
+    let h = '<table class="pd-t"><thead><tr><th class="c" style="width:12mm">' + (isMT() ? 'Spiel' : 'Tisch') + '</th><th>Spieler</th><th>Gegner</th><th>Sätze</th><th class="c" style="width:22mm">Ergebnis</th></tr></thead><tbody>';
     if (isGroup() && ri === 0) {
       for (let g = 0; g < state.settings.groups; g++) {
         const idx = round.map((m, mi) => mi).filter(mi => round[mi].g === g).sort((x, y) => (round[x].sp - round[y].sp) || x - y);
@@ -2912,6 +2973,7 @@ const Core = (() => {
   const smallB = () => (state.settings.koSize || 0) >= 16 ? ' small-b' : '';
   function printRanking() {
     if (!state.started) return;
+    if (mtSingle()) { renderTable(); printDoc('<div class="pd-sec pd-port">' + pdHead($('tableTitle').textContent.replace(state.name ? ' – ' + state.name : '', '')) + mtBoardHtml(true) + '</div>'); return; }
     const r = rankPart();
     if (!r) { printDoc('<div class="pd-sec pd-land">' + pdHead('Gruppenphase – Tabellen') + groupsPart() + '</div>'); return; }
     printDoc('<div class="pd-sec ' + (r.land ? 'pd-land' : 'pd-port') + '">' + pdHead(r.title.replace(state.name ? ' – ' + state.name : '', '')) + r.html + '</div>');
@@ -2927,6 +2989,7 @@ const Core = (() => {
     const s = state.settings;
     if (isGroup()) return 'Gruppen & Finale: ' + s.groups + ' Gruppen, ' + (s.adv === 2 ? 'je 2 Aufsteiger' : 'je 1 Aufsteiger') + ', danach K.-o.-Runde';
     if (isKO()) return 'Alles oder nichts (K.-o.-System, ' + (s.koSize || Core.koSize(state.players.length)) + 'er-Feld)';
+    if (isMT()) return +s.rounds === 1 ? 'Mannschaftskampf (eine Begegnung)' : 'Mannschaften – Jeder gegen Jeden, ' + s.rounds + ' Spieltage';
     if (isRR()) return 'Jeder gegen Jeden (Rundenturnier), ' + s.rounds + ' Runden';
     return 'Faire Runden (Schweizer System), ' + s.rounds + ' Runden';
   }
@@ -2949,6 +3012,12 @@ const Core = (() => {
     const fin = finishedNow();
     const info = '<div class="pd-info"><b>Modus:</b> ' + esc(modeTxt()) + (isMT() ? ' &nbsp;·&nbsp; <b>Mannschaften:</b> ' + (state.settings.msys === 'bs' ? 'Braunschweiger System' : 'Bundessystem') + ', 2 Doppel + 8 Einzel' : isTeam() ? ' &nbsp;·&nbsp; <b>2er-Teams:</b> Doppel + ' + state.settings.tfmt + ' Einzel' : '') + ' &nbsp;·&nbsp; <b>' + (isMT() ? 'Mannschaften' : isTeam() ? 'Teams' : 'Teilnehmer') + ':</b> ' + state.players.length +
       ' &nbsp;·&nbsp; <b>Gewinnsätze:</b> ' + esc(setsInfo()) + (limitT() ? ' &nbsp;·&nbsp; <b>Tische:</b> ' + limitT() : '') + '</div>';
+    if (mtSingle()) {
+      renderTable();
+      let hm = '<div class="pd-sec pd-port">' + pdHead(fin ? 'Spielbericht – Endstand' : 'Zwischenbericht – Aktueller Stand') + info + mtBoardHtml(true) + '</div>';
+      hm += '<div class="pd-sec pd-port">' + pdHead('Mannschaften & Aufstellungen') + '<div class="mtgrid">' + state.players.map(p => '<div class="mtcard"><h4>' + esc(p.name) + '</h4>' + lineupHtml(p) + '</div>').join('') + '</div></div>';
+      printDoc(hm); return;
+    }
     const pod = podiumHtml();
     const r = rankPart('port', pod ? 190 : 215);
     let h = '<div class="pd-sec pd-port">' + pdHead(fin ? 'Turnierbericht – Endstand' : 'Zwischenbericht – ' + roundSub(state.rounds.length - 1)) + info + pod +
