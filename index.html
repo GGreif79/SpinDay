@@ -204,13 +204,30 @@
   #gManual select { width:auto; padding:6px 8px; }
   .gcount { margin-top:6px; font-size:.88rem; color:var(--grey); }
   #mtBox { margin-top:12px; }
+  .kindtop { max-width:420px; margin-bottom:6px; }
+  .mtcard .mthd { display:flex; gap:6px; align-items:center; margin-bottom:6px; }
+  .mtcard .mthd input { flex:1; font-weight:700; margin:0; }
+  .mtcard .mthd .xbtn2 { border:1px solid var(--border); background:transparent; color:#b91c1c; border-radius:8px; padding:6px 10px; cursor:pointer; }
+  table.mtp { width:100%; border-collapse:collapse; }
+  table.mtp td { padding:2px 3px; }
+  table.mtp td.pos { width:26px; color:var(--grey); font-weight:700; text-align:center; }
+  table.mtp td.ttr { width:84px; }
+  table.mtp input { width:100%; padding:6px 8px; margin:0; }
+  table.mtp tr.xrow td { padding-top:8px; }
+  table.mtp tr.xrow input { border-style:dashed; }
+  .mtdbl { margin-top:8px; display:grid; gap:6px; }
+  .mtdl { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  .mtdl b { min-width:70px; color:var(--blue); }
+  .mtdl select { width:auto; min-width:120px; padding:6px 8px; }
+  .mtdl .tn { color:var(--grey); font-size:.9rem; }
+  .mtdl.gap { margin-top:8px; }
+  .mtok { font-size:.88rem; margin-top:4px; }
   #mtBox table.mtman { border-collapse:collapse; width:100%; max-width:640px; }
   #mtBox table.mtman td { padding:3px 6px; }
   #mtBox select { width:auto; max-width:100%; padding:6px 8px; }
   .mtgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:10px; margin-top:10px; }
   .mtcard { border:1px solid var(--border); border-left:4px solid var(--blue); border-radius:10px; padding:10px 12px; background:#fff; }
   .mtcard.bad { border-left-color:#dc2626; }
-  .mtcard input.mtname { width:100%; font-weight:700; margin-bottom:6px; }
   .mtcard h4 { margin:0 0 6px; color:var(--blue); }
   .mtcard ol { margin:2px 0 6px; padding-left:22px; font-size:.92rem; }
   .mtcard .mtrow { margin-top:6px; font-size:.88rem; }
@@ -393,8 +410,19 @@
       <label for="tName">Turniername</label>
       <input type="text" id="tName" placeholder="z. B. Weihnachtsturnier 2026">
 
-      <label>Teilnehmer <span id="doneBadge" class="badge-done hidden">✔ abgeschlossen</span></label>
+      <div class="kindtop">
+        <label for="tKind">Spielform</label>
+        <select id="tKind">
+          <option value="single" selected>Einzel (jeder für sich)</option>
+          <option value="team">2er-Teams (Doppel + Einzel)</option>
+          <option value="mteam">Mannschaften (4er, 2 Doppel + 8 Einzel)</option>
+        </select>
+        <div class="rbar" id="teamHint" aria-live="polite"></div>
+      </div>
+
       <label class="chk"><input type="checkbox" id="tUseTTR"> mit TTR-Werten</label>
+      <div id="wPlayers">
+      <label>Teilnehmer <span id="doneBadge" class="badge-done hidden">✔ abgeschlossen</span></label>
       <table id="plTable" class="nottr">
         <thead><tr><th class="num">Nr.</th><th>Name</th><th class="ttr">TTR-Wert</th><th class="del"></th></tr></thead>
         <tbody id="plBody"></tbody>
@@ -404,17 +432,10 @@
       <button type="button" class="btn ok" id="btnDoneList">✔ Teilnehmereingabe abschließen</button>
       <button type="button" class="btn sec hidden" id="btnEditList">Teilnehmer bearbeiten</button>
       <div class="msg" id="listMsg"></div>
+      </div>
+      <div id="mtBox" class="hidden"></div>
 
       <div class="row">
-        <div>
-          <label for="tKind">Spielform</label>
-          <select id="tKind">
-            <option value="single" selected>Einzel (jeder für sich)</option>
-            <option value="team">2er-Teams (Doppel + Einzel)</option>
-            <option value="mteam">Mannschaften (4er, 2 Doppel + 8 Einzel)</option>
-          </select>
-          <div class="rbar" id="teamHint" aria-live="polite"></div>
-        </div>
         <div id="wTdraw" class="hidden">
           <label for="tTdraw" id="lTdraw">Teambildung</label>
           <select id="tTdraw">
@@ -445,7 +466,7 @@
             <option value="random">Zufällig</option>
           </select>
         </div>
-        <div>
+        <div id="wMode">
           <label for="tMode">Turniermodus</label>
           <select id="tMode">
             <option value="swiss" selected>Faire Runden (Schweizer System)</option>
@@ -554,7 +575,6 @@
 
       <div id="gManual" class="hidden"></div>
       <div id="tManual" class="hidden"></div>
-      <div id="mtBox" class="hidden"></div>
 
       <button type="button" class="btn" id="btnStart">Turnier starten &amp; Runde 1 auslosen</button>
       <button type="button" class="btn danger" id="btnReset">Neues Turnier (alles löschen)</button>
@@ -689,13 +709,13 @@
       </ul>
       <h3>Mannschaften (4er, 10 Spiele)</h3>
       <ul>
-        <li>Unter <b>Spielform</b> „Mannschaften“ wählen. Jede Mannschaft hat <b>4 Einzelspieler</b>, optional einen <b>5. Spieler, der nur Doppel spielt</b>. Möglich sind 8–10, 12–15 oder ab 16 Teilnehmer.</li>
-        <li><b>Mannschaftsbildung:</b> Ausgeglichen (Schlangensystem nach Setzliste) · Zufällig gelost (mit „Neu auslosen“) · Manuell (jeden Spieler einer Mannschaft zuordnen). Mannschaftsnamen sind frei änderbar.</li>
-        <li>Die <b>Einzel-Aufstellung</b> (Position 1–4) richtet sich immer nach der Setzliste. <b>Doppel 1 und Doppel 2</b> werden je Mannschaft in den Einstellungen festgelegt; bei 5 Spielern zusätzlich, wer nur Doppel spielt.</li>
+        <li>Zuerst unter <b>Spielform</b> „Mannschaften“ wählen. Die Teilnehmerliste wird dann durch die <b>Mannschaftseingabe</b> ersetzt.</li>
+        <li>Je Mannschaft: Name, <b>Einzel 1–4 in der Reihenfolge der Setzliste</b> und optional ein <b>5. Spieler „D“, der nur Doppel spielt</b>. Weitere Mannschaften mit „+ Mannschaft hinzufügen“.</li>
+        <li><b>Doppel-Aufstellung:</b> Für Doppel 1 und Doppel 2 je Mannschaft zwei Spieler auswählen. Die App prüft, dass niemand fehlt oder doppelt eingetragen ist und der 5. Spieler in einem Doppel steht.</li>
         <li><b>Spielsystem:</b> Bundessystem (D1–D1, D2–D2, 1–2, 2–1, 3–4, 4–3, 1–1, 2–2, 3–3, 4–4) oder Braunschweiger System (D1–D1, D2–D2, 1–1, 2–2, 3–3, 4–4, 1–2, 2–1, 3–4, 4–3). Es werden immer alle 10 Spiele gespielt.</li>
-        <li>Gewinnsätze (Best of 3, 5, 7) gelten für jedes einzelne Spiel – frei wählbar, z. B. für Freundschaftsspiele.</li>
-        <li><b>Wertung Faire Runden / Jeder gegen Jeden:</b> Sieg 2:0 Punkte, Unentschieden (5:5) 1:1, Niederlage 0:2 → Spieldifferenz → Satzdifferenz → Balldifferenz → direkter Vergleich → Setzliste.</li>
-        <li><b>K.-o.:</b> Bei 5:5 entscheiden die Sätze, danach die Bälle. Ist auch das gleich, erscheint automatisch ein <b>Entscheidungsspiel</b> der beiden Spitzenspieler (1–1).</li>
+        <li>Ein Turniermodus muss nicht gewählt werden: 2 Mannschaften = ein Mannschaftsspiel, ab 3 Mannschaften spielt jede gegen jede.</li>
+        <li>Gewinnsätze (Best of 3, 5, 7) gelten für jedes einzelne Spiel.</li>
+        <li><b>Wertung:</b> Sieg 2:0 Punkte, Unentschieden (5:5) 1:1, Niederlage 0:2 → direkter Vergleich → Spiel-, Satz- und Balldifferenz.</li>
         <li>Ergebniszettel: ein Zettel je Begegnung auf einer DIN-A4-Seite.</li>
       </ul>
       <h3>Tische</h3>
@@ -1275,7 +1295,10 @@ const Core = (() => {
     if (nxt) nxt.querySelector('.pn').focus();
     else if (tr.querySelector('.pn').value.trim()) addRow('', '', true);
   });
-  $('tUseTTR').addEventListener('change', () => { $('plTable').classList.toggle('nottr', !useTTR()); saveDraft(); });
+  $('tUseTTR').addEventListener('change', () => {
+    if (!state.started && mtNow()) { state.settings.useTTR = $('tUseTTR').checked; save(); renderMT(); updateTeamHint(); return; }
+    $('plTable').classList.toggle('nottr', !useTTR()); saveDraft();
+  });
 
   $('btnDoneList').addEventListener('click', () => {
     const msg = $('listMsg'); clearMsg(msg); clearMsg($('setupMsg'));
@@ -1303,26 +1326,25 @@ const Core = (() => {
   const teamNow = () => state.started ? isTeam() : $('tKind').value !== 'single';
   const mtNow = () => state.started ? isMT() : $('tKind').value === 'mteam';
   // Mannschaften: k = Anzahl Mannschaften (je 4 Einzelspieler, höchstens ein 5. Spieler fürs Doppel), 0 = nicht möglich
-  function mtCount(n) { const k = Math.floor(n / 4); return k >= 2 && n - 4 * k <= k ? k : 0; }
   // Personen (Teilnehmer) bzw. Einheiten (Spieler oder Teams), die gegeneinander antreten
   function personCountNow() {
     if (state.started) return isTeam() ? state.players.reduce((t, p) => t + (p.members || []).length, 0) : state.players.length;
+    if (mtNow()) return mtE().teams.reduce((t, x) => t + x.p.filter(p => String(p.name || '').trim()).length, 0);
     return state.listDone ? state.draft.length : readRows().filter(r => r.name).length;
   }
   function playerCountNow() {
     if (state.started) return state.players.length;
-    const n = personCountNow(); if (mtNow()) return mtCount(n) || Math.floor(n / 4);
+    if (mtNow()) return mtE().teams.length;
+    const n = personCountNow();
     return teamNow() ? Math.floor(n / 2) : n;
   }
   function updateTeamHint() {
     const el = $('teamHint');
     if (!teamNow()) { el.className = 'rbar'; el.innerHTML = ''; return; }
     if (mtNow()) {
-      const n = personCountNow(), k = state.started ? state.players.length : mtCount(n);
-      if (!state.started && n < 8) { el.className = 'rbar'; el.innerHTML = 'Mannschaften erscheinen ab 8 Teilnehmern (2 × 4)'; return; }
-      if (!k) { el.className = 'rbar err'; el.innerHTML = '✖ ' + n + ' Teilnehmer – so lassen sich keine Mannschaften mit 4 (bzw. 5) Spielern bilden. Bitte einen Spieler ergänzen oder streichen.'; return; }
-      const five = state.started ? state.players.filter(p => (p.members || []).length > 4).length : n - 4 * k;
-      el.className = 'rbar ok'; el.innerHTML = '✔ ' + k + ' Mannschaften' + (five ? ' (' + five + ' davon mit 5. Spieler fürs Doppel)' : '') + ' · je Begegnung 10 Spiele (2 Doppel + 8 Einzel)';
+      const k = playerCountNow(), err = state.started ? '' : mtCheckAll(), g = Core.rrGames(k);
+      const info = k + ' Mannschaften · ' + (k === 2 ? '1 Begegnung' : 'Jeder gegen Jeden: ' + Core.maxRounds(k) + ' Runden, ' + g + ' Begegnungen') + ' · je Begegnung 10 Spiele';
+      el.className = 'rbar ' + (err ? 'warn' : 'ok'); el.innerHTML = (err ? '⚠ ' + esc(err) : '✔ ' + info);
       return;
     }
     const n = personCountNow(), f = state.started ? +state.settings.tfmt : +$('tTfmt').value;
@@ -1345,7 +1367,7 @@ const Core = (() => {
   function updateRoundHint() {
     const n = readRows().filter(r => r.name).length;
     const pc = state.listDone || state.started ? personCountNow() : n;
-    $('playerCount').textContent = pc + ' Teilnehmer' + (mtNow() ? (playerCountNow() >= 2 && (state.started || mtCount(pc)) ? ' · ' + playerCountNow() + ' Mannschaften' : '') : (teamNow() && pc >= 2 ? ' · ' + Math.floor(pc / 2) + ' Teams' : ''));
+    $('playerCount').textContent = pc + ' Teilnehmer' + (teamNow() && !mtNow() && pc >= 2 ? ' · ' + Math.floor(pc / 2) + ' Teams' : '');
     updateTeamHint();
     const c = roundCheck(), el = $('roundHint');
     el.className = 'rbar' + (c.level === 'none' ? '' : ' ' + c.level);
@@ -1383,6 +1405,7 @@ const Core = (() => {
   }
   function updateRRHint() {
     const el = $('rrHint'), n = playerCountNow();
+    if (mtNow() && n === 2) { el.className = 'rbar ok'; el.innerHTML = '✔ 2 Mannschaften · 1 Begegnung (Mannschaftsspiel, 10 Spiele)'; return; }
     if (n < 3) { el.className = 'rbar'; el.innerHTML = 'Spielplan erscheint ab 3 ' + (mtNow() ? 'Mannschaften' : teamNow() ? 'Teams' : 'Teilnehmern'); return; }
     const R = Core.maxRounds(n), g = Core.rrGames(n);
     const tm = teamNow(), mq = mtNow(), txt = n + (mq ? ' Mannschaften' : tm ? ' Teams' : ' Teilnehmer') + ' · <b>' + R + ' Runden</b> · ' + g + (tm ? ' Begegnungen' : ' Spiele') + (n % 2 ? ' · jede' + (mq ? ' Mannschaft' : tm ? 's Team' : 'r') + ' 1× spielfrei' : '');
@@ -1393,8 +1416,17 @@ const Core = (() => {
     const tm = teamNow(), gopt = $('tMode').querySelector('option[value="group"]');
     gopt.disabled = tm; gopt.hidden = tm;
     if (tm && !state.started && $('tMode').value === 'group') { $('tMode').value = 'swiss'; state.settings.mode = 'swiss'; save(); }
-    $('wTdraw').classList.toggle('hidden', !tm);
     const mt = mtNow();
+    if (!state.started) {
+      if (mt && $('tMode').value !== 'rr') { state.settings.modePrev = $('tMode').value; $('tMode').value = 'rr'; state.settings.mode = 'rr'; save(); }
+      if (!mt && state.settings.modePrev) { $('tMode').value = state.settings.modePrev; state.settings.mode = state.settings.modePrev; delete state.settings.modePrev; save(); }
+      $('btnStart').disabled = !state.listDone && !mt;
+      $('tUseTTR').disabled = mt ? false : listLocked();
+      if (mt) $('tUseTTR').checked = !!state.settings.useTTR;
+    }
+    $('wPlayers').classList.toggle('hidden', mt);
+    $('wMode').classList.toggle('hidden', mt);
+    $('wTdraw').classList.toggle('hidden', !tm || mt);
     $('wTfmt').classList.toggle('hidden', !tm || mt);
     $('wTpair').classList.toggle('hidden', !tm || mt || $('tTfmt').value !== '2');
     $('wMsys').classList.toggle('hidden', !mt);
@@ -1479,7 +1511,7 @@ const Core = (() => {
       const size = Core.koSize(n);
       txt = 'KO-Turnier ca. ' + hm(koTime(size, n - size / 2));
     } else {
-      const R = state.started ? state.settings.rounds : x.md === 'rr' ? (n >= 3 ? Core.maxRounds(n) : 0) : (parseInt($('tRounds').value, 10) || 0);
+      const R = state.started ? state.settings.rounds : x.md === 'rr' ? (n >= (mtNow() ? 2 : 3) ? Core.maxRounds(n) : 0) : (parseInt($('tRounds').value, 10) || 0);
       if (!R) { el.className = 'rbar'; el.innerHTML = ''; return; }
       txt = R + ' Runden ca. ' + hm(R * slots(Math.floor(n / 2), T, MIN[x.g]));
     }
@@ -1583,55 +1615,46 @@ const Core = (() => {
   }
 
 
-  /* ---------- Mannschaften (4er): Einteilung, Einzel-Aufstellung, Doppel ---------- */
-  function mtCfg() { const s = state.settings; if (!s.mt || typeof s.mt !== 'object') s.mt = {}; ['man', 'names', 'cfg'].forEach(k => { if (!s.mt[k]) s.mt[k] = {}; }); return s.mt; }
-  // Schlangensystem: 1→M1, 2→M2 … dann rückwärts; übrige (schwächste) Spieler als 5. Spieler von hinten
-  function mtBalanced(n, k) {
-    const a = Array(n);
-    for (let i = 0; i < n; i++) { if (i < 4 * k) { const row = Math.floor(i / k), col = i % k; a[i] = row % 2 ? k - 1 - col : col; } else a[i] = k - 1 - (i - 4 * k); }
-    return a;
+  /* ---------- Mannschaften (4er): Direkteingabe je Mannschaft ---------- */
+  const MT_EMPTY = () => ({ name: '', p: [0, 1, 2, 3, 4].map(() => ({ name: '', ttr: '' })), d: null });
+  function mtE() {
+    const s = state.settings;
+    if (!s.mtE || !Array.isArray(s.mtE.teams) || !s.mtE.teams.length) s.mtE = { teams: [MT_EMPTY(), MT_EMPTY()] };
+    s.mtE.teams.forEach(t => { while (t.p.length < 5) t.p.push({ name: '', ttr: '' }); });
+    return s.mtE;
   }
-  function mtRandom(n, k) {
-    const sh = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
-    const idx = sh(Array.from({ length: n }, (x, i) => i)), tt = sh(Array.from({ length: k }, (x, i) => i)), a = Array(n);
-    idx.forEach((p, j) => { a[p] = j < 4 * k ? j % k : tt[j - 4 * k]; });
-    return a;
+  const tmName = (t, i) => String(t.name || '').trim() || 'Mannschaft ' + (i + 1);
+  const pn = (t, k) => String((t.p[k] || {}).name || '').trim();
+  const hasX = t => !!pn(t, 4);
+  // Doppel als Positionen [D1 Sp1, D1 Sp2, D2 Sp1, D2 Sp2]; 0–3 = Einzel 1–4, 4 = nur Doppel
+  function tmDbl(t) { return Array.isArray(t.d) && t.d.length === 4 ? t.d.slice() : [0, 1, 2, hasX(t) ? 4 : 3]; }
+  function tmCheck(t, i) {
+    const nm = tmName(t, i), ttrOn = $('tUseTTR').checked;
+    for (let k = 0; k < 4; k++) if (!pn(t, k)) return nm + ': Einzel ' + (k + 1) + ' fehlt.';
+    if (ttrOn) for (let k = 0; k < 5; k++) if (pn(t, k) && !(+t.p[k].ttr > 0)) return nm + ': TTR-Wert für ' + pn(t, k) + ' fehlt.';
+    const d = tmDbl(t), x = hasX(t);
+    if (d.some(v => !(v >= 0 && v <= 4) || (v === 4 && !x))) return nm + ': Doppel unvollständig – bitte alle vier Doppel-Plätze besetzen.';
+    const dup = d.find((v, j) => d.indexOf(v) !== j);
+    if (dup != null) return nm + ': ' + pn(t, dup) + ' ist in den Doppeln doppelt eingetragen.';
+    if (x && d.indexOf(4) < 0) return nm + ': ' + pn(t, 4) + ' (nur Doppel) ist in keinem Doppel eingetragen.';
+    const miss = [0, 1, 2, 3].find(k => d.indexOf(k) < 0);
+    if (!x && miss != null) return nm + ': ' + pn(t, miss) + ' fehlt im Doppel.';
+    return '';
   }
-  function mtMap() {
-    const list = state.draft || [], n = list.length, k = mtCount(n);
-    if (!k) return null;
-    const c = mtCfg(), keys = gkeys(list), how = $('tTdraw').value;
-    if (how === 'manual') { const def = mtBalanced(n, k); return keys.map((x, i) => { const v = c.man[x]; return v >= 0 && v < k ? v : def[i]; }); }
-    if (how === 'random') {
-      const ok = c.rnd && c.rnd.k === k && Object.keys(c.rnd.m || {}).length === n && keys.every(x => c.rnd.m[x] >= 0 && c.rnd.m[x] < k);
-      if (!ok) { const a = mtRandom(n, k), m = {}; keys.forEach((x, i) => { m[x] = a[i]; }); c.rnd = { k, m }; save(); }
-      return keys.map(x => c.rnd.m[x]);
+  // Gesamtprüfung: Fehlertext oder ''
+  function mtCheckAll() {
+    const T = mtE().teams;
+    if (T.length < 2) return 'Bitte mindestens 2 Mannschaften eingeben.';
+    for (let i = 0; i < T.length; i++) { const e = tmCheck(T[i], i); if (e) return e; }
+    const seen = {};
+    for (let i = 0; i < T.length; i++) for (let k = 0; k < 5; k++) {
+      const n = pn(T[i], k).toLowerCase(); if (!n) continue;
+      if (seen[n] != null) return 'Spieler „' + pn(T[i], k) + '“ ist doppelt genannt (' + tmName(T[seen[n]], seen[n]) + ' und ' + tmName(T[i], i) + ').';
+      seen[n] = i;
     }
-    return mtBalanced(n, k);
-  }
-  // Doppel-Varianten: Liste von [Doppel 1, Doppel 2] (Indizes in die Teilnehmerliste)
-  function mtDblOpts(sing, x) {
-    const out = [], add = P => [[[P[0], P[1]], [P[2], P[3]]], [[P[0], P[2]], [P[1], P[3]]], [[P[0], P[3]], [P[1], P[2]]]].forEach(([u, v]) => { out.push([u, v]); out.push([v, u]); });
-    if (x == null) add(sing); else for (let s2 = 3; s2 >= 0; s2--) add(sing.filter((q, j) => j !== s2).concat([x]));
-    return out;
-  }
-  function mtTeams() {
-    const map = mtMap(); if (!map) return null;
-    const list = state.draft, k = mtCount(list.length), c = mtCfg(), keys = gkeys(list), T = [];
-    for (let t = 0; t < k; t++) {
-      const idx = map.map((v, i) => v === t ? i : -1).filter(i => i >= 0), cf = c.cfg[t] || {}, ok = idx.length === 4 || idx.length === 5;
-      let x = null;
-      if (idx.length === 5) { const xi = keys.indexOf(cf.x); x = idx.indexOf(xi) >= 0 ? xi : idx[4]; }
-      const sing = idx.filter(i => i !== x), dopts = ok ? mtDblOpts(sing, x) : [];
-      T.push({ t, idx, ok, x, sing, dopts, d: cf.d >= 0 && cf.d < dopts.length ? cf.d : 0, name: String(c.names[t] || '').trim() || 'Mannschaft ' + (t + 1) });
-    }
-    return T;
-  }
-  function mtLbl(i) { const r = state.draft[i]; return esc(r.name) + (state.settings.useTTR && r.ttr ? ' <span class="ttrv">(' + esc(r.ttr) + ')</span>' : ''); }
-  const nmD = i => state.draft[i].name;
-  function mtOptTxt(o, sing, x) {
-    let t = 'D1: ' + nmD(o[0][0]) + ' / ' + nmD(o[0][1]) + '  ·  D2: ' + nmD(o[1][0]) + ' / ' + nmD(o[1][1]);
-    return t;
+    const tn = T.map((t, i) => tmName(t, i).toLowerCase()), di = tn.findIndex((n, i) => tn.indexOf(n) !== i);
+    if (di >= 0) return 'Der Mannschaftsname „' + tmName(T[di], di) + '“ kommt doppelt vor.';
+    return '';
   }
   // Aufstellung einer gestarteten Mannschaft (für Einstellungen und Turnierbericht)
   function lineupHtml(p) {
@@ -1641,67 +1664,74 @@ const Core = (() => {
     if (p.dbl) h += '<div class="mtrow"><b>Doppel 1:</b> ' + nm(p.dbl[0][0]) + ' / ' + nm(p.dbl[0][1]) + '<br><b>Doppel 2:</b> ' + nm(p.dbl[1][0]) + ' / ' + nm(p.dbl[1][1]) + '</div>';
     return h;
   }
+  function dblHtml() {
+    const T = mtE().teams;
+    let h = '';
+    [0, 1].forEach(D => {
+      T.forEach((t, i) => {
+        const d = tmDbl(t), opts = v => {
+          let o = '<option value="-1"' + (v < 0 ? ' selected' : '') + '>– Spieler –</option>';
+          for (let k = 0; k < 5; k++) if (pn(t, k)) o += '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + (k < 4 ? (k + 1) + '. ' : 'D: ') + esc(pn(t, k)) + '</option>';
+          return o;
+        };
+        h += '<div class="mtdl' + (D === 1 && i === 0 ? ' gap' : '') + '"><b>Doppel ' + (D + 1) + ':</b>' +
+          '<select class="mtds" data-t="' + i + '" data-j="' + (2 * D) + '" aria-label="Doppel ' + (D + 1) + ' Spieler 1 ' + esc(tmName(t, i)) + '">' + opts(d[2 * D]) + '</select>' +
+          '<select class="mtds" data-t="' + i + '" data-j="' + (2 * D + 1) + '" aria-label="Doppel ' + (D + 1) + ' Spieler 2 ' + esc(tmName(t, i)) + '">' + opts(d[2 * D + 1]) + '</select>' +
+          '<span class="tn">(' + esc(tmName(t, i)) + ')</span></div>';
+      });
+    });
+    h += '<div class="mtok">' + T.map((t, i) => { const e = tmCheck(t, i); return e ? '<div class="status-err">⚠ ' + esc(e) + '</div>' : '<div class="status-ok">✔ ' + esc(tmName(t, i)) + ': Aufstellung vollständig</div>'; }).join('') + '</div>';
+    return h;
+  }
+  function refreshDbl() { const el = $('mtDbl'); if (el) el.innerHTML = dblHtml(); updateTeamHint(); updateRRHint(); updateDurHint(); }
   function renderMT() {
     const box = $('mtBox');
-    if (state.started && isMT()) {
+    if (state.started) {
+      if (!isMT()) { box.classList.add('hidden'); box.innerHTML = ''; return; }
       box.classList.remove('hidden');
       box.innerHTML = '<label>Mannschaften &amp; Aufstellungen (' + (state.settings.msys === 'bs' ? 'Braunschweiger System' : 'Bundessystem') + ')</label><div class="mtgrid">' +
         state.players.map(p => '<div class="mtcard"><h4>' + esc(p.name) + '</h4>' + lineupHtml(p) + '</div>').join('') + '</div>';
       return;
     }
-    const show = !state.started && state.listDone && mtNow() && (state.draft || []).length >= 8 && mtCount(state.draft.length) > 0;
+    const show = mtNow();
     box.classList.toggle('hidden', !show);
     if (!show) { box.innerHTML = ''; return; }
-    const T = mtTeams(), how = $('tTdraw').value, k = T.length, map = mtMap();
-    let h = '';
-    if (how === 'manual') {
-      h += '<label>Spieler den Mannschaften zuordnen (je Mannschaft 4 Spieler, optional ein 5. für das Doppel)</label><table class="mtman"><tbody>';
-      state.draft.forEach((r, i) => {
-        let o = ''; T.forEach(tm => { o += '<option value="' + tm.t + '"' + (map[i] === tm.t ? ' selected' : '') + '>' + esc(tm.name) + '</option>'; });
-        h += '<tr><td class="hint">' + (i + 1) + '.</td><td>' + mtLbl(i) + '</td><td><select class="mtsel" data-i="' + i + '" aria-label="Mannschaft für ' + esc(r.name) + '">' + o + '</select></td></tr>';
-      });
-      h += '</tbody></table><div class="gcount">Spieler je Mannschaft – ' + T.map(tm => (tm.ok ? '' : '⚠ ') + esc(tm.name) + ': ' + tm.idx.length).join(' · ') + '</div>';
-    } else if (how === 'random') {
-      h += '<button type="button" class="btn sec small" id="mtReroll">\uD83C\uDFB2 Mannschaften neu auslosen</button>';
-    }
-    h += '<label style="margin-top:10px">Aufstellung je Mannschaft – Einzel nach Setzliste, Doppel frei wählbar</label><div class="mtgrid">';
-    T.forEach(tm => {
-      h += '<div class="mtcard' + (tm.ok ? '' : ' bad') + '"><input type="text" class="mtname" data-t="' + tm.t + '" value="' + esc(tm.name) + '" aria-label="Name ' + esc(tm.name) + '" maxlength="40">';
-      if (!tm.ok) { h += '<div class="status-err">⚠ ' + tm.idx.length + ' Spieler – bitte 4 oder 5 zuordnen.</div></div>'; return; }
-      h += '<ol>' + tm.sing.map(i => '<li>' + mtLbl(i) + '</li>').join('') + '</ol>';
-      if (tm.x != null) {
-        h += '<div class="mtrow"><label>Nur Doppel (5. Spieler)</label><select class="mtx" data-t="' + tm.t + '">' +
-          tm.idx.map(i => '<option value="' + i + '"' + (i === tm.x ? ' selected' : '') + '>' + esc(state.draft[i].name) + '</option>').join('') + '</select></div>';
+    const T = mtE().teams, ttr = $('tUseTTR').checked;
+    let h = '<label>Mannschaften – Einzel in der Reihenfolge der Setzliste (1–4), optional ein 5. Spieler nur fürs Doppel</label><div class="mtgrid">';
+    T.forEach((t, i) => {
+      h += '<div class="mtcard"><div class="mthd"><input type="text" class="mtname" data-t="' + i + '" value="' + esc(t.name || '') + '" placeholder="Mannschaft ' + (i + 1) + '" maxlength="40" aria-label="Name Mannschaft ' + (i + 1) + '">' +
+        (T.length > 2 ? '<button type="button" class="xbtn2" data-del="' + i + '" title="Mannschaft entfernen" aria-label="Mannschaft ' + (i + 1) + ' entfernen">✕</button>' : '') + '</div><table class="mtp"><tbody>';
+      for (let k = 0; k < 5; k++) {
+        const p = t.p[k] || {};
+        h += '<tr' + (k === 4 ? ' class="xrow"' : '') + '><td class="pos">' + (k < 4 ? k + 1 : 'D') + '</td>' +
+          '<td><input type="text" class="mtpn" data-t="' + i + '" data-k="' + k + '" value="' + esc(p.name || '') + '" placeholder="' + (k < 4 ? 'Einzel ' + (k + 1) : 'nur Doppel (optional)') + '" maxlength="40" autocomplete="off"></td>' +
+          (ttr ? '<td class="ttr"><input type="text" class="mtpt" data-t="' + i + '" data-k="' + k + '" value="' + esc(p.ttr || '') + '" placeholder="TTR" inputmode="numeric" maxlength="4"></td>' : '') + '</tr>';
       }
-      h += '<div class="mtrow"><label>Doppel 1 / Doppel 2</label><select class="mtd" data-t="' + tm.t + '">' +
-        tm.dopts.map((o, j) => '<option value="' + j + '"' + (j === tm.d ? ' selected' : '') + '>' + esc(mtOptTxt(o, tm.sing, tm.x)) + '</option>').join('') + '</select>';
-      if (tm.x != null) { const o = tm.dopts[tm.d], used = o[0].concat(o[1]), out = tm.sing.find(i => used.indexOf(i) < 0); if (out != null) h += '<div class="mtdo">spielt kein Doppel: ' + esc(nmD(out)) + '</div>'; }
-      h += '</div></div>';
+      h += '</tbody></table></div>';
     });
-    box.innerHTML = h + '</div>';
+    h += '</div><button type="button" class="btn sec" id="mtAdd" style="margin-top:8px">+ Mannschaft hinzufügen</button>' +
+      '<label style="margin-top:12px">Doppel-Aufstellung</label><div class="mtdbl" id="mtDbl">' + dblHtml() + '</div>';
+    box.innerHTML = h;
   }
-  $('mtBox').addEventListener('change', e => {
-    if (state.started) return;
-    const el = e.target, c = mtCfg(), keys = gkeys(state.draft);
-    if (el.classList.contains('mtsel')) {
-      const map = mtMap(); keys.forEach((x, i) => { c.man[x] = map[i]; });
-      c.man[keys[+el.dataset.i]] = +el.value;
-    } else if (el.classList.contains('mtx')) {
-      const t = +el.dataset.t; c.cfg[t] = { x: keys[+el.value], d: 0 };
-    } else if (el.classList.contains('mtd')) {
-      const t = +el.dataset.t, cur = mtTeams()[t]; c.cfg[t] = { x: cur && cur.x != null ? keys[cur.x] : null, d: +el.value };
-    } else if (el.classList.contains('mtname')) {
-      c.names[+el.dataset.t] = el.value.trim();
-    } else return;
-    save(); renderMT(); updateTeamHint();
-  });
   $('mtBox').addEventListener('input', e => {
-    if (state.started || !e.target.classList.contains('mtname')) return;
-    mtCfg().names[+e.target.dataset.t] = e.target.value.trim(); save();
+    if (state.started) return;
+    const el = e.target, T = mtE().teams, t = T[+el.dataset.t]; if (!t) return;
+    if (el.classList.contains('mtname')) { t.name = el.value; save(); refreshDbl(); return; }
+    if (el.classList.contains('mtpt')) { el.value = el.value.replace(/\D/g, ''); t.p[+el.dataset.k].ttr = el.value; save(); refreshDbl(); return; }
+    if (el.classList.contains('mtpn')) { t.p[+el.dataset.k].name = el.value; save(); refreshDbl(); }
+  });
+  $('mtBox').addEventListener('change', e => {
+    if (state.started || !e.target.classList.contains('mtds')) return;
+    const el = e.target, t = mtE().teams[+el.dataset.t]; if (!t) return;
+    const d = tmDbl(t); d[+el.dataset.j] = +el.value; t.d = d; save(); refreshDbl();
   });
   $('mtBox').addEventListener('click', e => {
-    if (state.started || !e.target.closest('#mtReroll')) return;
-    const c = mtCfg(); c.rnd = null; c.cfg = {}; mtMap(); save(); renderMT();
+    if (state.started) return;
+    if (e.target.closest('#mtAdd')) { mtE().teams.push(MT_EMPTY()); save(); renderMT(); updateTeamHint(); updateRRHint(); updateDurHint(); const n = $('mtBox').querySelectorAll('.mtname'); n[n.length - 1].focus(); return; }
+    const del = e.target.closest('[data-del]');
+    if (del) { const i = +del.dataset.del, T = mtE().teams, t = T[i];
+      const go = () => { T.splice(i, 1); save(); renderMT(); updateTeamHint(); updateRRHint(); updateDurHint(); };
+      if (t.p.some(p => p.name.trim())) ask(tmName(t, i) + ' mit allen eingetragenen Spielern entfernen?', 'Entfernen', go, true); else go(); }
   });
 
   /* ---------- Einstellungen ---------- */
@@ -1744,7 +1774,7 @@ const Core = (() => {
     $('tSetsKO').disabled = state.started && !koSetsOpen();
     $('tSetsFin').disabled = state.started && !finSetsOpen();
     applyModeUI();
-    $('btnStart').disabled = state.started || !state.listDone;
+    $('btnStart').disabled = state.started || (!state.listDone && $('tKind').value !== 'mteam');
     setTitle();
     updateRoundHint();
   }
@@ -1827,19 +1857,22 @@ const Core = (() => {
   });
 
   function doStart() {
+    if ($('tKind').value === 'mteam') {
+      state.settings.useTTR = $('tUseTTR').checked;
+      const T = mtE().teams, w = state.settings.useTTR;
+      state.draft = []; T.forEach(t => t.p.forEach(p => { if (String(p.name || '').trim()) state.draft.push({ name: p.name.trim(), ttr: w ? String(p.ttr || '') : '' }); }));
+      state.listDone = true;
+    }
     const entries = state.draft, withTTR = !!state.settings.useTTR;
     state.name = $('tName').value.trim();
-    const kind = $('tKind').value, teams = kind !== 'single', mteam = kind === 'mteam', tman = state.settings.tman || {}, mt = state.settings.mt || null;
+    const kind = $('tKind').value, teams = kind !== 'single', mteam = kind === 'mteam', tman = state.settings.tman || {};
     if (mteam) {
-      const T = mtTeams(), ttr = j => +entries[j].ttr || 0;
-      const list = T.map(tm => {
-        const memIdx = tm.sing.concat(tm.x != null ? [tm.x] : []), pos = j => memIdx.indexOf(j), o = tm.dopts[tm.d];
-        const mem = memIdx.map(j => ({ name: entries[j].name, ttr: withTTR ? +entries[j].ttr : null }));
-        return { name: tm.name, ttr: withTTR ? Math.round(tm.sing.reduce((t, j) => t + ttr(j), 0) / 4) : null, members: mem,
-          dbl: [o[0].map(pos), o[1].map(pos)], str: withTTR ? -tm.sing.reduce((t, j) => t + ttr(j), 0) : tm.sing.reduce((t, j) => t + j, 0), t: tm.t };
+      state.players = mtE().teams.map((t, i) => {
+        const n = hasX(t) ? 5 : 4, mem = [];
+        for (let k = 0; k < n; k++) mem.push({ name: pn(t, k), ttr: withTTR ? +t.p[k].ttr : null });
+        const d = tmDbl(t);
+        return { id: i + 1, name: tmName(t, i), ttr: withTTR ? Math.round(mem.slice(0, 4).reduce((x, m) => x + (m.ttr || 0), 0) / 4) : null, members: mem, dbl: [[d[0], d[1]], [d[2], d[3]]] };
       });
-      list.sort((x, y) => x.str - y.str || x.t - y.t);
-      state.players = list.map((p, i) => ({ id: i + 1, name: p.name, ttr: p.ttr, members: p.members, dbl: p.dbl }));
     } else if (teams) {
       const groups = buildTeams(entries.length, $('tTdraw').value);
       const strength = g => withTTR ? -g.reduce((t, i) => t + (+entries[i].ttr || 0), 0) : g.reduce((t, i) => t + i, 0);
@@ -1850,13 +1883,13 @@ const Core = (() => {
       });
     } else state.players = entries.map((r, i) => ({ id: i + 1, name: r.name, ttr: withTTR ? +r.ttr : null }));
     const mode0 = ['ko', 'group', 'rr'].includes($('tMode').value) ? $('tMode').value : 'swiss';
-    const mode = teams && mode0 === 'group' ? 'swiss' : mode0;
+    const mode = mteam ? 'rr' : teams && mode0 === 'group' ? 'swiss' : mode0;
     const gman = state.settings.gman || {}, manMap = mode === 'group' && $('tGdraw').value === 'manual' ? manualMap() : null;
     state.settings = { mode, useTTR: withTTR, rounds: parseInt($('tRounds').value, 10), setsToWin: parseInt($('tSets').value, 10),
       setsKO: mode === 'group' ? parseInt($('tSetsKO').value, 10) : parseInt($('tSets').value, 10), setsFinal: (mode === 'swiss' || mode === 'rr') ? 0 : (parseInt($('tSetsFin').value, 10) || 0),
       tieMode: $('tTie').value, firstRound: $('tFirst').value, draw: $('tDraw').value, third: $('tThird').value === '1', tables: readTables(),
       groups: parseInt($('tGroups').value, 10), adv: parseInt($('tAdv').value, 10), gdraw: $('tGdraw').value, gman,
-      teams, tsize: mteam ? 4 : 2, msys: $('tMsys').value, mt, tdraw: $('tTdraw').value, tfmt: parseInt($('tTfmt').value, 10), tpair: $('tTpair').value, tman };
+      teams, tsize: mteam ? 4 : 2, msys: $('tMsys').value, mtE: state.settings.mtE, tdraw: $('tTdraw').value, tfmt: parseInt($('tTfmt').value, 10), tpair: $('tTpair').value, tman };
     if (mode === 'group') {
       const G = state.settings.groups, ga = manMap || Core.groupAssign(state);
       state.players.forEach((p, i) => { p.group = ga[i]; });
@@ -1880,13 +1913,14 @@ const Core = (() => {
   }
   $('btnStart').addEventListener('click', () => {
     const msg = $('setupMsg'); clearMsg(msg);
-    if (!state.listDone) return showMsg(msg, 'Bitte zuerst die Teilnehmereingabe abschließen.', 'err');
     if ($('tKind').value === 'mteam') {
-      const np = state.draft.length;
-      if (!mtCount(np)) return showMsg(msg, np + ' Teilnehmer: Für Mannschaften (je 4 Einzelspieler, optional ein 5. Spieler fürs Doppel) sind 8–10, 12–15 oder ab 16 Teilnehmer nötig.', 'err');
-      const bad = mtTeams().find(t => !t.ok);
-      if (bad) return showMsg(msg, bad.name + ' hat ' + bad.idx.length + ' Spieler. Jede Mannschaft braucht 4 Spieler (optional einen 5. für das Doppel). Bitte die Einteilung anpassen.', 'err');
+      const err = mtCheckAll();
+      if (err) return showMsg(msg, err, 'err');
+      const k = mtE().teams.length;
+      if (k > 12) return ask(k + ' Mannschaften bei „Jeder gegen Jeden“ ergeben ' + Core.rrGames(k) + ' Begegnungen mit je 10 Spielen.', 'Trotzdem starten', doStart);
+      return doStart();
     }
+    if (!state.listDone) return showMsg(msg, 'Bitte zuerst die Teilnehmereingabe abschließen.', 'err');
     if ($('tKind').value === 'team') {
       const np = state.draft.length;
       if (np % 2) return showMsg(msg, np + ' Teilnehmer: Für 2er-Teams wird eine gerade Teilnehmerzahl benötigt. Bitte einen Spieler ergänzen oder streichen.', 'err');
@@ -1896,7 +1930,7 @@ const Core = (() => {
         for (let t = 0; t < np / 2; t++) if (map.filter(x => x === t).length !== 2) return showMsg(msg, 'Team ' + (t + 1) + ' hat nicht genau 2 Spieler. Bitte die Teameinteilung anpassen.', 'err');
       }
     }
-    const kd = $('tKind').value, units = kd === 'mteam' ? mtCount(state.draft.length) : kd === 'team' ? state.draft.length / 2 : state.draft.length;
+    const kd = $('tKind').value, units = kd === 'mteam' ? mtE().teams.length : kd === 'team' ? state.draft.length / 2 : state.draft.length;
     const uLbl = kd === 'mteam' ? ' Mannschaften' : kd === 'team' ? ' Teams' : ' Teilnehmer', uDat = kd === 'mteam' ? ' Mannschaften' : kd === 'team' ? ' Teams' : ' Teilnehmern';
     if ($('tMode').value === 'ko') return doStart();
     if ($('tMode').value === 'rr') {

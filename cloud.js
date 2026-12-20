@@ -637,7 +637,7 @@ let autoSwitched = false;
     }
     const mSig = m => m ? stable([m.raw || [], m.result || null, !!m.locked, m.table == null ? null : m.table, !!m.hold, m.sub || null]) : '';
     function structSig(st) {
-      const se = Object.assign({}, st.settings || {}); ['tables', 'tieMode', 'setsKO', 'setsFinal', 'gman', 'tman', 'mt'].forEach(k => delete se[k]);
+      const se = Object.assign({}, st.settings || {}); ['tables', 'tieMode', 'setsKO', 'setsFinal', 'gman', 'tman', 'mt', 'mtE'].forEach(k => delete se[k]);
       return stable([!!st.started, (st.players || []).map(p => [p.id, p.name, p.group]), se, (st.rounds || []).map(r => r.map(m => [m.a, m.b, !!m.p3]))]);
     }
     // 3-Wege-Zusammenführung des Turnierstands: Basis (letzter gemeinsamer Stand), lokal, Cloud
@@ -675,7 +675,7 @@ let autoSwitched = false;
         conf.push(nm(m.a) + ' – ' + nm(m.b) + ': hier ' + res(base === L ? om : m) + ' · anderes Gerät ' + res(base === L ? m : om));
       }));
       ['name', 'draft', 'listDone'].forEach(k => { if (stable(other[k]) !== stable(B[k]) && stable(out[k]) === stable(B[k])) out[k] = other[k]; });
-      ['tables', 'tieMode', 'setsKO', 'setsFinal', 'gman', 'tman', 'mt'].forEach(k => {
+      ['tables', 'tieMode', 'setsKO', 'setsFinal', 'gman', 'tman', 'mt', 'mtE'].forEach(k => {
         const o = other.settings || {}, b0 = B.settings || {}; out.settings = out.settings || {};
         if (stable(o[k]) !== stable(b0[k]) && stable(out.settings[k]) === stable(b0[k])) out.settings[k] = o[k];
       });
