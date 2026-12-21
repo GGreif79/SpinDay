@@ -292,6 +292,80 @@
   .tcard .tm:first-of-type { border-top:none; }
   .tcard .tm span { color:var(--grey); font-weight:600; white-space:nowrap; }
   @media (prefers-color-scheme: dark) { body.viewer-mode .tcard { background:inherit; } }
+
+  /* ===== Tisch-Ansicht (Hallenübersicht) ===== */
+  .hall-hd { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 12px; margin-bottom:6px; }
+  .hall-hd h3 { margin:0; }
+  .hall-lg { font-size:.78rem; color:var(--grey); display:flex; flex-wrap:wrap; gap:4px 10px; }
+  .hall-lg i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; vertical-align:0; }
+  .hall-t2 { display:grid; grid-template-columns:repeat(auto-fill, minmax(165px,1fr)); gap:8px; }
+  .tt { position:relative; border:1px solid var(--border); border-left:6px solid #9ca3af; border-radius:10px; background:#fff; padding:8px 10px; font-size:.88rem; line-height:1.3; text-align:left; font-family:inherit; color:#111827; width:100%; }
+  button.tt { cursor:pointer; } button.tt:hover { box-shadow:0 0 0 2px var(--blue-l); } button.tt:focus-visible { outline:3px solid #93c5fd; outline-offset:1px; }
+  .tt .tn { display:flex; justify-content:space-between; align-items:baseline; gap:6px; font-weight:800; color:var(--blue); font-size:.95rem; margin-bottom:3px; }
+  .tt .tn small { color:var(--grey); font-weight:600; font-size:.78rem; white-space:nowrap; }
+  .tt .st { font-size:.75rem; font-weight:700; border-radius:999px; padding:1px 8px; white-space:nowrap; }
+  .tt .pl { font-weight:600; overflow-wrap:anywhere; }
+  .tt .mt { display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:6px; min-height:20px; }
+  .tt .mt b { color:#111827; font-size:.95rem; }
+  .tt.free { border-left-color:#22a04b; background:#f3fbf5; } .tt.free .st { background:#dcf3e2; color:#1e7b34; }
+  .tt.call { border-left-color:var(--blue); } .tt.call .st { background:var(--blue-l); color:var(--blue); }
+  .tt.run { border-left-color:#e0a100; background:#fffaeb; } .tt.run .st { background:#fdecb5; color:#7a5200; }
+  .tt.late { border-left-color:var(--red); background:#fdf1f0; } .tt.late .st { background:#fbd5d1; color:var(--red); }
+  .hall-next { margin-top:10px; border-top:1px dashed var(--border); padding-top:8px; font-size:.88rem; }
+  .hall-next b.h { color:var(--orange); }
+  .hall-next ol { margin:4px 0 0; padding-left:22px; } .hall-next li { margin:2px 0; }
+  .match.flash { animation:mflash 1.6s ease 1; }
+  @keyframes mflash { 0%,60% { box-shadow:0 0 0 4px #fbbf24; } 100% { box-shadow:none; } }
+  /* ===== Mein Spieler ===== */
+  #meBar { display:none; margin:0 0 14px; }
+  body.viewer-mode #meBar.on { display:block; }
+  .me { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; background:#fff; border:1px solid var(--border); border-left:6px solid var(--blue); border-radius:12px; padding:10px 12px; }
+  .me select { width:auto; max-width:100%; flex:0 1 230px; padding:8px 10px; font-weight:600; }
+  .me .ms { flex:1 1 220px; font-size:1rem; line-height:1.35; }
+  .me .ms b { color:var(--blue); }
+  .me .ms small { display:block; color:var(--grey); font-size:.85rem; }
+  .me .mbell { border:1px solid var(--border); background:#fff; border-radius:999px; padding:7px 12px; font-size:.9rem; font-weight:600; cursor:pointer; font-family:inherit; color:#374151; }
+  .me .mbell.on { background:#e7f5ea; border-color:#b7dfc1; color:var(--green); }
+  .me.now { border-left-color:#22a04b; background:#f1faf3; animation:mpulse 2s ease-in-out 3; }
+  .me.now .ms b { color:var(--green); font-size:1.12rem; }
+  .me.wait { border-left-color:#e0a100; }
+  @keyframes mpulse { 0%,100% { box-shadow:none; } 50% { box-shadow:0 0 0 5px rgba(34,160,75,.25); } }
+  /* ===== Hallenbildschirm ===== */
+  #tv { position:fixed; inset:0; z-index:90; background:#f4f6f9; color:#111827; display:none; flex-direction:column; font-size:clamp(14px, 1.55vw, 34px); }
+  #tv.show { display:flex; }
+  #tv .tvh { display:flex; align-items:center; gap:.8em; background:var(--blue); color:#fff; padding:.5em 1em; }
+  #tv .tvh .tl { font-weight:900; font-size:1.5em; letter-spacing:.02em; }
+  #tv .tvh .tn { font-weight:600; opacity:.9; font-size:1.05em; }
+  #tv .tvh .tp { margin-left:auto; font-weight:800; font-size:1.2em; }
+  #tv .tvh .tc { font-variant-numeric:tabular-nums; font-weight:700; font-size:1.1em; opacity:.95; }
+  #tv .tvx { background:transparent; color:#fff; border:2px solid rgba(255,255,255,.6); border-radius:.4em; font-size:1em; padding:.15em .55em; cursor:pointer; font-family:inherit; }
+  #tv .tvb { flex:1; overflow:hidden; padding:1em 1.2em; cursor:pointer; }
+  #tv .tvf { display:flex; justify-content:center; gap:.5em; padding:.5em; }
+  #tv .tvf i { width:.6em; height:.6em; border-radius:50%; background:#cbd5e1; } #tv .tvf i.on { background:var(--blue); }
+  #tv .tvg { display:grid; grid-template-columns:repeat(auto-fill, minmax(15em,1fr)); gap:.8em; }
+  #tv .tvt { background:#fff; border:1px solid var(--border); border-left:.4em solid var(--blue); border-radius:.6em; padding:.6em .8em; }
+  #tv .tvt.run { border-left-color:#e0a100; } #tv .tvt.free { border-left-color:#22a04b; color:var(--grey); }
+  #tv .tvt .n { display:flex; justify-content:space-between; color:var(--blue); font-weight:900; font-size:1.1em; }
+  #tv .tvt .n span { color:#111827; }
+  #tv .tvt .p { font-weight:700; font-size:1.15em; margin-top:.2em; overflow-wrap:anywhere; }
+  #tv .tvt .v { color:var(--grey); font-weight:600; font-size:.8em; }
+  #tv ol.tvq { margin:0; padding-left:1.6em; font-size:1.2em; columns:2; column-gap:2em; } #tv ol.tvq li { margin:.25em 0; break-inside:avoid; font-weight:600; }
+  #tv table.tvr { width:100%; border-collapse:collapse; font-size:1.05em; background:#fff; border-radius:.5em; overflow:hidden; }
+  #tv table.tvr th { background:var(--blue-l); color:var(--blue); text-align:left; padding:.35em .6em; }
+  #tv table.tvr td { padding:.3em .6em; border-bottom:1px solid #e5e7eb; font-weight:600; }
+  #tv table.tvr td.c, #tv table.tvr th.c { text-align:center; }
+  #tv table.tvr tr.r1 td { background:#fff8db; }
+  #tv .tve { font-size:1.4em; color:var(--grey); text-align:center; margin-top:3em; }
+  #tv .groups { grid-template-columns:repeat(auto-fill, minmax(22em,1fr)); }
+  #tv table.rank { font-size:1em; } #tv table.rank th, #tv table.rank td { padding:.3em .45em; }
+  #tv .gcard { padding:.5em .7em; } #tv .gcard h4 { font-size:1.15em; }
+  #tv .bcol h4 { font-size:.9em; height:auto; }
+  #tv .bracket { overflow:visible; } #tv .bcol { min-width:0; } #tv .bm { font-size:.85em; } #tv .bm .bp { padding:.25em .5em; } #tv .bm .bt { font-size:.75em; }
+  #tv .mtb .sc { font-size:3.5em; } #tv .mtb .tn { font-size:1.5em; }
+  #tv .tvres { display:grid; grid-template-columns:repeat(auto-fill, minmax(20em,1fr)); gap:.6em; }
+  #tv .tvres div { background:#fff; border:1px solid var(--border); border-radius:.5em; padding:.5em .8em; font-weight:600; }
+  #tv .tvres b { color:var(--green); }
+  @media print { #tv, #meBar { display:none !important; } }
   /* Handy (schmale Bildschirme) */
   @media (max-width:640px) {
     header { padding:6px 10px; padding-top:calc(6px + env(safe-area-inset-top)); gap:8px; }
@@ -462,6 +536,7 @@
 </header>
 
 <main id="main">
+  <div id="meBar" aria-live="polite"></div>
   <!-- ===== EINSTELLUNGEN ===== -->
   <section id="view-setup" class="active">
     <div class="scard" id="cardTour">
@@ -677,6 +752,7 @@
       <button type="button" class="btn sec admin-only" id="btnSlips">🖨 Ergebniszettel aktuelle Runde</button>
       <button type="button" class="btn sec admin-only hidden" id="btnSlipsNew">🖨 Neu aufgerufene Ergebniszettel</button>
       <button type="button" class="btn danger admin-only" id="btnUndo">Letzte Runde zurücknehmen</button>
+      <button type="button" class="btn sec" id="btnTV">📺 Hallenbildschirm</button>
       <button type="button" class="btn sec" id="btnPrintRound">📄 Rundenübersicht aktuelle Runde</button>
       <div class="msg" id="roundMsg"></div>
     </div>
@@ -802,8 +878,15 @@
         <li><b>Anzahl Tische</b> eintragen (leer = unbegrenzt). Gibt es mehr Partien als Tische, bekommen die übrigen Partien den Status <b>„wartet“</b>.</li>
         <li>Wird ein Ergebnis gespeichert, wird der Tisch frei und die nächste wartende Partie <b>automatisch aufgerufen</b>.</li>
         <li>Über das Tisch-Auswahlfeld einer Partie lässt sich der Tisch ändern. Ist der gewählte Tisch belegt, tauschen die beiden Partien. „Zurückstellen“ nimmt eine Partie aus der automatischen Vergabe, bis ihr wieder ein Tisch zugewiesen wird.</li>
-        <li>Die <b>Hallenübersicht</b> zeigt belegte und freie Tische sowie die Warteschlange. <b>„Neu aufgerufene Ergebniszettel“</b> druckt nur die Zettel der Partien, die seit dem letzten Druck einen Tisch bekommen haben.</li>
+        <li><b>Tisch-Ansicht</b> unter „2. Runden“: eine Kachel je Tisch – <b>grün</b> = frei, <b>blau</b> = aufgerufen, <b>gelb</b> = läuft (mit Zwischenstand), <b>rot</b> = „Ergebnis fehlt?“ (deutlich länger als üblich). Dazu die Laufzeit seit dem Aufruf und darunter „Als Nächstes“. Spielleiter: Kachel antippen springt direkt zur Partie.</li>
+        <li>Die Tisch-Ansicht zeigt außerdem die Warteschlange. <b>„Neu aufgerufene Ergebniszettel“</b> druckt nur die Zettel der Partien, die seit dem letzten Druck einen Tisch bekommen haben.</li>
         <li>Die Tischanzahl kann während des Turniers geändert werden (Feld verlassen bzw. Enter). Laufende Partien behalten ihren Tisch.</li>
+      </ul>
+      <h3>Mein Spieler &amp; Hallenbildschirm</h3>
+      <ul>
+        <li><b>Mein Spieler</b> (Live-Ansicht): Oben den eigenen Namen wählen. SpinDay zeigt dann „Jetzt: Tisch 3 gegen …“, den Platz in der Warteschlange, Freilos oder das letzte Ergebnis. Die Auswahl gilt nur auf diesem Gerät.</li>
+        <li><b>🔔 Benachrichtigen</b>: Wird man aufgerufen, vibriert das Handy und es erscheint eine Mitteilung – solange SpinDay geöffnet ist.</li>
+        <li><b>📺 Hallenbildschirm</b> (unter „2. Runden“): Vollbild für Beamer/TV. Wechselt alle 12 Sekunden zwischen Laufende Spiele, Als Nächstes, Letzte Ergebnisse und Tabelle/Gruppen/Turnierbaum. Antippen bzw. Leertaste = nächste Seite, ✕ oder Esc = schließen. Am besten über den Zuschauer-Link öffnen – dann aktualisiert er sich live.</li>
       </ul>
       <h3>6. Rangliste</h3>
       <ul>
@@ -849,6 +932,8 @@
 <div id="slips"></div>
 <!-- ===== DRUCKDOKUMENTE ===== -->
 <div id="printDoc"></div>
+<!-- ===== HALLENBILDSCHIRM ===== -->
+<div id="tv" role="dialog" aria-modal="true" aria-label="Hallenbildschirm"></div>
 
 <script>
 /* ==== CORE START (Turnierlogik) ==== */
@@ -2240,38 +2325,212 @@ const Core = (() => {
       if (onTable.has(m.a) || onTable.has(m.b)) return;   // Spieler steht gerade an einem anderen Tisch
       while (busy.has(t)) t++;
       if (lim > 0 && t > lim) return;
-      m.table = t; m.printed = false; busy.add(t); onTable.add(m.a); onTable.add(m.b); changed = true;
+      m.table = t; m.printed = false; m.tAt = Date.now(); busy.add(t); onTable.add(m.a); onTable.add(m.b); changed = true;
     });
     return changed;
   }
-  function renderHall() {
-    const el = $('hall'), lim = limitT();
-    const nb = $('btnSlipsNew');
-    if (!state.started || !state.rounds.length || !lim) { el.classList.add('hidden'); el.innerHTML = ''; nb.classList.add('hidden'); return; }
-    const round = state.rounds[state.rounds.length - 1];
-    const games = round.filter(m => m.b !== null);
+  /* ---------- Tisch-Ansicht, Mein Spieler, Hallenbildschirm ---------- */
+  const MINS = { 1: 6, 2: 12, 3: 18 };            // erwartete Spieldauer je Gewinnsätze (Minuten)
+  const expMin = m => (MINS[stw(m)] || 18) * (m.sub ? m.sub.filter(g => !g.x).length : 1);
+  const minsSince = t => t ? Math.max(0, Math.floor((Date.now() - t) / 60000)) : null;
+  const vsTxt = m => esc(nameOf(m.a)) + ' – ' + esc(nameOf(m.b));
+  const grpTag = m => (m.g != null && isGroup() && state.rounds.length === 1) ? '<span class="gtag" style="--gc:' + gc(m.g) + '">' + GL[m.g] + '</span> ' : '';
+  function liveScore(m) {
+    if (m.sub) { const r = Core.teamResult(m); return (r.sa + r.sb) ? r.sa + ':' + r.sb : ''; }
+    const ev = Core.evalMatch(m.raw || [], stw(m)); return ev.sets.length ? ev.sa + ':' + ev.sb : '';
+  }
+  // Status einer Partie am Tisch: call = aufgerufen, run = läuft, late = Ergebnis überfällig
+  function tStatus(m) {
+    const min = minsSince(m.tAt), late = min != null && min > expMin(m) * 1.4;
+    if (late) return { cls: 'late', txt: '⚠ Ergebnis fehlt?', min };
+    if (hasInput(m)) return { cls: 'run', txt: '▶ läuft', min };
+    return { cls: 'call', txt: '📢 aufgerufen', min };
+  }
+  function hallData() {
+    const ri = state.rounds.length - 1, round = state.rounds[ri] || [];
+    const games = round.map((m, mi) => ({ m, mi })).filter(x => x.m.b !== null);
     const busy = {};
-    games.forEach(m => { if (!m.played && m.table != null) busy[m.table] = m; });
-    const nums = new Set();
+    games.forEach(x => { if (!x.m.played && x.m.table != null) busy[x.m.table] = x; });
+    const lim = limitT(), nums = new Set(Object.keys(busy).map(Number));
     for (let i = 1; i <= lim; i++) nums.add(i);
-    Object.keys(busy).forEach(k => nums.add(+k));
-    let h = '<h3>Hallenübersicht</h3><div class="hall-t">';
-    Array.from(nums).sort((x, y) => x - y).forEach(t => {
-      const m = busy[t];
-      const gt = m && m.g != null && isGroup() && state.rounds.length === 1;
-      h += m ? '<div class="ht' + (gt ? ' g' : '') + '"' + (gt ? ' style="--gc:' + gc(m.g) + '"' : '') + '><b>Tisch ' + t + (gt ? ' <span class="gtag" style="--gc:' + gc(m.g) + '">' + GL[m.g] + '</span>' : '') + '</b>' + esc(nameOf(m.a)) + ' – ' + esc(nameOf(m.b)) + '</div>'
-             : '<div class="ht free"><b>Tisch ' + t + '</b>frei</div>';
+    const wait = games.filter(x => !x.m.played && x.m.table == null);
+    return { ri, games, busy, lim, tables: Array.from(nums).sort((x, y) => x - y), wait };
+  }
+  function renderHall() {
+    renderMe(); if (tvOpen) renderTV();
+    const el = $('hall'), nb = $('btnSlipsNew'), lim = limitT();
+    if (!state.started || !state.rounds.length || isMT()) { el.classList.add('hidden'); el.innerHTML = ''; nb.classList.add('hidden'); return; }
+    const d = hallData();
+    if (!d.tables.length && !d.wait.length) { el.classList.add('hidden'); el.innerHTML = ''; nb.classList.add('hidden'); return; }
+    const admin = !document.body.classList.contains('viewer-mode');
+    let h = '<div class="hall-hd"><h3>🏓 Tische</h3><div class="hall-lg"><span><i style="background:#22a04b"></i>frei</span><span><i style="background:var(--blue)"></i>aufgerufen</span><span><i style="background:#e0a100"></i>läuft</span><span><i style="background:var(--red)"></i>Ergebnis fehlt?</span></div></div><div class="hall-t2">';
+    d.tables.forEach(t => {
+      const x = d.busy[t];
+      if (!x) { h += '<div class="tt free"><div class="tn">Tisch ' + t + '</div><div class="pl" style="color:var(--grey)">' + (d.wait.length ? 'wartet auf freie Spieler' : '–') + '</div><div class="mt"><span class="st">frei</span></div></div>'; return; }
+      const m = x.m, st = tStatus(m), sc = liveScore(m);
+      const inner = '<div class="tn">Tisch ' + t + '<small>' + (st.min != null ? '⏱ ' + st.min + ' Min.' : '') + '</small></div><div class="pl">' + grpTag(m) + vsTxt(m) + '</div>' +
+        '<div class="mt"><span class="st">' + st.txt + '</span><b>' + sc + '</b></div>';
+      h += admin ? '<button type="button" class="tt ' + st.cls + '" data-goto="' + d.ri + '-' + x.mi + '" title="Zur Partie springen">' + inner + '</button>'
+                 : '<div class="tt ' + st.cls + '">' + inner + '</div>';
     });
     h += '</div>';
-    const wait = games.filter(m => !m.played && m.table == null);
-    if (wait.length) h += '<div class="hall-wait">⏳ <b>Wartend (' + wait.length + '):</b> ' +
-      wait.map(m => (m.g != null && isGroup() && state.rounds.length === 1 ? '[' + GL[m.g] + '] ' : '') + esc(nameOf(m.a)) + ' – ' + esc(nameOf(m.b)) + (m.hold ? ' (zurückgestellt)' : '')).join(' · ') + '</div>';
+    if (d.wait.length) {
+      h += '<div class="hall-next"><b class="h">⏳ Als Nächstes (' + d.wait.length + ')</b><ol>' + d.wait.slice(0, 5).map(x => '<li>' + grpTag(x.m) + vsTxt(x.m) + (x.m.hold ? ' <i>(zurückgestellt)</i>' : '') + '</li>').join('') + '</ol>' +
+        (d.wait.length > 5 ? '<div class="hint">+ ' + (d.wait.length - 5) + ' weitere</div>' : '') + '</div>';
+    }
     el.innerHTML = h; el.classList.remove('hidden');
-    const nNew = games.filter(m => m.table != null && !m.printed && !m.played).length;
+    if (!lim) { nb.classList.add('hidden'); return; }
+    const nNew = d.games.filter(x => x.m.table != null && !x.m.printed && !x.m.played).length;
     nb.classList.remove('hidden');
     nb.textContent = '\uD83D\uDDA8 Neu aufgerufene Ergebniszettel (' + nNew + ')';
     nb.disabled = !nNew;
   }
+  // Kachel antippen: zur Partie springen
+  $('hall').addEventListener('click', e => {
+    const b = e.target.closest('[data-goto]'); if (!b) return;
+    const [ri, mi] = b.dataset.goto.split('-').map(Number);
+    let el = $('mc-' + ri + '-' + mi);
+    if (!el || el.offsetParent === null) { try { localStorage.setItem('sd_gtab', 'all'); } catch (err) {} renderRounds(true); el = $('mc-' + ri + '-' + mi); }
+    if (!el) return;
+    const det = el.closest('details'); if (det) det.open = true;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  });
+
+  /* Mein Spieler (nur Zuschauer): Auswahl wird nur auf diesem Gerät gespeichert */
+  let meInit = false, meLastKey = null;
+  function meList() {
+    const out = [];
+    state.players.forEach((p, i) => {
+      if (p.members && p.members.length) p.members.forEach(x => { if (x && x.name) out.push({ id: p.id, name: x.name, lbl: x.name + ' (' + (isMT() ? p.name : 'Team ' + (i + 1)) + ')' }); });
+      else out.push({ id: p.id, name: p.name, lbl: p.name });
+    });
+    return out.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  }
+  function meGet() { try { return JSON.parse(localStorage.getItem('sd_me') || 'null'); } catch (e) { return null; } }
+  function meStatus(me) {
+    const id = me.id, R = state.rounds, ri = R.length - 1, round = R[ri] || [];
+    if (isMT() && mtSingle()) {
+      const m = round[0], g = m.sub.find(x => !x.x && !x.locked);
+      const r = Core.teamResult(m);
+      return { key: 'mt', cls: '', html: '<b>' + esc(nameOf(id)) + '</b> · Stand ' + r.sa + ':' + r.sb + (g ? '<small>Nächstes Spiel: ' + esc(subLbl(g, '')) + '</small>' : '<small>Alle Spiele gespielt</small>') };
+    }
+    const mine = round.map((m, mi) => ({ m, mi })).filter(x => x.m.a === id || x.m.b === id);
+    const open = mine.filter(x => x.m.b !== null && !x.m.played);
+    const opp = m => esc(nameOf(m.a === id ? m.b : m.a));
+    const now = open.find(x => x.m.table != null);
+    if (now) {
+      const sc = liveScore(now.m);
+      return { key: ri + ':' + now.mi + ':' + now.m.table, now: true, cls: 'now', html: '<b>🏓 Jetzt: Tisch ' + now.m.table + '</b> gegen ' + opp(now.m) + (sc ? ' · läuft ' + sc : '') + '<small>' + esc(roundName(ri)) + '</small>' };
+    }
+    if (open.length) {
+      const all = round.filter(m => m.b !== null && !m.played && m.table == null);
+      const pos = all.indexOf(open[0].m) + 1;
+      return { key: 'w' + ri + ':' + open[0].mi, cls: 'wait', html: '<b>⏳ Als Nächstes</b> gegen ' + opp(open[0].m) + '<small>Platz ' + pos + ' in der Warteschlange' + (open.length > 1 ? ' · noch ' + open.length + ' Spiele in dieser Runde' : '') + '</small>' };
+    }
+    if (mine.some(x => x.m.b === null)) return { key: 'bye' + ri, cls: '', html: '<b>Freilos</b> in ' + esc(roundName(ri)) + '<small>Du bist in dieser Runde spielfrei.</small>' };
+    if (hasKO()) {
+      const kr = Core.koRanking(state).find(x => x.id === id);
+      if (kr && kr.place) return { key: 'end', cls: '', html: '<b>' + (kr.place === 1 ? '🏆 Turniersieger!' : 'Platz ' + kr.place) + '</b><small>' + esc(kr.out || '') + '</small>' };
+    }
+    const last = mine.find(x => x.m.played);
+    const rk = !hasKO() ? Core.ranking(state).find(x => x.id === id) : null;
+    const fin = finishedNow();
+    let h = last ? (Core.wside(last.m.result) * (last.m.a === id ? 1 : -1) > 0 ? '✔ Gewonnen ' : '✖ Verloren ') + (last.m.a === id ? last.m.result.sa + ':' + last.m.result.sb : last.m.result.sb + ':' + last.m.result.sa) + ' gegen ' + opp(last.m) : 'Kein Spiel in dieser Runde';
+    return { key: 'done' + ri, cls: '', html: '<b>' + (fin ? '🏁 Turnier beendet' : h) + '</b><small>' + (rk ? (fin ? 'Endplatz ' : 'Aktuell Platz ') + rk.rank : (fin ? '' : 'Warte auf die nächste Runde')) + (fin && last ? ' · ' + h : '') + '</small>' };
+  }
+  function meNotify(st) {
+    try { if (navigator.vibrate) navigator.vibrate([250, 120, 250]); } catch (e) {}
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const txt = st.html.replace(/<small>.*$/, '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+    const opt = { body: txt, icon: 'icon-192.png', tag: 'spinday-me', renotify: true };
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r => { if (r) r.showNotification('SpinDay – Du bist dran!', opt); else new Notification('SpinDay – Du bist dran!', opt); }).catch(() => {});
+    else { try { new Notification('SpinDay – Du bist dran!', opt); } catch (e) {} }
+  }
+  function renderMe() {
+    const box = $('meBar'); if (!box) return;
+    if (!state.started || !state.players.length) { box.classList.remove('on'); box.innerHTML = ''; return; }
+    box.classList.add('on');
+    let me = meGet(), list = meList();
+    if (me && !list.some(x => x.id === me.id && x.name === me.name)) me = null;   // anderes Turnier
+    const sel = '<select id="meSel" aria-label="Mein Spieler"><option value="">👤 Mein Spieler wählen …</option>' +
+      list.map((x, i) => '<option value="' + i + '"' + (me && x.id === me.id && x.name === me.name ? ' selected' : '') + '>' + esc(x.lbl) + '</option>').join('') + '</select>';
+    if (!me) { box.innerHTML = '<div class="me">' + sel + '<div class="ms"><small>Namen wählen – dann zeigt SpinDay dir hier dein nächstes Spiel und deinen Tisch.</small></div></div>'; meInit = true; return; }
+    const st = meStatus(me), perm = ('Notification' in window) ? Notification.permission : 'none';
+    const bell = perm === 'none' ? '' : '<button type="button" class="mbell' + (perm === 'granted' ? ' on' : '') + '" id="meBell">' + (perm === 'granted' ? '🔔 an' : '🔔 Benachrichtigen') + '</button>';
+    box.innerHTML = '<div class="me ' + st.cls + '">' + sel + '<div class="ms">' + st.html + '</div>' + bell + '</div>';
+    if (meInit && st.now && st.key !== meLastKey) meNotify(st);
+    meLastKey = st.key; meInit = true;
+  }
+  $('meBar').addEventListener('change', e => {
+    if (e.target.id !== 'meSel') return;
+    const x = meList()[+e.target.value];
+    try { if (x) localStorage.setItem('sd_me', JSON.stringify({ id: x.id, name: x.name })); else localStorage.removeItem('sd_me'); } catch (err) {}
+    meInit = false; meLastKey = null; renderMe();
+  });
+  $('meBar').addEventListener('click', e => {
+    if (e.target.id !== 'meBell' || !('Notification' in window)) return;
+    if (Notification.permission === 'granted') return;
+    Notification.requestPermission().then(() => renderMe());
+  });
+
+  /* Hallenbildschirm: Vollbild, wechselt automatisch Laufende Spiele → Als Nächstes → Ergebnisse → Tabelle */
+  let tvOpen = false, tvPage = 0, tvTimer = null, tvClock = null;
+  const TV_SEC = 12;
+  function tvPages() {
+    const P = [];
+    if (mtSingle()) { P.push({ t: 'Spielstand', h: mtBoardHtml(false) }); return P; }
+    const d = hallData();
+    const tiles = d.tables.map(t => {
+      const x = d.busy[t];
+      if (!x) return '<div class="tvt free"><div class="n">Tisch ' + t + '</div><div class="p">frei</div></div>';
+      const sc = liveScore(x.m);
+      return '<div class="tvt' + (sc ? ' run' : '') + '"><div class="n">Tisch ' + t + '<span>' + sc + '</span></div><div class="p">' + grpTag(x.m) + esc(nameOf(x.m.a)) + '</div><div class="v">gegen</div><div class="p">' + esc(nameOf(x.m.b)) + '</div></div>';
+    }).join('');
+    P.push({ t: 'Laufende Spiele', h: tiles ? '<div class="tvg">' + tiles + '</div>' : '<div class="tve">Gerade läuft kein Spiel.</div>' });
+    if (d.wait.length) P.push({ t: 'Als Nächstes', h: '<ol class="tvq">' + d.wait.slice(0, 16).map(x => '<li>' + grpTag(x.m) + vsTxt(x.m) + '</li>').join('') + '</ol>' + (d.wait.length > 16 ? '<div class="tve" style="margin-top:.5em;font-size:1em">+ ' + (d.wait.length - 16) + ' weitere</div>' : '') });
+    const done = d.games.filter(x => x.m.played && x.m.result).sort((p, q) => (q.m.tEnd || 0) - (p.m.tEnd || 0)).slice(0, 8);
+    if (done.length) P.push({ t: 'Letzte Ergebnisse', h: '<div class="tvres">' + done.map(x => { const w = Core.wside(x.m.result); return '<div>' + grpTag(x.m) + (w > 0 ? '<b>' + esc(nameOf(x.m.a)) + '</b>' : esc(nameOf(x.m.a))) + ' – ' + (w < 0 ? '<b>' + esc(nameOf(x.m.b)) + '</b>' : esc(nameOf(x.m.b))) + ' &nbsp; ' + x.m.result.sa + ':' + x.m.result.sb + '</div>'; }).join('') + '</div>' });
+    if (isGroup() && state.rounds.length === 1) P.push({ t: 'Gruppen', h: groupTablesHtml() });
+    else if (hasKO()) P.push({ t: 'Turnierbaum', h: bracketHtml() });
+    else {
+      const rk = Core.ranking(state).slice(0, 12), mt = isMT();
+      P.push({ t: finishedNow() ? '🏆 Endstand' : 'Tabelle', h: '<table class="tvr"><thead><tr><th class="c">Platz</th><th>Name</th><th class="c">' + (mt ? 'Punkte' : 'Siege') + '</th><th class="c">' + (isTeam() ? 'Spiele' : 'Sätze') + '</th></tr></thead><tbody>' +
+        rk.map(x => '<tr class="' + (x.rank === 1 ? 'r1' : '') + '"><td class="c">' + x.rank + '.</td><td>' + esc(x.name) + '</td><td class="c">' + (mt ? x.points + ':' + x.pointsL : x.wins) + '</td><td class="c">' + (isTeam() ? x.gamesW + ':' + x.gamesL : x.setsW + ':' + x.setsL) + '</td></tr>').join('') + '</tbody></table>' });
+    }
+    return P;
+  }
+  function renderTV() {
+    const P = state.started ? tvPages() : [{ t: 'SpinDay', h: '<div class="tve">Noch kein Turnier gestartet.</div>' }];
+    if (tvPage >= P.length) tvPage = 0;
+    const pg = P[tvPage], now = new Date();
+    const sub = state.started && state.rounds.length ? esc(roundName(state.rounds.length - 1)) : '';
+    $('tv').innerHTML = '<div class="tvh"><span class="tl">SpinDay</span><span class="tn">' + esc(state.name || '') + (sub ? ' · ' + sub : '') + '</span><span class="tp">' + pg.t + '</span>' +
+      '<span class="tc">' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + '</span><button type="button" class="tvx" id="tvClose" aria-label="Hallenbildschirm schließen">✕</button></div>' +
+      '<div class="tvb" id="tvBody" title="Antippen = nächste Seite">' + pg.h + '</div>' +
+      '<div class="tvf">' + P.map((x, i) => '<i class="' + (i === tvPage ? 'on' : '') + '"></i>').join('') + '</div>';
+  }
+  function tvNext() { tvPage++; renderTV(); }
+  function openTV() {
+    tvOpen = true; tvPage = 0; $('tv').classList.add('show'); renderTV();
+    clearInterval(tvTimer); tvTimer = setInterval(tvNext, TV_SEC * 1000);
+    clearInterval(tvClock); tvClock = setInterval(() => { if (tvOpen) renderTV(); }, 30000);
+    const el = document.documentElement; try { if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); } catch (e) {}
+    try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
+  }
+  function closeTV() {
+    tvOpen = false; $('tv').classList.remove('show'); $('tv').innerHTML = '';
+    clearInterval(tvTimer); clearInterval(tvClock);
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+  }
+  $('btnTV').addEventListener('click', openTV);
+  $('tv').addEventListener('click', e => {
+    if (e.target.closest('#tvClose')) { closeTV(); return; }
+    if (e.target.closest('#tvBody')) { tvNext(); clearInterval(tvTimer); tvTimer = setInterval(tvNext, TV_SEC * 1000); }
+  });
+  document.addEventListener('keydown', e => { if (tvOpen && e.key === 'Escape') closeTV(); else if (tvOpen && (e.key === 'ArrowRight' || e.key === ' ')) { e.preventDefault(); tvNext(); } });
+  // Laufzeiten/Status alle 30 s aktualisieren (nicht während einer Eingabe)
+  setInterval(() => { if (state.started && !activeInput && !$('keypad').classList.contains('show')) renderHall(); }, 30000);
   function tableBadge(ri, m, mi) {
     if (isMT()) return '';
     const t = tableOf(ri, m), lim = limitT(), cur = ri === state.rounds.length - 1;
@@ -2600,8 +2859,8 @@ const Core = (() => {
     if (!t) { m.table = null; m.hold = true; m.printed = false; }
     else {
       const other = round.find(o => o !== m && o.b !== null && !o.played && o.table === t);
-      if (other) { other.table = m.table; other.hold = false; other.printed = false; }
-      m.table = t; m.hold = false; m.printed = false;
+      if (other) { other.table = m.table; other.hold = false; other.printed = false; other.tAt = Date.now(); }
+      m.table = t; m.hold = false; m.printed = false; m.tAt = Date.now();
     }
     assignTables(); save(); renderRounds();
   });
@@ -2678,7 +2937,7 @@ const Core = (() => {
     const m = state.rounds[ri][mi];
     for (let i = ev.sets.length; i < m.raw.length; i++) m.raw[i] = '';
     m.result = ev.team ? ev.team : { sa: ev.sa, sb: ev.sb, sets: ev.sets };
-    m.locked = true; m.played = true; m.hold = false;
+    m.locked = true; m.played = true; m.hold = false; m.tEnd = Date.now();
     let structural = false, msg = null;
     if (isGroup() && ri === 0 && state.rounds.length === 2) {   // Gruppenergebnis geändert: KO-Runde neu erstellen
       const nr = Core.koFromGroups(state);

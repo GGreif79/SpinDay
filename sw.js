@@ -1,5 +1,5 @@
 // SpinDay – Offline-Cache. Bei neuer App-Version VERSION erhöhen.
-const VERSION = 'spinday-v92';
+const VERSION = 'spinday-v93';
 
 const FILES = ['./', './index.html', './cloud.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png'];
 
@@ -19,5 +19,3 @@ self.addEventListener('fetch', e => {
       .catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
   );
 });
-
-
