@@ -341,7 +341,8 @@
   table.pd-t tr { break-inside:avoid; page-break-inside:avoid; }
   table.pd-rank th, table.pd-rank td { height:var(--rh); font-size:var(--fs); padding-top:0; padding-bottom:0; white-space:nowrap; }
   table.pd-rank th:first-child, table.pd-rank td:first-child { padding-left:2mm; min-width:14mm; }
-  .pd-block { break-inside:avoid; page-break-inside:avoid; margin-bottom:3mm; }
+  .pd-block { margin-bottom:3mm; }
+  .pd-block.keep { break-inside:avoid; page-break-inside:avoid; }
   .pd-info { font-size:9.5pt; color:#374151; margin:0 0 3mm; line-height:1.5; }
   .pd-pod { display:flex; gap:4mm; margin:2mm 0 5mm; }
   .pd-pod div { flex:1; border:1px solid #e5e7eb; border-radius:3mm; padding:3mm; text-align:center; font-size:10pt; color:#374151; }
@@ -1274,7 +1275,7 @@ const Core = (() => {
     const t2 = one ? '2. Spiele' : '2. Runden';
     if (b2.textContent !== t2) b2.textContent = t2;
     if (one && b3.textContent !== '3. Spielstand') b3.textContent = '3. Spielstand';
-    else if (!one && b3.textContent === '3. Spielstand') b3.textContent = '3. Rangliste';
+    else if (!one && (state.started ? !isGroup() : modeNow() !== 'group') && b3.textContent === '3. Spielstand') b3.textContent = '3. Rangliste';
   }
   const mtSingle = () => isMT() && state.started && +state.settings.rounds === 1;
   function roundName(ri) {
@@ -1525,7 +1526,7 @@ const Core = (() => {
     const ls = grp ? 'Gewinnsätze Gruppenphase' : (ko ? 'Gewinnsätze KO-Runde' : 'Gewinnsätze pro Spiel') + (tm ? ' (je Doppel/Einzel)' : '');
     if ($('lSets').textContent !== ls) $('lSets').textContent = ls;
     const nb = document.querySelector('nav button[data-view="table"]');
-    const t = ko ? '3. Turnierbaum' : (grp ? '3. Gruppen & KO' : '3. Rangliste');
+    const t = ko ? '3. Turnierbaum' : (grp ? '3. Spielstand' : '3. Rangliste');
     if (nb.textContent !== t) nb.textContent = t;
     navMT();
     updateKoHint(); updateTableHint(); updateGroupHint(); renderManual(); renderTManual(); updateTeamHint(); updateSetsHint(); updateDurHint();
@@ -3126,7 +3127,7 @@ const Core = (() => {
     if (hasKO()) h += koPages(!!r);
     if (isMT()) h += '<div class="pd-sec pd-port">' + pdHead('Mannschaften & Aufstellungen') + '<div class="mtgrid">' + state.players.map(p => '<div class="mtcard"><h4>' + esc(p.name) + '</h4>' + lineupHtml(p) + '</div>').join('') + '</div></div>';
     let all = '';
-    state.rounds.forEach((rd, ri) => { all += '<div class="pd-block"><h2>' + esc(roundSub(ri)) + '</h2>' + roundTableHtml(ri) + '</div>'; });
+    state.rounds.forEach((rd, ri) => { all += '<div class="pd-block' + (rd.length <= 14 ? ' keep' : '') + '"><h2>' + esc(roundSub(ri)) + '</h2>' + roundTableHtml(ri) + '</div>'; });
     h += '<div class="pd-sec pd-port">' + pdHead('Alle Spiele und Ergebnisse') + all + '</div>';
     printDoc(h);
   }
