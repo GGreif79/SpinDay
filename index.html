@@ -280,6 +280,17 @@
   body.viewer-mode #view-setup .seg button.on { display:inline-block !important; pointer-events:none; }
   body.viewer-mode #view-setup .kindtop > label, body.viewer-mode #view-setup #wMode > label { display:block !important; }
   body.viewer-mode #cardOpts, body.viewer-mode #btnStart, body.viewer-mode #btnReset, body.viewer-mode #cardStart h2, body.viewer-mode .stp { display:none !important; }
+  /* Zuschauer: 2er-Teams als Kacheln */
+  .tcards { display:none; }
+  body.viewer-mode .tcards.show { display:grid !important; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:10px; margin:6px 0 10px; }
+  body.viewer-mode .tcards.show ~ #plTable { display:none !important; }
+  .tcard { border:1px solid var(--border); border-top:4px solid var(--blue); border-radius:10px; background:#fff; padding:8px 12px 10px; }
+  .tcard .th { display:flex; justify-content:space-between; align-items:baseline; font-weight:800; color:var(--blue); margin-bottom:6px; }
+  .tcard .th small { font-weight:600; color:var(--grey); font-size:.8rem; }
+  .tcard .tm { display:flex; justify-content:space-between; gap:8px; padding:4px 0; border-top:1px solid #eef1f5; font-weight:600; color:#111827; }
+  .tcard .tm:first-of-type { border-top:none; }
+  .tcard .tm span { color:var(--grey); font-weight:600; white-space:nowrap; }
+  @media (prefers-color-scheme: dark) { body.viewer-mode .tcard { background:inherit; } }
   /* Handy (schmale Bildschirme) */
   @media (max-width:640px) {
     header { padding:6px 10px; padding-top:calc(6px + env(safe-area-inset-top)); gap:8px; }
@@ -483,6 +494,7 @@
       <label class="chk"><input type="checkbox" id="tUseTTR"> mit TTR-Werten</label>
       <div id="wPlayers">
       <label>Teilnehmer <span id="doneBadge" class="badge-done hidden">✔ abgeschlossen</span></label>
+      <div id="teamCards" class="tcards"></div>
       <table id="plTable" class="nottr">
         <thead><tr><th class="num">Nr.</th><th>Name</th><th class="ttr">TTR-Wert</th><th class="del"></th></tr></thead>
         <tbody id="plBody"></tbody>
@@ -1852,6 +1864,17 @@ const Core = (() => {
   }
   buildSegs();
   /* ---------- Einstellungen ---------- */
+  // Zuschauer: Teams als Kacheln (Team 1, Team 2 …) mit Namen und TTR
+  function renderTeamCards() {
+    const box = $('teamCards'); if (!box) return;
+    const on = state.started && isTeam() && !isMT();
+    box.classList.toggle('show', on);
+    if (!on) { box.innerHTML = ''; return; }
+    const tt = !!state.settings.useTTR;
+    box.innerHTML = state.players.map((p, i) => '<div class="tcard"><div class="th">Team ' + (i + 1) +
+      (tt && p.ttr ? '<small>Ø TTR ' + p.ttr + '</small>' : '') + '</div>' +
+      (p.members || []).map(m => '<div class="tm">' + esc(m.name) + (tt && m.ttr ? '<span>(' + m.ttr + ')</span>' : '') + '</div>').join('') + '</div>').join('');
+  }
   function renderSetup() {
     const locked = listLocked();
     $('tName').value = state.name;
@@ -1868,7 +1891,7 @@ const Core = (() => {
     $('btnDoneList').classList.toggle('hidden', locked);
     $('btnEditList').classList.toggle('hidden', !state.listDone || state.started);
     $('doneBadge').classList.toggle('hidden', !locked);
-    renumber();
+    renumber(); renderTeamCards();
     $('tRounds').value = state.settings.rounds;
     if (!state.started) ['setsToWin', 'setsKO', 'setsFinal'].forEach(k => { if (+state.settings[k] === 4) state.settings[k] = 3; });
     else { ensureBo7('tSets', state.settings.setsToWin); ensureBo7('tSetsKO', state.settings.setsKO); ensureBo7('tSetsFin', state.settings.setsFinal); }
