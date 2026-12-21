@@ -249,7 +249,11 @@
   @media (prefers-color-scheme: dark) { .mtcard { background:transparent; } }
 
   /* Einstellungen: Kästen, Kacheln, Auswahl-Buttons */
-  .scard h2 { display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+  /* Eigene Klasse statt .card: cloud.js blendet alle weiteren .card-Kästen unter Einstellungen aus */
+  .scard { background:#fff; border:1px solid var(--border); border-radius:10px; padding:18px; margin-bottom:16px; }
+  .scard h2 { display:flex; align-items:center; gap:10px; margin:0 0 6px; font-size:1.15rem; color:var(--blue); }
+  @media (max-width:640px) { .scard { padding:14px; } }
+  @media print { .scard { border:none; padding:0; } }
   .stp { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:50%; background:var(--blue); color:#fff; font-size:.95rem; font-weight:700; flex:none; }
   .ogrp { margin-top:14px; }
   .ogrp h3 { font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--grey); margin:0 0 8px; padding-bottom:5px; border-bottom:1px solid #e5e7eb; }
@@ -272,6 +276,9 @@
   /* Zuschauer: nur gewählte Option, keine Hinweise, keine Optionen/Buttons */
   body.viewer-mode .seg button:not(.on) { display:none; }
   body.viewer-mode .rbar { display:none !important; }
+  /* cloud.js blendet im Zuschauermodus alle Buttons/Labels unter Einstellungen aus – gewählte Option und Überschriften wieder zeigen */
+  body.viewer-mode #view-setup .seg button.on { display:inline-block !important; pointer-events:none; }
+  body.viewer-mode #view-setup .kindtop > label, body.viewer-mode #view-setup #wMode > label { display:block !important; }
   body.viewer-mode #cardOpts, body.viewer-mode #btnStart, body.viewer-mode #btnReset, body.viewer-mode #cardStart h2, body.viewer-mode .stp { display:none !important; }
   /* Handy (schmale Bildschirme) */
   @media (max-width:640px) {
@@ -444,7 +451,7 @@
 <main id="main">
   <!-- ===== EINSTELLUNGEN ===== -->
   <section id="view-setup" class="active">
-    <div class="card scard" id="cardTour">
+    <div class="scard" id="cardTour">
       <h2><span class="stp">1</span>Turnier</h2>
       <label for="tName">Turniername</label>
       <input type="text" id="tName" placeholder="z. B. Weihnachtsturnier 2026">
@@ -470,7 +477,7 @@
 
     </div>
 
-    <div class="card scard" id="cardPlayers">
+    <div class="scard" id="cardPlayers">
       <h2><span class="stp">2</span><span id="plHead">Teilnehmer</span></h2>
       <label class="chk"><input type="checkbox" id="tUseTTR"> mit TTR-Werten</label>
       <div id="wPlayers">
@@ -500,7 +507,7 @@
       <div id="tManual" class="hidden"></div>
     </div>
 
-    <div class="card scard" id="cardOpts">
+    <div class="scard" id="cardOpts">
       <h2><span class="stp">3</span>Optionen</h2>
       <div class="ogrp"><h3>Ablauf</h3>
       <div class="optgrid">
@@ -631,7 +638,7 @@
       </div>
     </div>
 
-    <div class="card scard" id="cardStart">
+    <div class="scard" id="cardStart">
       <h2><span class="stp">4</span>Start</h2>
       <div class="startsum" id="startSum" aria-live="polite"></div>
       <button type="button" class="btn" id="btnStart">Turnier starten &amp; Runde 1 auslosen</button>
