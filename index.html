@@ -215,7 +215,7 @@
   #gManual select { width:auto; padding:6px 8px; }
   .gcount { margin-top:6px; font-size:.88rem; color:var(--grey); }
   #mtBox { margin-top:12px; }
-  .kindtop { max-width:420px; margin-bottom:6px; }
+  .kindtop { margin-bottom:6px; }
   .mtcard .mthd { display:flex; gap:6px; align-items:center; margin-bottom:6px; }
   .mtcard .mthd input { flex:1; font-weight:700; margin:0; }
   .mtcard .mthd .xbtn2 { border:1px solid var(--border); background:transparent; color:#b91c1c; border-radius:8px; padding:6px 10px; cursor:pointer; }
@@ -248,6 +248,19 @@
   .tg-k.x { background:#c2410c; }
   @media (prefers-color-scheme: dark) { .mtcard { background:transparent; } }
 
+  /* Auswahl-Buttons statt Dropdowns */
+  .seg-src { display:none !important; }
+  .seg { display:flex; flex-wrap:wrap; gap:6px; }
+  .seg button { border:1px solid var(--border); background:#fff; color:#374151; border-radius:999px; padding:8px 13px; min-height:40px; font-size:.93rem; font-weight:600; font-family:inherit; cursor:pointer; line-height:1.2; }
+  .seg button:hover:not(:disabled):not(.on) { border-color:var(--blue); color:var(--blue); }
+  .rbar:empty { display:none; }
+  .seg button.on { background:var(--blue); border-color:var(--blue); color:#fff; }
+  .seg button:disabled { cursor:default; opacity:.45; }
+  .seg button.on:disabled { opacity:1; }
+  .seg button:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+  /* Zuschauer: nur gewählte Option zeigen, keine Hinweise */
+  body.viewer-mode .seg button:not(.on) { display:none; }
+  body.viewer-mode .rbar { display:none !important; }
   /* Handy (schmale Bildschirme) */
   @media (max-width:640px) {
     header { padding:6px 10px; padding-top:calc(6px + env(safe-area-inset-top)); gap:8px; }
@@ -429,6 +442,15 @@
           <option value="mteam">Mannschaften (4er, 2 Doppel + 8 Einzel)</option>
         </select>
         <div class="rbar" id="teamHint" aria-live="polite"></div>
+        <div id="wMode">
+          <label for="tMode">Turniermodus</label>
+          <select id="tMode">
+            <option value="swiss" selected>Faire Runden (Schweizer System)</option>
+            <option value="rr">Jeder gegen Jeden (Rundenturnier)</option>
+            <option value="ko">Alles oder nichts (K.-o.-System)</option>
+            <option value="group">Gruppen &amp; Finale (mit K.-o.-Runde)</option>
+          </select>
+        </div>
       </div>
 
       <label class="chk"><input type="checkbox" id="tUseTTR"> mit TTR-Werten</label>
@@ -477,15 +499,6 @@
             <option value="random">Zufällig</option>
           </select>
         </div>
-        <div id="wMode">
-          <label for="tMode">Turniermodus</label>
-          <select id="tMode">
-            <option value="swiss" selected>Faire Runden (Schweizer System)</option>
-            <option value="rr">Jeder gegen Jeden (Rundenturnier)</option>
-            <option value="ko">Alles oder nichts (K.-o.-System)</option>
-            <option value="group">Gruppen &amp; Finale (mit K.-o.-Runde)</option>
-          </select>
-        </div>
         <div id="wRounds">
           <label for="tRounds">Anzahl Runden</label>
           <input type="number" id="tRounds" min="1" value="5" inputmode="numeric">
@@ -531,28 +544,25 @@
         <div>
           <label for="tSets" id="lSets">Gewinnsätze pro Spiel</label>
           <select id="tSets">
-            <option value="1">1 (Best of 1 – ein Satz)</option>
-            <option value="2">2 (Best of 3)</option>
-            <option value="3" selected>3 (Best of 5)</option>
-            <option value="4">4 (Best of 7)</option>
-          </select>
+            <option value="1">Best of 1 (1 Gewinnsatz)</option>
+            <option value="2">Best of 3 (2 Gewinnsätze)</option>
+            <option value="3" selected>Best of 5 (3 Gewinnsätze)</option>
+                      </select>
         </div>
         <div id="wSetsKO" class="hidden">
           <label for="tSetsKO">Gewinnsätze KO-Runde</label>
           <select id="tSetsKO">
-            <option value="1">1 (Best of 1 – ein Satz)</option>
-            <option value="2">2 (Best of 3)</option>
-            <option value="3" selected>3 (Best of 5)</option>
-            <option value="4">4 (Best of 7)</option>
-          </select>
+            <option value="1">Best of 1 (1 Gewinnsatz)</option>
+            <option value="2">Best of 3 (2 Gewinnsätze)</option>
+            <option value="3" selected>Best of 5 (3 Gewinnsätze)</option>
+                      </select>
         </div>
         <div id="wSetsFin" class="hidden">
           <label for="tSetsFin">Finale abweichend</label>
           <select id="tSetsFin">
             <option value="0" selected>Wie KO-Runde</option>
             <option value="3">Best of 5</option>
-            <option value="4">Best of 7</option>
-          </select>
+            </select>
           <div class="rbar" id="setsHint" aria-live="polite"></div>
         </div>
         <div id="wThird" class="hidden">
@@ -580,8 +590,7 @@
           <label for="tTables">Anzahl Tische</label>
           <input type="number" id="tTables" min="1" inputmode="numeric" placeholder="leer = unbegrenzt">
           <div class="rbar" id="tableHint" aria-live="polite"></div>
-          <div class="rbar" id="durHint" aria-live="polite"></div>
-        </div>
+          </div>
       </div>
 
       <div id="gManual" class="hidden"></div>
@@ -644,7 +653,7 @@
       <h3>2. Turnier starten</h3>
       <ul>
         <li><b>Turniermodus</b> wählen: <b>Faire Runden (Schweizer System)</b>, <b>Jeder gegen Jeden (Rundenturnier)</b>, <b>Alles oder nichts (K.-o.-System)</b> oder <b>Gruppen &amp; Finale (mit K.-o.-Runde)</b>. Je nach Modus erscheinen nur die passenden Felder.</li>
-        <li>Faire Runden: Anzahl Runden, Gewinnsätze (Best of 1/3/5/7), Wertungsreihenfolge und Auslosung für Runde 1 wählen.</li>
+        <li>Faire Runden: Anzahl Runden, Gewinnsätze (Best of 1/3/5), Wertungsreihenfolge und Auslosung für Runde 1 wählen.</li>
         <li>Jeder gegen Jeden: Die Rundenzahl ergibt sich automatisch aus der Teilnehmerzahl. Nur Gewinnsätze und Tische wählen.</li>
         <li>Alles oder nichts: Setzliste/Auslosung, Gewinnsätze (optional abweichend fürs Finale) und „Spiel um Platz 3“ wählen. Die Größe des Turnierbaums und die Freilose berechnet die App selbst.</li>
         <li>Direkt unter „Anzahl Runden“ zeigt die App bei jeder Eingabe Minimum, sinnvollen Bereich und Maximum: <b>grün</b> = passt, <b>orange</b> = riskant oder wenig aussagekräftig, <b>rot</b> = nicht möglich ohne gleiche Paarung.</li>
@@ -725,7 +734,7 @@
         <li><b>Doppel-Aufstellung:</b> Für Doppel 1 und Doppel 2 je Mannschaft zwei Spieler auswählen. Die App prüft, dass niemand fehlt oder doppelt eingetragen ist und der 5. Spieler in einem Doppel steht.</li>
         <li><b>Spielsystem:</b> Bundessystem (D1–D1, D2–D2, 1–2, 2–1, 3–4, 4–3, 1–1, 2–2, 3–3, 4–4) oder Braunschweiger System (D1–D1, D2–D2, 1–1, 2–2, 3–3, 4–4, 1–2, 2–1, 3–4, 4–3). Es werden immer alle 10 Spiele gespielt.</li>
         <li>Ein Turniermodus muss nicht gewählt werden: 2 Mannschaften = ein Mannschaftsspiel, ab 3 Mannschaften spielt jede gegen jede.</li>
-        <li>Gewinnsätze (Best of 3, 5, 7) gelten für jedes einzelne Spiel.</li>
+        <li>Gewinnsätze (Best of 1, 3 oder 5) gelten für jedes einzelne Spiel.</li>
         <li><b>Wertung:</b> Sieg 2:0 Punkte, Unentschieden (5:5) 1:1, Niederlage 0:2 → direkter Vergleich → Spiel-, Satz- und Balldifferenz.</li>
         <li>Ergebniszettel: ein Zettel je Begegnung auf einer DIN-A4-Seite.</li>
       </ul>
@@ -1265,7 +1274,7 @@ const Core = (() => {
     document.querySelectorAll('main section').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
     if (v === 'rounds') renderRounds();
     if (v === 'table') renderTable();
-    if (v === 'setup' && state.started) { $('tSetsKO').disabled = !koSetsOpen(); $('tSetsFin').disabled = !finSetsOpen(); updateSetsHint(); updateDurHint(); }
+    if (v === 'setup' && state.started) { $('tSetsKO').disabled = !koSetsOpen(); $('tSetsFin').disabled = !finSetsOpen(); updateSetsHint(); updateDurHint(); syncSegs(); }
     window.scrollTo(0, 0);
   }
 
@@ -1475,6 +1484,7 @@ const Core = (() => {
     if (nb.textContent !== t) nb.textContent = t;
     navMT();
     updateKoHint(); updateTableHint(); updateGroupHint(); renderManual(); renderTManual(); updateTeamHint(); updateSetsHint(); updateDurHint();
+    syncSegs();
   }
   /* ---------- Gewinnsätze-Hinweis & Zeitschätzung ---------- */
   const BO = k => 'Best of ' + (2 * k - 1);
@@ -1501,46 +1511,7 @@ const Core = (() => {
     el.className = 'rbar ok'; el.innerHTML = '✔ ' + parts.join(' · ') + lock;
   }
   function slots(games, par, d) { return games > 0 ? Math.ceil(games / Math.max(1, par)) * d : 0; }
-  function updateDurHint() {
-    const el = $('durHint'), x = setsNow(), lim = mtNow() ? 2 : (state.started ? limitT() : readTables()), INF = 1e9;
-    const n = state.started ? state.players.length : playerCountNow();
-    const T = lim || INF;
-    const F = mtNow() ? 10 : teamNow() ? (state.started ? +state.settings.tfmt : +$('tTfmt').value) + 1 : 1;
-    const MIN = { 1: 5 * F, 2: 10 * F, 3: 15 * F, 4: 20 * F };
-    if (n < 2) { el.className = 'rbar'; el.innerHTML = ''; return; }
-    const koTime = (size, firstGames) => {      // KO-Baum: Runde für Runde
-      let t = 0, g = size / 2, first = true;
-      while (g >= 1) {
-        const real = first ? firstGames : g;
-        if (g === 1) t += slots(1 + (size >= 4 && thirdNow() ? 1 : 0), T, MIN[x.fin]);
-        else t += slots(real, T, MIN[x.ko]);
-        g /= 2; first = false;
-      }
-      return t;
-    };
-    let txt;
-    if (x.md === 'group') {
-      const G = state.started ? state.settings.groups : parseInt($('tGroups').value, 10);
-      const adv = state.started ? state.settings.adv : parseInt($('tAdv').value, 10);
-      if (n < 2 * G) { el.className = 'rbar'; el.innerHTML = ''; return; }
-      const sz = groupSizesNow(n, G), games = sz.reduce((t, k) => t + k * (k - 1) / 2, 0);
-      const par = Math.min(T, sz.reduce((t, k) => t + Math.floor(k / 2), 0));
-      const days = Math.max.apply(null, sz.map(k => k % 2 ? k : k - 1));
-      const tg = Math.max(slots(games, par, MIN[x.g]), days * MIN[x.g]);
-      const size = G * adv;
-      let tk = koTime(size, size / 2);
-      if (size === 2 && thirdNow()) tk = slots(2, T, MIN[x.fin]);
-      txt = 'Gruppenphase ca. ' + hm(tg) + ' · KO-Runde ca. ' + hm(tk) + ' · gesamt ca. ' + hm(tg + tk);
-    } else if (x.md === 'ko') {
-      const size = Core.koSize(n);
-      txt = 'KO-Turnier ca. ' + hm(koTime(size, n - size / 2));
-    } else {
-      const R = state.started ? state.settings.rounds : x.md === 'rr' ? (n >= (mtNow() ? 2 : 3) ? Core.maxRounds(n) : 0) : (parseInt($('tRounds').value, 10) || 0);
-      if (!R) { el.className = 'rbar'; el.innerHTML = ''; return; }
-      txt = R + ' Runden ca. ' + hm(R * slots(Math.floor(n / 2), T, MIN[x.g]));
-    }
-    el.className = 'rbar'; el.innerHTML = '⏱ ' + txt + ' <span class="hint">(Schätzung: ' + (mtNow() ? '2–3 Tische je Begegnung' : lim ? lim + ' Tische' : 'unbegrenzt Tische') + ', ca. 10 Min. je Best of 3 / 15 Min. je Best of 5 / 20 Min. je Best of 7' + (F > 1 ? ', ' + F + ' Spiele je Begegnung an einem Tisch' : '') + ')</span>';
-  }
+  function updateDurHint() {}   // voraussichtliche Dauer wird nicht mehr angezeigt
   function thirdNow() { return state.started ? state.settings.third !== false : $('tThird').value === '1'; }
   function hm(min) { const h = Math.floor(min / 60), m = min % 60; return h ? h + ' Std.' + (m ? ' ' + m + ' Min.' : '') : m + ' Min.'; }
   // Gruppengrößen: tatsächlich (nach Start), manuell oder Schlangensystem
@@ -1758,6 +1729,61 @@ const Core = (() => {
       if (t.p.some(p => p.name.trim())) ask(tmName(t, i) + ' mit allen eingetragenen Spielern entfernen?', 'Entfernen', go, true); else go(); }
   });
 
+  /* ---------- Auswahl-Buttons statt Dropdowns ---------- */
+  const BOS = { 1: 'Best of 1', 2: 'Best of 3', 3: 'Best of 5', 4: 'Best of 7' };
+  const SEG = {
+    tKind: { single: 'Einzel', team: '2er-Teams', mteam: 'Mannschaft (4er)' },
+    tMode: { swiss: 'Faire Runden', rr: 'Jeder gegen Jeden', ko: 'Alles oder nichts', group: 'Gruppen & Finale' },
+    tSets: BOS, tSetsKO: BOS, tSetsFin: { 0: 'Wie KO-Runde', 3: 'Best of 5', 4: 'Best of 7' },
+    tThird: { 1: 'Ja', 0: 'Nein' },
+    tTdraw: { balanced: 'Ausgeglichen', random: 'Zufällig', manual: 'Manuell' },
+    tMsys: { bund: 'Bundessystem', bs: 'Braunschweiger System' },
+    tTfmt: { 2: 'Doppel + 2 Einzel', 4: 'Doppel + 4 Einzel' },
+    tTpair: { strong: 'Stärkere gegeneinander', random: 'Zufällig' },
+    tDraw: { seed: 'Nach Setzliste', top: 'Top-Gesetzte fest', random: 'Zufällig' },
+    tGroups: { 2: '2 (A–B)', 4: '4 (A–D)', 8: '8 (A–H)' },
+    tAdv: { 1: '1 je Gruppe', 2: '2 je Gruppe' },
+    tGdraw: { snake: 'Schlangensystem', random: 'Zufällig', manual: 'Manuell' },
+    tFirst: { seed: 'Nach Setzliste', random: 'Zufällig' },
+    tTie: { bhz: 'Buchholz zuerst', sets: 'Sätze zuerst' }
+  };
+  function buildSegs() {
+    Object.keys(SEG).forEach(id => {
+      const sel = $(id); if (!sel || sel.dataset.seg) return;
+      sel.dataset.seg = '1'; sel.classList.add('seg-src');
+      const box = document.createElement('div');
+      box.className = 'seg'; box.id = 'seg-' + id; box.setAttribute('role', 'radiogroup');
+      const lb = document.querySelector('label[for="' + id + '"]');
+      if (lb) { if (!lb.id) lb.id = 'lb-' + id; box.setAttribute('aria-labelledby', lb.id); }
+      sel.insertAdjacentElement('afterend', box);
+      box.addEventListener('click', e => {
+        const b = e.target.closest('button[data-v]'); if (!b || b.disabled || sel.disabled) return;
+        const v = b.dataset.v;
+        if (sel.value !== v) { sel.value = v; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+        syncSegs();
+        const nb = box.querySelector('button[data-v="' + v + '"]'); if (nb) nb.focus();
+      });
+    });
+  }
+  function syncSegs() {
+    Object.keys(SEG).forEach(id => {
+      const sel = $(id), box = $('seg-' + id); if (!sel || !box) return;
+      let h = '';
+      Array.from(sel.options).forEach(o => {
+        if (o.hidden) return;
+        const on = o.value === sel.value;
+        h += '<button type="button" class="' + (on ? 'on' : '') + '" data-v="' + esc(o.value) + '" role="radio" aria-checked="' + on + '" title="' + esc(o.textContent) + '"' +
+          (sel.disabled || o.disabled ? ' disabled' : '') + '>' + esc(SEG[id][o.value] || o.textContent) + '</button>';
+      });
+      if (box.innerHTML !== h) box.innerHTML = h;
+    });
+  }
+  // Alte Turniere mit Best of 7: Option nur dann ergänzen, wenn der Wert bereits gespeichert ist
+  function ensureBo7(id, v) {
+    const sel = $(id);
+    if (+v === 4 && !sel.querySelector('option[value="4"]')) { const o = document.createElement('option'); o.value = '4'; o.textContent = 'Best of 7'; sel.appendChild(o); }
+  }
+  buildSegs();
   /* ---------- Einstellungen ---------- */
   function renderSetup() {
     const locked = listLocked();
@@ -1777,6 +1803,8 @@ const Core = (() => {
     $('doneBadge').classList.toggle('hidden', !locked);
     renumber();
     $('tRounds').value = state.settings.rounds;
+    if (!state.started) ['setsToWin', 'setsKO', 'setsFinal'].forEach(k => { if (+state.settings[k] === 4) state.settings[k] = 3; });
+    else { ensureBo7('tSets', state.settings.setsToWin); ensureBo7('tSetsKO', state.settings.setsKO); ensureBo7('tSetsFin', state.settings.setsFinal); }
     $('tSets').value = state.settings.setsToWin;
     $('tSetsKO').value = String(state.settings.setsKO || state.settings.setsToWin);
     $('tSetsFin').value = String(state.settings.setsFinal || 0);
@@ -1801,6 +1829,7 @@ const Core = (() => {
     $('btnStart').disabled = state.started || (!state.listDone && $('tKind').value !== 'mteam');
     setTitle();
     updateRoundHint();
+    syncSegs();
   }
   $('tName').addEventListener('input', () => { if (!state.started) { state.name = $('tName').value; save(); setTitle(); } });
   $('tTie').addEventListener('change', () => { state.settings.tieMode = $('tTie').value; save(); });
