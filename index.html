@@ -284,6 +284,7 @@
   .tcards { display:none; }
   body.viewer-mode .tcards.show { display:grid !important; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:10px; margin:6px 0 10px; }
   body.viewer-mode .tcards.show ~ #plTable { display:none !important; }
+  body.viewer-mode #tManual .tlist { display:none !important; }   /* Teams stehen schon in den Kästchen */
   .tcard { border:1px solid var(--border); border-top:4px solid var(--blue); border-radius:10px; background:#fff; padding:8px 12px 10px; }
   .tcard .th { display:flex; justify-content:space-between; align-items:baseline; font-weight:800; color:var(--blue); margin-bottom:6px; }
   .tcard .th small { font-weight:600; color:var(--grey); font-size:.8rem; }
