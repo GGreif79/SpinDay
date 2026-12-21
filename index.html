@@ -215,7 +215,7 @@
   #gManual select { width:auto; padding:6px 8px; }
   .gcount { margin-top:6px; font-size:.88rem; color:var(--grey); }
   #mtBox { margin-top:12px; }
-  .kindtop { margin-bottom:6px; }
+  .kindtop { margin-bottom:2px; }
   .mtcard .mthd { display:flex; gap:6px; align-items:center; margin-bottom:6px; }
   .mtcard .mthd input { flex:1; font-weight:700; margin:0; }
   .mtcard .mthd .xbtn2 { border:1px solid var(--border); background:transparent; color:#b91c1c; border-radius:8px; padding:6px 10px; cursor:pointer; }
@@ -248,19 +248,31 @@
   .tg-k.x { background:#c2410c; }
   @media (prefers-color-scheme: dark) { .mtcard { background:transparent; } }
 
-  /* Auswahl-Buttons statt Dropdowns */
+  /* Einstellungen: Kästen, Kacheln, Auswahl-Buttons */
+  .scard h2 { display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+  .stp { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:50%; background:var(--blue); color:#fff; font-size:.95rem; font-weight:700; flex:none; }
+  .ogrp { margin-top:14px; }
+  .ogrp h3 { font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--grey); margin:0 0 8px; padding-bottom:5px; border-bottom:1px solid #e5e7eb; }
+  .optgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(270px,1fr)); gap:10px; align-items:start; }
+  .optgrid:empty { display:none; }
+  #ogTeam { margin-top:12px; }
+  .opt { border:1px solid var(--border); border-radius:10px; padding:10px 12px 12px; background:#f8fafc; }
+  .opt > label:first-child { margin:0 0 8px; color:var(--blue); font-size:.95rem; }
+  .startsum { font-size:1.02rem; font-weight:600; color:var(--blue); background:var(--blue-l); border-radius:8px; padding:10px 12px; }
+  #btnStart { font-size:1.08rem; padding:14px 24px; }
   .seg-src { display:none !important; }
   .seg { display:flex; flex-wrap:wrap; gap:6px; }
   .seg button { border:1px solid var(--border); background:#fff; color:#374151; border-radius:999px; padding:8px 13px; min-height:40px; font-size:.93rem; font-weight:600; font-family:inherit; cursor:pointer; line-height:1.2; }
   .seg button:hover:not(:disabled):not(.on) { border-color:var(--blue); color:var(--blue); }
-  .rbar:empty { display:none; }
   .seg button.on { background:var(--blue); border-color:var(--blue); color:#fff; }
   .seg button:disabled { cursor:default; opacity:.45; }
   .seg button.on:disabled { opacity:1; }
   .seg button:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
-  /* Zuschauer: nur gewählte Option zeigen, keine Hinweise */
+  .rbar:empty { display:none; }
+  /* Zuschauer: nur gewählte Option, keine Hinweise, keine Optionen/Buttons */
   body.viewer-mode .seg button:not(.on) { display:none; }
   body.viewer-mode .rbar { display:none !important; }
+  body.viewer-mode #cardOpts, body.viewer-mode #btnStart, body.viewer-mode #btnReset, body.viewer-mode #cardStart h2, body.viewer-mode .stp { display:none !important; }
   /* Handy (schmale Bildschirme) */
   @media (max-width:640px) {
     header { padding:6px 10px; padding-top:calc(6px + env(safe-area-inset-top)); gap:8px; }
@@ -329,11 +341,14 @@
   .pd-pod .p1 { background:#fff8db; border-color:#f1d675; }
   .pd-pod b { display:block; font-size:13pt; color:#111827; margin-top:1mm; }
   .pd-sec .bracket { overflow:visible; gap:3mm; }
-  .pd-sec .bracket { min-height:150mm; gap:6mm; }
+  .pd-sec .bracket { gap:4mm; margin-bottom:2mm; break-inside:avoid; page-break-inside:avoid; }
+  .pd-sec .groups { grid-template-columns:repeat(2, 1fr); gap:4mm; margin-bottom:2mm; }
+  .pd-sec .gcard { break-inside:avoid; page-break-inside:avoid; }
+  .pd-sec h2 { break-after:avoid; page-break-after:avoid; }
   .pd-sec .bcol { min-width:0; }
-  .pd-sec .bcol h4 { font-size:11pt; height:auto; margin-bottom:3mm; }
-  .pd-sec .bm { font-size:11pt; border-color:#9ca3af; }
-  .pd-sec .bm .bp { padding:1.6mm 2.5mm; }
+  .pd-sec .bcol h4 { font-size:9.5pt; height:auto; margin-bottom:2mm; }
+  .pd-sec .bm { font-size:9.5pt; border-color:#9ca3af; }
+  .pd-sec .bm .bp { padding:1.2mm 2mm; }
   .pd-sec .bm .bt { font-size:8pt; }
   .pd-sec.small-b .bm { font-size:7.5pt; } .pd-sec.small-b .bm .bp { padding:1px 4px; } .pd-sec.small-b .bcol h4 { font-size:9pt; }
   .pd-sec .groups { grid-template-columns:repeat(auto-fill, minmax(85mm,1fr)); gap:4mm; }
@@ -429,8 +444,8 @@
 <main id="main">
   <!-- ===== EINSTELLUNGEN ===== -->
   <section id="view-setup" class="active">
-    <div class="card">
-      <h2>Turnier anlegen</h2>
+    <div class="card scard" id="cardTour">
+      <h2><span class="stp">1</span>Turnier</h2>
       <label for="tName">Turniername</label>
       <input type="text" id="tName" placeholder="z. B. Weihnachtsturnier 2026">
 
@@ -453,6 +468,10 @@
         </div>
       </div>
 
+    </div>
+
+    <div class="card scard" id="cardPlayers">
+      <h2><span class="stp">2</span><span id="plHead">Teilnehmer</span></h2>
       <label class="chk"><input type="checkbox" id="tUseTTR"> mit TTR-Werten</label>
       <div id="wPlayers">
       <label>Teilnehmer <span id="doneBadge" class="badge-done hidden">✔ abgeschlossen</span></label>
@@ -468,8 +487,8 @@
       </div>
       <div id="mtBox" class="hidden"></div>
 
-      <div class="row">
-        <div id="wTdraw" class="hidden">
+      <div class="optgrid" id="ogTeam">
+        <div id="wTdraw" class="opt hidden">
           <label for="tTdraw" id="lTdraw">Teambildung</label>
           <select id="tTdraw">
             <option value="balanced" selected>Ausgeglichen (Stärkster + Schwächster …)</option>
@@ -477,38 +496,31 @@
             <option value="manual">Manuell</option>
           </select>
         </div>
-        <div id="wMsys" class="hidden">
-          <label for="tMsys">Spielsystem (10 Spiele)</label>
-          <select id="tMsys">
-            <option value="bund" selected>Bundessystem</option>
-            <option value="bs">Braunschweiger System</option>
-          </select>
-          <div class="rbar" id="msysHint" aria-live="polite"></div>
-        </div>
-        <div id="wTfmt" class="hidden">
-          <label for="tTfmt">Spiele je Begegnung</label>
-          <select id="tTfmt">
-            <option value="2" selected>Doppel + 2 Einzel (3 Spiele)</option>
-            <option value="4">Doppel + 4 Einzel (5 Spiele)</option>
-          </select>
-        </div>
-        <div id="wTpair" class="hidden">
-          <label for="tTpair">Einzel-Paarung</label>
-          <select id="tTpair">
-            <option value="strong" selected>Stärkere gegeneinander, Schwächere gegeneinander</option>
-            <option value="random">Zufällig</option>
-          </select>
-        </div>
-        <div id="wRounds">
+      </div>
+      <div id="tManual" class="hidden"></div>
+    </div>
+
+    <div class="card scard" id="cardOpts">
+      <h2><span class="stp">3</span>Optionen</h2>
+      <div class="ogrp"><h3>Ablauf</h3>
+      <div class="optgrid">
+        <div id="wRounds" class="opt">
           <label for="tRounds">Anzahl Runden</label>
           <input type="number" id="tRounds" min="1" value="5" inputmode="numeric">
           <div class="rbar" id="roundHint" aria-live="polite"></div>
         </div>
-        <div id="wRR" class="hidden">
+        <div id="wRR" class="opt hidden">
           <label>Spielplan</label>
           <div class="rbar" id="rrHint" aria-live="polite"></div>
         </div>
-        <div id="wDraw" class="hidden">
+        <div id="wFirst" class="opt">
+          <label for="tFirst">Runde 1</label>
+          <select id="tFirst">
+            <option value="seed" selected>Nach Setzliste (1. Hälfte gegen 2. Hälfte)</option>
+            <option value="random">Zufällig auslosen</option>
+          </select>
+        </div>
+        <div id="wDraw" class="opt hidden">
           <label for="tDraw">Setzliste / Auslosung</label>
           <select id="tDraw">
             <option value="seed" selected>Nach Setzliste (TTR bzw. Listenreihenfolge)</option>
@@ -517,7 +529,7 @@
           </select>
           <div class="rbar" id="koHint" aria-live="polite"></div>
         </div>
-        <div id="wGroups" class="hidden">
+        <div id="wGroups" class="opt hidden">
           <label for="tGroups">Anzahl Gruppen</label>
           <select id="tGroups">
             <option value="2" selected>2 Gruppen (A–B)</option>
@@ -526,14 +538,14 @@
           </select>
           <div class="rbar" id="groupHint" aria-live="polite"></div>
         </div>
-        <div id="wAdv" class="hidden">
+        <div id="wAdv" class="opt hidden">
           <label for="tAdv">Weiter in die KO-Runde</label>
           <select id="tAdv">
             <option value="1">1 je Gruppe (Gruppensieger)</option>
             <option value="2" selected>2 je Gruppe (Erster und Zweiter)</option>
           </select>
         </div>
-        <div id="wGdraw" class="hidden">
+        <div id="wGdraw" class="opt hidden">
           <label for="tGdraw">Gruppeneinteilung</label>
           <select id="tGdraw">
             <option value="snake" selected>Nach Setzliste verteilt (TTR, Schlangensystem)</option>
@@ -541,63 +553,88 @@
             <option value="manual">Manuell</option>
           </select>
         </div>
-        <div>
-          <label for="tSets" id="lSets">Gewinnsätze pro Spiel</label>
-          <select id="tSets">
-            <option value="1">Best of 1 (1 Gewinnsatz)</option>
-            <option value="2">Best of 3 (2 Gewinnsätze)</option>
-            <option value="3" selected>Best of 5 (3 Gewinnsätze)</option>
-                      </select>
-        </div>
-        <div id="wSetsKO" class="hidden">
-          <label for="tSetsKO">Gewinnsätze KO-Runde</label>
-          <select id="tSetsKO">
-            <option value="1">Best of 1 (1 Gewinnsatz)</option>
-            <option value="2">Best of 3 (2 Gewinnsätze)</option>
-            <option value="3" selected>Best of 5 (3 Gewinnsätze)</option>
-                      </select>
-        </div>
-        <div id="wSetsFin" class="hidden">
-          <label for="tSetsFin">Finale abweichend</label>
-          <select id="tSetsFin">
-            <option value="0" selected>Wie KO-Runde</option>
-            <option value="3">Best of 5</option>
-            </select>
-          <div class="rbar" id="setsHint" aria-live="polite"></div>
-        </div>
-        <div id="wThird" class="hidden">
+        <div id="wThird" class="opt hidden">
           <label for="tThird">Spiel um Platz 3</label>
           <select id="tThird">
             <option value="1" selected>Ja</option>
             <option value="0">Nein – zwei 3. Plätze</option>
           </select>
         </div>
-        <div id="wTie">
+        <div id="wMsys" class="opt hidden">
+          <label for="tMsys">Spielsystem (10 Spiele)</label>
+          <select id="tMsys">
+            <option value="bund" selected>Bundessystem</option>
+            <option value="bs">Braunschweiger System</option>
+          </select>
+          <div class="rbar" id="msysHint" aria-live="polite"></div>
+        </div>
+        <div id="wTfmt" class="opt hidden">
+          <label for="tTfmt">Spiele je Begegnung</label>
+          <select id="tTfmt">
+            <option value="2" selected>Doppel + 2 Einzel (3 Spiele)</option>
+            <option value="4">Doppel + 4 Einzel (5 Spiele)</option>
+          </select>
+        </div>
+        <div id="wTpair" class="opt hidden">
+          <label for="tTpair">Einzel-Paarung</label>
+          <select id="tTpair">
+            <option value="strong" selected>Stärkere gegeneinander, Schwächere gegeneinander</option>
+            <option value="random">Zufällig</option>
+          </select>
+        </div>
+      </div>
+      <div id="gManual" class="hidden"></div>
+      </div>
+      <div class="ogrp"><h3>Sätze &amp; Wertung</h3>
+      <div class="optgrid">
+        <div id="wSets" class="opt">
+          <label for="tSets" id="lSets">Gewinnsätze pro Spiel</label>
+          <select id="tSets">
+            <option value="1">Best of 1 (1 Gewinnsatz)</option>
+            <option value="2">Best of 3 (2 Gewinnsätze)</option>
+            <option value="3" selected>Best of 5 (3 Gewinnsätze)</option>
+          </select>
+        </div>
+        <div id="wSetsKO" class="opt hidden">
+          <label for="tSetsKO">Gewinnsätze KO-Runde</label>
+          <select id="tSetsKO">
+            <option value="1">Best of 1 (1 Gewinnsatz)</option>
+            <option value="2">Best of 3 (2 Gewinnsätze)</option>
+            <option value="3" selected>Best of 5 (3 Gewinnsätze)</option>
+          </select>
+        </div>
+        <div id="wSetsFin" class="opt hidden">
+          <label for="tSetsFin">Finale abweichend</label>
+          <select id="tSetsFin">
+            <option value="0" selected>Wie KO-Runde</option>
+            <option value="3">Best of 5</option>
+          </select>
+          <div class="rbar" id="setsHint" aria-live="polite"></div>
+        </div>
+        <div id="wTie" class="opt">
           <label for="tTie">Reihenfolge bei Siegegleichheit</label>
           <select id="tTie">
             <option value="bhz" selected>Buchholz → Feinbuchholz → Sätze → Bälle</option>
             <option value="sets">Sätze → Bälle → Buchholz → Feinbuchholz</option>
           </select>
         </div>
-        <div id="wFirst">
-          <label for="tFirst">Runde 1</label>
-          <select id="tFirst">
-            <option value="seed" selected>Nach Setzliste (1. Hälfte gegen 2. Hälfte)</option>
-            <option value="random">Zufällig auslosen</option>
-          </select>
-        </div>
-        <div id="wTables">
+      </div>
+      </div>
+      <div class="ogrp"><h3>Halle</h3>
+      <div class="optgrid">
+        <div id="wTables" class="opt">
           <label for="tTables">Anzahl Tische</label>
           <input type="number" id="tTables" min="1" inputmode="numeric" placeholder="leer = unbegrenzt">
           <div class="rbar" id="tableHint" aria-live="polite"></div>
-          </div>
+        </div>
       </div>
+      </div>
+    </div>
 
-      <div id="gManual" class="hidden"></div>
-      <div id="tManual" class="hidden"></div>
-
+    <div class="card scard" id="cardStart">
+      <h2><span class="stp">4</span>Start</h2>
+      <div class="startsum" id="startSum" aria-live="polite"></div>
       <button type="button" class="btn" id="btnStart">Turnier starten &amp; Runde 1 auslosen</button>
-      <button type="button" class="btn danger" id="btnReset">Neues Turnier (alles löschen)</button>
       <div class="msg" id="setupMsg"></div>
     </div>
     <div class="card noprint">
@@ -605,6 +642,7 @@
       <button type="button" class="btn sec" id="btnExport">Turnier als Datei sichern</button>
       <button type="button" class="btn sec" id="btnImport">Turnier aus Datei laden</button>
       <input type="file" id="fileImport" accept=".json,application/json" style="display:none">
+      <button type="button" class="btn danger" id="btnReset">Neues Turnier (alles löschen)</button>
     </div>
   </section>
 
@@ -665,7 +703,7 @@
         <li>Jeder Zettel: oben links der Tisch, in der Mitte „Let´s SPIN with PASSION“, oben rechts die Runde. Darunter eine Tabelle: Spalte „Spieler“ mit beiden Namen, danach je Satz eine Spalte passend zum Spielmodus.</li>
         <li>Im Druckdialog einen Drucker oder „Als PDF speichern“ wählen. Freilose bekommen keinen Zettel.</li>
         <li><b>„📄 Rundenübersicht“</b> (neben jeder Runde) druckt die Paarungen und – soweit gespielt – die Ergebnisse genau dieser Runde. Der Button oben druckt die aktuelle Runde.</li>
-        <li>Unter „3.“: <b>Rangliste drucken</b> (bis 15 Teilnehmer quer, ab 16 hoch – Schrift passt sich der Seite an), <b>Turnierbaum drucken</b> (quer) und <b>Turnierbericht</b> mit Siegerpodest, Endstand, Gruppen, Turnierbaum und allen Ergebnissen. Hinweis: Safari (iPhone) ignoriert die Formatvorgabe – dort Hoch/Quer im Druckdialog wählen.</li>
+        <li>Unter „3.“: <b>Rangliste drucken</b>, <b>Turnierbaum drucken</b> (bei Gruppen zusammen mit den Gruppentabellen) und <b>Turnierbericht</b> mit Siegerpodest, Endstand, Gruppen, Turnierbaum und allen Ergebnissen. Alle Druckdokumente sind im Hochformat.</li>
       </ul>
       <h3>4. Ergebnisse eingeben</h3>
       <p>Satzfeld antippen – es erscheint das Tastenfeld. Eingabe immer aus Sicht des <b>erstgenannten</b> Spielers:</p>
@@ -1403,7 +1441,7 @@ const Core = (() => {
     const c = roundCheck(), el = $('roundHint');
     el.className = 'rbar' + (c.level === 'none' ? '' : ' ' + c.level);
     el.innerHTML = c.html;
-    updateKoHint(); updateTableHint(); if ($('wRR')) updateRRHint(); updateDurHint();
+    updateKoHint(); updateTableHint(); if ($('wRR')) updateRRHint(); updateDurHint(); if ($('seg-tKind')) updateStartSum();
   }
   const modeNow = () => state.started ? (state.settings.mode || 'swiss') : $('tMode').value;
   function koNames(n) { const R = Core.koRounds(n), sz = Core.koSize(n), a = []; for (let r = 0; r < R; r++) a.push(Core.koRoundName(sz, r)); return a; }
@@ -1777,8 +1815,29 @@ const Core = (() => {
       });
       if (box.innerHTML !== h) box.innerHTML = h;
     });
+    // Gruppen ohne sichtbare Kachel ausblenden
+    document.querySelectorAll('#cardOpts .ogrp').forEach(gr => {
+      const vis = Array.from(gr.querySelectorAll('.opt')).some(o => !o.classList.contains('hidden')) || !$('gManual').classList.contains('hidden') && gr.contains($('gManual'));
+      gr.classList.toggle('hidden', !vis);
+    });
+    const ph = mtNow() ? 'Mannschaften' : 'Teilnehmer';
+    if ($('plHead').textContent !== ph) $('plHead').textContent = ph;
+    updateStartSum();
   }
-  // Alte Turniere mit Best of 7: Option nur dann ergänzen, wenn der Wert bereits gespeichert ist
+  function updateStartSum() {
+    const el = $('startSum'); if (!el) return;
+    const mt = mtNow(), tm = teamNow(), n = playerCountNow(), md = modeNow(), x = setsNow();
+    const p = [n + (mt ? ' Mannschaften' : tm ? ' Teams' : ' Teilnehmer')];
+    if (mt) p.push(n === 2 ? 'Mannschaftskampf' : 'Jeder gegen Jeden');
+    else p.push(SEG.tMode[md] || md);
+    if (md === 'swiss' && !mt) p.push((state.started ? state.settings.rounds : (parseInt($('tRounds').value, 10) || '?')) + ' Runden');
+    if (md === 'rr' && n >= 3) p.push(Core.maxRounds(n) + ' Runden');
+    if (md === 'group') p.push((state.started ? state.settings.groups : $('tGroups').value) + ' Gruppen');
+    p.push(md === 'group' ? 'Gruppe ' + BO(x.g) + ' / KO ' + BO(x.ko) : BO(x.g));
+    if (mt) p.push(state.settings.msys === 'bs' || $('tMsys').value === 'bs' ? 'Braunschweiger System' : 'Bundessystem');
+    el.textContent = p.join(' · ');
+  }
+  // Alte Turniere mit Best of 7: Option nur ergänzen, wenn der Wert bereits gespeichert ist
   function ensureBo7(id, v) {
     const sel = $(id);
     if (+v === 4 && !sel.querySelector('option[value="4"]')) { const o = document.createElement('option'); o.value = '4'; o.textContent = 'Best of 7'; sel.appendChild(o); }
@@ -2982,13 +3041,13 @@ const Core = (() => {
     printDoc('<div class="pd-sec pd-port">' + pdHead(roundSub(ri)) + roundTableHtml(ri) + '</div>');
   }
   // Rangliste: bis 15 Teilnehmer quer, ab 16 hoch; Zeilenhöhe/Schrift füllen die Seite
-  function rankPart(orient, availMm) {
+  function rankPart(orient, availMm, maxRh) {
     renderTable();
     if (isGroup() && state.rounds.length === 1) return null;
     const inner = $('rankTable').innerHTML; if (!inner) return null;
-    const n = state.players.length, land = orient ? orient === 'land' : n <= 15;
-    const avail = availMm || (land ? 158 : 245);
-    const rh = Math.max(5.5, Math.min(13, avail / (n + 1.5)));
+    const n = state.players.length, land = false;   // Druck immer Hochformat
+    const avail = availMm || 245;
+    const rh = Math.max(5.5, Math.min(maxRh || 13, avail / (n + 1.5)));
     const fs = Math.max(7, Math.min(15, rh * 1.15));
     return { land, title: $('tableTitle').textContent,
       html: '<table class="pd-t pd-rank" style="--rh:' + rh.toFixed(1) + 'mm;--fs:' + fs.toFixed(1) + 'pt">' + inner + '</table>' +
@@ -3004,15 +3063,21 @@ const Core = (() => {
     if (!state.started) return;
     if (mtSingle()) { renderTable(); printDoc('<div class="pd-sec pd-port">' + pdHead($('tableTitle').textContent.replace(state.name ? ' – ' + state.name : '', '')) + mtBoardHtml(true) + '</div>'); return; }
     const r = rankPart();
-    if (!r) { printDoc('<div class="pd-sec pd-land">' + pdHead('Gruppenphase – Tabellen') + groupsPart() + '</div>'); return; }
+    if (!r) { printDoc('<div class="pd-sec pd-port">' + pdHead('Gruppenphase – Tabellen') + groupsPart() + '</div>'); return; }
     printDoc('<div class="pd-sec ' + (r.land ? 'pd-land' : 'pd-port') + '">' + pdHead(r.title.replace(state.name ? ' – ' + state.name : '', '')) + r.html + '</div>');
   }
   function printBracket() {
     if (!state.started || !hasKO()) return;
     let h = '';
-    if (isGroup()) h += '<div class="pd-sec pd-land">' + pdHead('Gruppentabellen') + groupsPart() + '</div>';
-    h += '<div class="pd-sec pd-land' + smallB() + '">' + pdHead('Turnierbaum') + bracketPart() + '</div>';
+    h = koPages(true);
     printDoc(h);
+  }
+  // Gruppentabellen + Turnierbaum im Hochformat: normal auf einer Seite, bei großen Turnieren auf zwei Seiten
+  function koPages(withGroups) {
+    const grp = isGroup() && withGroups, big = (state.settings.koSize || 0) >= 16 || (isGroup() && state.settings.groups >= 8);
+    if (grp && !big) return '<div class="pd-sec pd-port' + smallB() + '">' + pdHead('Gruppen & Turnierbaum') + '<h2>Gruppentabellen</h2>' + groupsPart() + '<h2>Turnierbaum</h2>' + bracketPart() + '</div>';
+    return (grp ? '<div class="pd-sec pd-port">' + pdHead('Gruppentabellen') + groupsPart() + '</div>' : '') +
+      '<div class="pd-sec pd-port' + smallB() + '">' + pdHead('Turnierbaum') + bracketPart() + '</div>';
   }
   function modeTxt() {
     const s = state.settings;
@@ -3048,11 +3113,10 @@ const Core = (() => {
       printDoc(hm); return;
     }
     const pod = podiumHtml();
-    const r = rankPart('port', pod ? 190 : 215);
+    const r = rankPart('port', pod ? 190 : 215, 7.5);
     let h = '<div class="pd-sec pd-port">' + pdHead(fin ? 'Turnierbericht – Endstand' : 'Zwischenbericht – ' + roundSub(state.rounds.length - 1)) + info + pod +
       (r ? '<h2>' + (fin ? 'Endrangliste' : 'Aktueller Stand') + '</h2>' + r.html : '<h2>Gruppentabellen</h2>' + groupsPart()) + '</div>';
-    if (isGroup() && r) h += '<div class="pd-sec pd-land">' + pdHead('Gruppentabellen') + groupsPart() + '</div>';
-    if (hasKO()) h += '<div class="pd-sec pd-land' + smallB() + '">' + pdHead('Turnierbaum') + bracketPart() + '</div>';
+    if (hasKO()) h += koPages(!!r);
     if (isMT()) h += '<div class="pd-sec pd-port">' + pdHead('Mannschaften & Aufstellungen') + '<div class="mtgrid">' + state.players.map(p => '<div class="mtcard"><h4>' + esc(p.name) + '</h4>' + lineupHtml(p) + '</div>').join('') + '</div></div>';
     let all = '';
     state.rounds.forEach((rd, ri) => { all += '<div class="pd-block"><h2>' + esc(roundSub(ri)) + '</h2>' + roundTableHtml(ri) + '</div>'; });
