@@ -354,13 +354,18 @@ let autoSwitched = false;
             msg.remove();
           }
         })
-           if (!isAdmin && hasRounds && !autoSwitched && firstNav && firstNav.classList.contains('active') && navBtns.at(1)) {
-       autoSwitched = true;
-       navBtns.at(1).click();
-     }
+        // Zuschauer: nur EINMAL automatisch von „1. Teilnehmer“ zu „2. Runden“ wechseln.
+        // Merker wird auch gesetzt, wenn die App schon auf „2. Runden“ startet – sonst würde der
+        // erste bewusste Klick auf „1. Teilnehmer“ sofort wieder zurückgesprungen.
+        if (!isAdmin && hasRounds && !autoSwitched) {
+          autoSwitched = true;
+          if (firstNav && firstNav.classList.contains('active') && navBtns.at(1)) navBtns.at(1).click();
+        }
 
       }
     };
+    // Bewusster Klick auf einen Reiter: danach nie mehr automatisch umschalten
+    document.addEventListener('click', e => { if (e.isTrusted && e.target.closest && e.target.closest('nav button')) autoSwitched = true; }, true);
     let uiTimer = null;
     new MutationObserver(() => {
       tag();
