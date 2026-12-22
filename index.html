@@ -216,6 +216,25 @@
   table.rank th { background:var(--blue-l); color:var(--blue); }
   td.num, th.num { text-align:center !important; }
   .rank1 td { background:#fff8db; }
+  /* V34/V35 */
+  .hadm { font-size:.75rem; font-weight:800; padding:4px 10px; border-radius:999px; background:rgba(255,213,74,.16); color:#ffd54a; border:1px solid rgba(255,213,74,.55); white-space:nowrap; }
+  @media (max-width:480px) { .hadm { padding:4px 8px; font-size:.7rem; } }
+  .hall-inf { color:var(--grey); font-weight:600; font-size:.82rem; flex-basis:100%; order:3; }
+  .tt.mine { border-color:#e0b000; border-width:2px; border-left-width:6px; background:linear-gradient(135deg,#fffbea,#fff); }
+  .tt .mtag { position:absolute; top:-9px; right:10px; background:#ffd54a; color:#3b2f00; font-size:.68rem; font-weight:800; border-radius:999px; padding:1px 8px; z-index:1; }
+  .mecard { display:grid; grid-template-columns:1fr minmax(0,1fr); gap:12px; align-items:center; background:#fff; border:1px solid var(--border); border-radius:14px; padding:12px 14px; margin:0 0 14px; box-shadow:0 1px 3px rgba(15,23,42,.05); }
+  .mecard .mch { font-weight:800; font-size:1rem; margin-bottom:6px; }
+  .mecard .mcn { display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .mecard .mcn b { font-size:1.12rem; }
+  .mecard .mcs { color:var(--grey); font-size:.84rem; margin-top:3px; }
+  .mecard .mcr { background:var(--blue-l); border:1px solid #bcd3ee; border-radius:12px; padding:10px 12px; min-width:0; }
+  .mecard .mcr small { display:block; color:var(--grey); font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+  .mecard .mcr b { display:block; color:#0b2a55; font-size:1rem; margin-top:2px; } .mecard .mcr span { display:block; font-size:.8rem; color:var(--grey); margin-top:2px; }
+  .mecard.now .mcr { background:#e8f6ec; border-color:#9fd5ae; } .mecard.now .mcr b { color:#14532d; }
+  @media (max-width:520px) { .mecard { grid-template-columns:1fr; } }
+  main:has(#view-dash.active) #meBar .ms { display:none; }
+  #dash .gcard { padding:0 0 6px; overflow:hidden; border-top:none; border-radius:12px; }
+  #dash .gcard h4 { background:var(--gc, var(--blue)); color:#fff; margin:0 0 4px; padding:8px 12px; font-size:.98rem; }
+  #dash .gcard .tablewrap { padding:0 8px; }
   /* V33: Rangliste im Dashboard-Look */
   .rpod:empty { display:none; }
   .rpod { display:grid; grid-template-columns:1fr 1.15fr 1fr; align-items:end; gap:10px; margin:4px 0 14px; }
@@ -712,6 +731,10 @@
     html.dark .seg button.on, html.dark .gchip.active { background:var(--blue); border-color:var(--blue); color:#fff; }
     html.dark table.rank th, html.dark .helpbox th, html.dark .bm .bt, html.dark .startsum { background:#16345a; color:#bcd7f5; }
     html.dark table.rank td { border-bottom-color:#26364f; }
+    html.dark .tt.mine { background:linear-gradient(135deg,#2c260c,#111c2e); border-color:#c9a000; }
+    html.dark .mecard { background:#111c2e; border-color:#26364f; color:#e5ecf5; } html.dark .mecard .mcr { background:#16345a; border-color:#26507f; } html.dark .mecard .mcr b { color:#dbeafe; }
+    html.dark .mecard.now .mcr { background:#123524; border-color:#1e7b34; } html.dark .mecard.now .mcr b { color:#bbf7d0; }
+    html.dark #dash .gcard h4 { color:#fff; filter:none; }
     html.dark .rpc { background:#132339; border-color:#26364f; box-shadow:none; }
     html.dark .rpc.p1 { background:linear-gradient(180deg,#33290a,#132339); border-color:#6b5512; border-top-color:#e8c547; }
     html.dark .rpc .vl { background:#16345a; color:#bcd7f5; }
@@ -784,6 +807,7 @@
     <div class="tname" id="tnameHead"></div>
   </div>
   <div class="hact">
+    <span class="hadm hidden" id="hAdm" title="Du bist als Spielleiter angemeldet">🔒 Spielleiter</span>
     <span class="hlive hidden" id="hLive" role="status"></span>
     <button type="button" class="hic" id="hTV" title="Hallenbildschirm" aria-label="Hallenbildschirm"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
     <button type="button" class="hic" id="hQR" title="QR-Code für Zuschauer" aria-label="QR-Code"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></svg></button>
@@ -2657,6 +2681,33 @@ const Core = (() => {
     const p = playerOf(id), tt = !!state.settings.useTTR;
     return '<span>' + esc(nameOf(id)) + (tt && p && p.ttr != null && !p.members ? ' <i>(' + p.ttr + ')</i>' : '') + '</span>';
   }
+  // V35: Mein-Spieler-Karte im Dashboard (Profil links, nächstes Spiel rechts)
+  function meCardHtml(meId, d) {
+    if (meId == null || isMT()) return '';
+    const p = playerOf(meId); if (!p) return '';
+    const me = meGet(), nm = me && me.name ? me.name : p.name;
+    let grp = '', place = '', bil = '';
+    const bl = x => (x.wins || 0) + ':' + (x.losses || 0) + ' Spiele' + (x.setsW != null ? ' · ' + x.setsW + ':' + x.setsL + ' Sätze' : '');
+    try {
+      if (isGroup() && state.rounds.length === 1) {
+        for (let g = 0; g < state.settings.groups; g++) { const x = Core.groupTable(state, g).find(y => y.id === meId); if (x) { grp = '<span class="gtag" style="--gc:' + gc(g) + '">Gruppe ' + GL[g] + '</span>'; place = x.grank; bil = bl(x); break; } }
+      } else {
+        const x = (hasKO() ? Core.koRanking(state) : Core.ranking(state)).find(y => y.id === meId);
+        if (x) { place = x.rank || ''; bil = bl(x); }
+      }
+    } catch (e) {}
+    const ri = state.rounds.length - 1, rd = state.rounds[ri] || [];
+    const mine = rd.filter(m => (m.a === meId || m.b === meId) && m.b !== null && !m.played);
+    const opp = m => esc(nameOf(m.a === meId ? m.b : m.a));
+    let nx;
+    const now = mine.find(m => m.table != null);
+    if (now) { const sc = liveSA(now); nx = '<small>Jetzt spielen</small><b>Tisch ' + now.table + ' · vs. ' + opp(now) + '</b>' + (sc.has ? '<span>' + esc(nameOf(now.a)) + ' – ' + esc(nameOf(now.b)) + ' ' + sc.a + ':' + sc.b + ' akt. Ergebnis</span>' : ''); }
+    else if (mine.length) { const w = (d.wait || []).findIndex(x => x.m === mine[0]); nx = '<small>Nächstes Spiel</small><b>vs. ' + opp(mine[0]) + '</b><span>' + (w >= 0 ? 'Position ' + (w + 1) + ' in der Warteschlange' : 'wartet auf Tisch') + '</span>'; }
+    else nx = '<small>Nächstes Spiel</small><b>' + (finishedNow() ? 'Turnier beendet' : 'kein offenes Spiel') + '</b><span>' + esc(roundName(ri)) + '</span>';
+    const tt = state.settings.useTTR && p.ttr != null ? 'TTR ' + p.ttr : '';
+    return '<div class="mecard' + (now ? ' now' : '') + '"><div class="mcl"><div class="mch">⭐ Mein Spieler</div><div class="mcn"><b>' + esc(nm) + '</b>' + grp + '</div>' +
+      (tt ? '<div class="mcs">' + tt + '</div>' : '') + (place ? '<div class="mcs">Aktuell Platz ' + place + (bil ? ' (' + bil + ')' : '') + '</div>' : '') + '</div><div class="mcr">' + nx + '</div></div>';
+  }
   function renderDash() {
     const el = $('dash'); if (!el) return;
     renderMe();
@@ -2674,7 +2725,8 @@ const Core = (() => {
     const games = rd.filter(m => m.b !== null), done = games.filter(m => m.played).length;
     const me = meGet(), meId = me && !meOff() ? me.id : null;
     const live = d.tables.filter(t => d.busy[t]).length;
-    let h = '<div class="dgrid">' +
+    let h = meCardHtml(meId, d);
+    h += '<div class="dgrid">' +
       '<div class="kpi"><small>' + (fin ? 'Status' : 'Aktuell') + '</small><b>' + (fin ? '\uD83C\uDFC1 Beendet' : esc(roundName(ri))) + '</b></div>' +
       '<div class="kpi"><small>Spiele</small><b>' + done + ' <span>/ ' + games.length + '</span></b></div>' +
       (d.tables.length ? '<div class="kpi"><small>Tische belegt</small><b>' + live + ' <span>/ ' + d.tables.length + '</span></b></div>' : '') +
@@ -2742,6 +2794,15 @@ const Core = (() => {
       else { const t = (src.textContent || '').replace(/^[^A-Za-zÄÖÜäöü]+/, '').trim(), c = 'hlive ' + (src.className || ''); if (dst.textContent !== t) dst.textContent = t; if (dst.className !== c) dst.className = c; dst.title = t; }
     }
     $('hQR').classList.toggle('hidden', !q || document.body.classList.contains('sd-offline'));
+    $('hAdm').classList.toggle('hidden', !src || document.body.classList.contains('viewer-mode') || document.body.classList.contains('sd-offline'));
+    navLabels();
+  }
+  // V34: Reiter passend zum Modus/Rolle beschriften
+  function navLabels() {
+    const set = (v, t) => { const e = document.querySelector('nav.bnav [data-view="' + v + '"] .nl'); if (e && e.textContent !== t) e.textContent = t; };
+    const st = state.started && state.rounds.length;
+    set('setup', st && isGroup() ? 'Gruppen' : 'Teilnehmer');
+    set('rounds', st && !document.body.classList.contains('viewer-mode') && !mtSingle() ? 'Ergebnisse' : 'Runden');
   }
   setInterval(syncHead, 1500); setTimeout(syncHead, 300);
   $('actMenu').addEventListener('toggle', () => { if ($('actMenu').open) setTimeout(() => { const l = $('actMenu').querySelector('.actlist'); if (l) l.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 30); });
@@ -2758,16 +2819,17 @@ const Core = (() => {
     const d = hallData();
     if (!d.tables.length && !d.wait.length) { el.classList.add('hidden'); el.innerHTML = ''; nb.classList.add('hidden'); return; }
     const admin = !document.body.classList.contains('viewer-mode');
-    let h = '<div class="hall-hd"><h3>🏓 Tische</h3><div class="hall-lg"><span><i style="background:#22a04b"></i>frei</span><span><i style="background:var(--blue)"></i>aufgerufen</span><span><i style="background:#e0a100"></i>läuft</span><span><i style="background:var(--red)"></i>Ergebnis fehlt?</span></div></div><div class="hall-t2">';
+    const hMe = (() => { if (meOff()) return null; const me = meGet(); return me ? me.id : null; })(), nLive = d.tables.filter(t => d.busy[t]).length;
+    let h = '<div class="hall-hd"><h3>🏓 Aktuelle Tischbelegung</h3><small class="hall-inf">' + esc(roundName(d.ri)) + ' · ' + nLive + ' von ' + d.tables.length + ' Tischen belegt</small><div class="hall-lg"><span><i style="background:#22a04b"></i>frei</span><span><i style="background:var(--blue)"></i>aufgerufen</span><span><i style="background:#e0a100"></i>läuft</span><span><i style="background:var(--red)"></i>Ergebnis fehlt?</span></div></div><div class="hall-t2">';
     d.tables.forEach(t => {
       const x = d.busy[t];
       if (!x) { h += '<div class="tt free"><div class="tn">Tisch ' + t + '</div><div class="pl" style="color:var(--grey)">' + (d.wait.length ? 'wartet auf freie Spieler' : '–') + '</div><div class="mt"><span class="st">frei</span></div></div>'; return; }
-      const m = x.m, st = tStatus(m), sc = liveSA(m);
-      const inner = '<div class="tn"><span>' + grpTag(m) + 'Tisch ' + t + '</span><small>' + (st.min != null ? '⏱ ' + st.min + ' Min.' : '') + '</small></div>' +
+      const m = x.m, st = tStatus(m), sc = liveSA(m), hmine = hMe != null && (m.a === hMe || m.b === hMe);
+      const inner = (hmine ? '<span class="mtag">⭐ Mein Spieler</span>' : '') + '<div class="tn"><span>' + grpTag(m) + 'Tisch ' + t + '</span><small>' + (st.min != null ? '⏱ ' + st.min + ' Min.' : '') + '</small></div>' +
         '<div class="trow"><span class="na">' + esc(nameOf(m.a)) + '</span>' + plateHtml(sc.a, sc.b, 'sm') + '<span class="nb">' + esc(nameOf(m.b)) + '</span></div>' +
         '<div class="mt"><span class="st">' + st.txt + '</span></div>';
-      h += admin ? '<button type="button" class="tt ' + st.cls + '" data-goto="' + d.ri + '-' + x.mi + '" title="Zur Partie springen">' + inner + '</button>'
-                 : '<div class="tt ' + st.cls + '">' + inner + '</div>';
+      h += admin ? '<button type="button" class="tt ' + st.cls + (hmine ? ' mine' : '') + '" data-goto="' + d.ri + '-' + x.mi + '" title="Zur Partie springen">' + inner + '</button>'
+                 : '<div class="tt ' + st.cls + (hmine ? ' mine' : '') + '">' + inner + '</div>';
     });
     h += '</div>';
     if (d.wait.length) {
@@ -3030,7 +3092,7 @@ const Core = (() => {
   }
 
   /* ---------- Gruppenfarben & Reiter ---------- */
-  const GC = ['#0b5394', '#0e9aa7', '#7b5ea7', '#d9822b', '#2e8b57', '#c2185b', '#6d7f1f', '#8d6e63'];
+  const GC = ['#0b5394', '#0e8a8f', '#3b6fb6', '#14735f', '#2b4c7e', '#1f97b5', '#4d6a8f', '#0d6e6e'];   // V34: Blau-/Petroltöne, kein Orange
   const gc = g => GC[g % GC.length];
   function gtab() {
     let v = null; try { v = localStorage.getItem('sd_gtab'); } catch (e) {}
