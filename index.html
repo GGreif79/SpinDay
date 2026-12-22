@@ -15,18 +15,70 @@
   :root { --blue:#0b5394; --blue-l:#e8f0fa; --green:#1e7b34; --red:#b3261e; --orange:#9a5b00; --grey:#6b7280; --border:#d1d5db; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { margin:0; font-family:"Segoe UI", Roboto, Arial, sans-serif; background:#f4f6f9; color:#111827; }
-  header { background:var(--blue); color:#fff; padding:8px 20px; padding-top:calc(8px + env(safe-area-inset-top)); display:flex; flex-wrap:wrap; align-items:center; gap:16px; position:sticky; top:0; z-index:5; }
-  .logo { height:56px; width:auto; flex:none; display:block; }
-  .htitle { flex:1; min-width:180px; border-left:1px solid rgba(255,255,255,.35); padding-left:16px; }
-  header h1 { font-size:1.2rem; font-weight:800; margin:0; letter-spacing:.3px; }
-  .tname { font-size:.95rem; font-weight:600; margin-top:2px; opacity:.9; }
-  nav { display:flex; flex-wrap:wrap; gap:6px; }
-  nav button { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.5); padding:10px 16px; border-radius:6px; font-size:1rem; cursor:pointer; }
-  nav button.active { background:#fff; color:var(--blue); font-weight:600; }
-  main { max-width:1100px; margin:16px auto; padding:0 12px 24px; }
+  header { background:linear-gradient(135deg,#0b5394,#0a4378); color:#fff; padding:8px 20px 0; padding-top:calc(8px + env(safe-area-inset-top)); display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; position:sticky; top:0; z-index:15; box-shadow:0 2px 12px rgba(11,83,148,.25); }
+  .logo { height:46px; width:auto; flex:none; display:block; }
+  .htitle { flex:1; min-width:0; border-left:1px solid rgba(255,255,255,.35); padding-left:14px; }
+  header h1 { font-size:1rem; font-weight:700; margin:0; letter-spacing:.2px; opacity:.95; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tname { font-size:.85rem; font-weight:600; margin-top:1px; opacity:.85; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hact { display:flex; align-items:center; gap:6px; flex:none; }
+  .hic { width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; border-radius:10px; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.08); color:#fff; cursor:pointer; padding:0; }
+  .hic svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .hic:hover { background:rgba(255,255,255,.18); } .hic:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+  .hic.on { background:#fff; color:#0b5394; }
+  body.viewer-mode .hgear { display:none; }
+  .hlive { font-size:.78rem; font-weight:700; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.14); color:#fff; white-space:nowrap; display:inline-flex; align-items:center; gap:6px; }
+  .hlive::before { content:""; width:8px; height:8px; border-radius:50%; background:#cbd5e1; }
+  .hlive.ok { background:#1e7b34; } .hlive.ok::before { background:#86efac; }
+  .hlive.warn::before { background:#ffd54a; } .hlive.err { background:#b3261e; } .hlive.err::before { background:#fecaca; }
+  .hchips { flex-basis:100%; display:flex; gap:6px; overflow-x:auto; padding:6px 0 10px; scrollbar-width:none; }
+  .hchips::-webkit-scrollbar { display:none; }
+  .hchips:empty { padding:0 0 8px; }
+  .hchip { flex:none; font-size:.78rem; font-weight:600; padding:4px 11px; border-radius:999px; background:rgba(0,0,0,.22); border:1px solid rgba(255,255,255,.16); white-space:nowrap; }
+  nav.bnav { position:fixed; left:0; right:0; bottom:0; z-index:14; display:grid; grid-template-columns:repeat(4,1fr); background:#fff; border-top:1px solid var(--border); padding:4px max(8px, env(safe-area-inset-left)) calc(4px + env(safe-area-inset-bottom)); box-shadow:0 -4px 16px rgba(15,23,42,.06); }
+  nav.bnav button { background:none; border:none; color:#6b7280; display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 2px 4px; font-size:.72rem; font-weight:600; font-family:inherit; cursor:pointer; border-radius:10px; position:relative; }
+  nav.bnav svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  nav.bnav button.active { color:var(--blue); font-weight:800; }
+  nav.bnav button.active::before { content:""; position:absolute; top:-5px; left:28%; right:28%; height:3px; border-radius:0 0 3px 3px; background:var(--blue); }
+  nav.bnav button:focus-visible { outline:3px solid #93c5fd; outline-offset:-2px; }
+  @media (max-width:480px) { header h1 { display:none; } .tname { font-size:.9rem; font-weight:700; opacity:1; } }
+  @media (min-width:900px) { nav.bnav { left:50%; right:auto; transform:translateX(-50%); width:520px; bottom:12px; border:1px solid var(--border); border-radius:18px; padding:4px 8px; box-shadow:0 8px 28px rgba(15,23,42,.16); } }
+  main { max-width:1100px; margin:16px auto; padding:0 12px calc(96px + env(safe-area-inset-bottom)); }
+  body.setup-pl #view-setup > :not(#cardPlayers) { display:none !important; }
+  body.setup-pl #cardPlayers h2 .stp { display:none; }
+  /* ===== Dashboard ===== */
+  .dgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(130px,1fr)); gap:10px; margin-bottom:16px; }
+  .kpi { background:#fff; border:1px solid var(--border); border-radius:14px; padding:10px 14px; box-shadow:0 1px 3px rgba(15,23,42,.05); }
+  .kpi small { display:block; color:var(--grey); font-size:.75rem; font-weight:600; text-transform:uppercase; letter-spacing:.05em; }
+  .kpi b { display:block; font-size:1.35rem; color:var(--blue); line-height:1.25; margin-top:2px; }
+  .kpi b span { font-size:.85rem; color:var(--grey); font-weight:600; }
+  .dsec { margin:0 0 18px; }
+  .dhd { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:0 2px 8px; }
+  .dhd h3 { margin:0; font-size:1.08rem; color:#111827; }
+  .dhd small { color:var(--grey); font-weight:600; font-size:.82rem; }
+  .dhd .lnk { background:none; border:none; color:var(--blue); font-weight:700; font-size:.85rem; cursor:pointer; font-family:inherit; padding:4px; }
+  .dtabs { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px,1fr)); gap:10px; }
+  .dt { position:relative; background:#fff; border:1px solid var(--border); border-radius:14px; padding:9px 12px 10px; text-align:left; font-family:inherit; color:inherit; font-size:.92rem; width:100%; box-shadow:0 1px 3px rgba(15,23,42,.05); }
+  button.dt { cursor:pointer; } button.dt:hover { border-color:var(--blue); }
+  .dt .dth { display:flex; align-items:center; gap:6px; font-size:.8rem; font-weight:700; color:var(--grey); margin-bottom:6px; }
+  .dt .dth b { color:#111827; font-size:.88rem; white-space:nowrap; }
+  .dt .dst { margin-left:auto; display:inline-flex; align-items:center; gap:5px; font-size:.74rem; font-weight:700; border-radius:999px; padding:2px 8px; background:var(--blue-l); color:var(--blue); }
+  .dt .dst::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }
+  .dt.run .dst { background:#e7f5ea; color:var(--green); } .dt.late .dst { background:#fdecea; color:var(--red); } .dt.free .dst { background:#f3f4f6; color:var(--grey); }
+  .dt.free { opacity:.7; }
+  .dt .dp { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:2px 0; font-weight:600; }
+  .dt .dp span { min-width:0; overflow-wrap:anywhere; } .dt .dp i { font-style:normal; color:var(--grey); font-weight:500; font-size:.82rem; }
+  .dt .dp b { font-size:1.15rem; min-width:1.2em; text-align:right; color:#111827; } .dt .dp b.ld { color:var(--blue); }
+  .dt.mine { border:2px solid #e0b000; background:linear-gradient(135deg,#fffbea,#fff); }
+  .dt .mtag { position:absolute; top:-9px; right:12px; background:#ffd54a; color:#3b2f00; font-size:.7rem; font-weight:800; border-radius:999px; padding:1px 8px; }
+  .dwait { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .dwait > span { background:#fff; border:1px solid var(--border); border-radius:999px; padding:4px 10px; font-size:.82rem; font-weight:600; }
+  .dwait > span > b { color:var(--blue); }
+  .dbox { background:#fff; border:1px solid var(--border); border-radius:14px; padding:12px 14px; box-shadow:0 1px 3px rgba(15,23,42,.05); overflow-x:auto; }
+  .dempty { text-align:center; padding:28px 16px; }
+  .dempty h3 { margin:0 0 6px; color:var(--blue); } .dempty p { margin:0 0 4px; color:var(--grey); }
   main.kp-open { padding-bottom:340px; }
   section { display:none; } section.active { display:block; }
-  .card { background:#fff; border:1px solid var(--border); border-radius:10px; padding:18px; margin-bottom:16px; }
+  .card { background:#fff; border:1px solid var(--border); border-radius:14px; box-shadow:0 1px 3px rgba(15,23,42,.05); padding:18px; margin-bottom:16px; }
   .card h2 { margin-top:0; font-size:1.15rem; color:var(--blue); }
   label { display:block; font-weight:600; margin:12px 0 4px; }
   .hint { color:var(--grey); font-size:.9rem; font-weight:normal; }
@@ -40,14 +92,14 @@
   .rbar.warn { background:#fff4e0; color:var(--orange); }
   .rbar.err { background:#fdecea; color:var(--red); }
 
-  .btn { background:var(--blue); color:#fff; border:none; padding:12px 18px; border-radius:6px; font-size:1rem; cursor:pointer; margin:10px 8px 0 0; }
+  .btn { background:var(--blue); color:#fff; border:none; padding:9px 15px; border-radius:10px; font-size:.93rem; font-weight:600; font-family:inherit; cursor:pointer; margin:10px 8px 0 0; }
   .btn:disabled { background:#9ca3af; cursor:not-allowed; }
   .btn.sec { background:#fff; color:var(--blue); border:1px solid var(--blue); }
   .btn.sec:disabled { color:#9ca3af; border-color:#d1d5db; background:#fff; }
   .btn.danger { background:#fff; color:var(--red); border:1px solid var(--red); }
   .btn.dangerfill { background:var(--red); }
   .btn.ok { background:var(--green); }
-  .btn.small { padding:6px 12px; font-size:.9rem; margin:0 0 0 auto; }
+  .btn.small { padding:5px 11px; font-size:.85rem; margin:0 0 0 auto; }
   .hidden { display:none !important; }
   .msg { margin-top:12px; padding:10px 12px; border-radius:6px; display:none; }
   .msg.err { display:block; background:#fdecea; color:var(--red); }
@@ -250,7 +302,7 @@
 
   /* Einstellungen: Kästen, Kacheln, Auswahl-Buttons */
   /* Eigene Klasse statt .card: cloud.js blendet alle weiteren .card-Kästen unter Einstellungen aus */
-  .scard { background:#fff; border:1px solid var(--border); border-radius:10px; padding:18px; margin-bottom:16px; }
+  .scard { background:#fff; border:1px solid var(--border); border-radius:14px; box-shadow:0 1px 3px rgba(15,23,42,.05); padding:18px; margin-bottom:16px; }
   .scard h2 { display:flex; align-items:center; gap:10px; margin:0 0 6px; font-size:1.15rem; color:var(--blue); }
   @media (max-width:640px) { .scard { padding:14px; } }
   @media print { .scard { border:none; padding:0; } }
@@ -431,15 +483,16 @@
   @media print { #tv, #meBar { display:none !important; } }
   /* Handy (schmale Bildschirme) */
   @media (max-width:640px) {
-    header { padding:6px 10px; padding-top:calc(6px + env(safe-area-inset-top)); gap:8px; }
-    .logo { height:42px; }
-    .htitle { padding-left:10px; min-width:0; }
-    header h1 { font-size:.95rem; }
-    .tname { font-size:.8rem; }
-    nav { width:100%; }
-    nav button { flex:1; padding:8px 4px; font-size:.9rem; }
+    header { padding:6px 10px 0; padding-top:calc(6px + env(safe-area-inset-top)); gap:4px 8px; }
+    .logo { height:36px; }
+    .htitle { padding-left:8px; min-width:0; }
+    header h1 { font-size:.8rem; }
+    .tname { font-size:.78rem; }
+    .hact { gap:4px; } .hic { width:34px; height:34px; } .hic svg { width:18px; height:18px; }
+    .hlive { font-size:0; padding:5px; gap:0; } .hlive::before { width:9px; height:9px; }
     .card { padding:14px; }
-    .btn { width:100%; margin-right:0; }
+    .dgrid { grid-template-columns:repeat(4,1fr); gap:6px; } .kpi { padding:7px 8px; border-radius:12px; } .kpi small { font-size:.6rem; letter-spacing:.02em; } .kpi b { font-size:.98rem; overflow-wrap:anywhere; } .kpi b span { font-size:.72rem; }
+    .dtabs { grid-template-columns:1fr 1fr; gap:8px; } .dt { padding:8px 9px; font-size:.84rem; } .dt .dp b { font-size:1.05rem; } .dt .dth { font-size:.74rem; } .dt .dst { padding:1px 6px; font-size:.68rem; }
     .mfoot .btn, .btn.small { width:auto; }
     .sets { gap:6px; }
     .set { flex:1 1 0; width:auto; min-width:40px; max-width:96px; }
@@ -544,7 +597,7 @@
   .slip.tslip tr.tot td { height:11mm; font-weight:800; font-size:11pt; background:#f3f6fb; }
 
   @media print {
-    header nav, .btn, .noprint, #keypad, #dlg { display:none !important; }
+    nav.bnav, .hact, .hchips, #view-dash, .btn, .noprint, #keypad, #dlg { display:none !important; }
     header { position:static; -webkit-print-color-adjust:exact; print-color-adjust:exact; } body { background:#fff; } .card { border:none; padding:0; }
     body.print-slips > *:not(#slips) { display:none !important; }
     body.print-slips #slips { display:block; }
@@ -557,8 +610,59 @@
     .bm { font-size:7.5pt; } .bm .bp { padding:2px 4px; }
     .tsel { display:none !important; } body .tisch.hasSel { display:inline !important; }
   }
+  /* ===== Dunkelmodus ===== */
+  @media screen {
+    html.dark { color-scheme:dark; --blue:#4a90d9; --blue-l:#16345a; --border:#26364f; --grey:#94a3b8; --green:#4ade80; --red:#f87171; --orange:#fbbf24; }
+    html.dark body { background:#0b1220; color:#e5ecf5; }
+    html.dark .card, html.dark .scard, html.dark .kpi, html.dark .dt, html.dark .dbox, html.dark .dwait > span, html.dark details.round, html.dark .helpbox, html.dark .dlgbox,
+    html.dark .pcard, html.dark .tcard, html.dark .tt, html.dark .me, html.dark .gcard, html.dark .gmini, html.dark .mtcard, html.dark .bm, html.dark nav.bnav, html.dark .xbtn { background:#111c2e; color:#e5ecf5; }
+    html.dark .card, html.dark .scard, html.dark .kpi, html.dark .dt, html.dark .dbox { box-shadow:none; }
+    html.dark .opt, html.dark .match, html.dark .ht.free, html.dark .rbar, html.dark code { background:#16243a; color:#cbd5e1; }
+    html.dark .match.locked, html.dark .ht, html.dark .bm .bp.w, html.dark table.gt tr.adv td, html.dark .badge-done, html.dark .rbar.ok, html.dark .msg.ok { background:#12301f; color:#86efac; border-color:#1f5133; }
+    html.dark .match.editing, html.dark .setin:focus { background:#0f1a2b; }
+    html.dark .rbar.warn, html.dark .tisch.wait, html.dark .tsel.wait, html.dark .rlabel { background:#3a2c0a; color:#fcd34d; border-color:#5c4612; }
+    html.dark .rbar.err, html.dark .msg.err { background:#3a1414; color:#fca5a5; }
+    html.dark input[type=text], html.dark input[type=number], html.dark input[type=email], html.dark input[type=password], html.dark select, html.dark .setin { background:#0f1a2b; color:#e5ecf5; border-color:#2d4060; }
+    html.dark input:disabled, html.dark select:disabled, html.dark .setin:disabled { background:#16243a; color:#e5ecf5; -webkit-text-fill-color:#e5ecf5; border-color:#26364f; }
+    html.dark .btn.sec, html.dark .btn.danger, html.dark .seg button, html.dark .gchip, html.dark .me .mbell, html.dark .me .mhide { background:#16243a; color:#cfe0f5; border-color:#2d4060; }
+    html.dark .btn.sec { color:#93c5fd; border-color:#3b6ea5; } html.dark .btn.danger { color:#fca5a5; border-color:#7f2a2a; }
+    html.dark .btn.sec:disabled { background:#16243a; color:#64748b; border-color:#26364f; }
+    html.dark .seg button.on, html.dark .gchip.active { background:var(--blue); border-color:var(--blue); color:#fff; }
+    html.dark table.rank th, html.dark .helpbox th, html.dark .bm .bt, html.dark .startsum { background:#16345a; color:#bcd7f5; }
+    html.dark table.rank td { border-bottom-color:#26364f; }
+    html.dark .rank1 td, html.dark .champ { background:#33290a; border-color:#6b5512; color:#fde68a; }
+    html.dark .pcard .pnm, html.dark .tcard .tm, html.dark .tt, html.dark .tt .mt b, html.dark .dhd h3, html.dark .dt .dth b, html.dark .dt .dp b, html.dark .sd-empty-msg { color:#e5ecf5; }
+    html.dark .tcard .tm { border-top-color:#26364f; }
+    html.dark .tt.free { background:#102619; } html.dark .tt.run { background:#2a220a; } html.dark .tt.late { background:#2c1212; }
+    html.dark .tt.run .st { background:#4a3a0c; color:#fde68a; } html.dark .tt.free .st { background:#14391f; color:#86efac; } html.dark .tt.late .st { background:#4a1818; color:#fca5a5; }
+    html.dark .dt.run .dst { background:#14391f; color:#4ade80; } html.dark .dt.late .dst { background:#4a1818; color:#fca5a5; } html.dark .dt.free .dst { background:#1f2a3c; }
+    html.dark .dt.mine { background:linear-gradient(135deg,#2c260c,#111c2e); border-color:#c9a000; }
+    html.dark .me.now { background:#102619; }
+    html.dark .card h2, html.dark .scard h2, html.dark .gsub, html.dark details.round > summary { color:#93c5fd; }
+    html.dark nav.bnav { border-color:#26364f; } html.dark nav.bnav button { color:#8aa0bd; } html.dark nav.bnav button.active { color:#93c5fd; } html.dark nav.bnav button.active::before { background:#93c5fd; }
+    html.dark header { background:linear-gradient(135deg,#0b5394,#08345e); }
+    html.dark #sd-bar, html.dark .sd-dialog { background:#111c2e !important; border-color:#26364f !important; color:#cbd5e1 !important; }
+    html.dark #sd-bar .sd-grid button { background:#16345a !important; color:#cfe0f5 !important; border-color:#2d4060 !important; }
+    html.dark #sd-sel-wrap select { background:#0f1a2b !important; color:#e5ecf5 !important; border-color:#3b6ea5 !important; }
+    html.dark #sd-bar .sd-sep { background:#26364f !important; }
+    html.dark .sd-dialog h3 { color:#93c5fd !important; } html.dark .sd-dialog p { color:#cbd5e1 !important; }
+    html.dark body.viewer-mode #plTable input { color:#e5ecf5 !important; }
+    html.dark .kpi b { color:#93c5fd; }
+    html.dark .gcard h4, html.dark .gmini h4 { filter:brightness(1.7); }
+  }
 </style>
 <style>html.sd-pending main, html.sd-pending nav { visibility: hidden; }</style>
+<script>
+  // Hell/Dunkel: 'auto' folgt dem Gerät, sonst feste Wahl (nur auf diesem Gerät gespeichert)
+  (function () {
+    function apply() { var m = 'auto'; try { m = localStorage.getItem('sd_theme') || 'auto'; } catch (e) {}
+      var d = m === 'dark' || (m === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', d); document.documentElement.setAttribute('data-theme', m);
+      var t = document.querySelector('meta[name=theme-color]'); if (t) t.setAttribute('content', '#0b5394'); }
+    window.sdTheme = apply; apply();
+    try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', apply); } catch (e) {}
+  })();
+</script>
 <script>
   // SpinDay: Bis der Login-Status geklärt ist, nichts anzeigen (verhindert Flackern Spielleiter/Zuschauer)
   try { if (localStorage.getItem('sd_mode') !== 'admin') document.documentElement.classList.add('sd-pending'); } catch (e) {}
@@ -591,17 +695,20 @@
     <h1>Let´s SPIN with PASSION</h1>
     <div class="tname" id="tnameHead"></div>
   </div>
-  <nav>
-    <button type="button" data-view="setup" class="active">1. Einstellungen</button>
-    <button type="button" data-view="rounds">2. Runden</button>
-    <button type="button" data-view="table">3. Rangliste</button>
-  </nav>
+  <div class="hact">
+    <span class="hlive hidden" id="hLive" role="status"></span>
+    <button type="button" class="hic" id="hTV" title="Hallenbildschirm" aria-label="Hallenbildschirm"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
+    <button type="button" class="hic" id="hQR" title="QR-Code für Zuschauer" aria-label="QR-Code"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></svg></button>
+    <button type="button" class="hic" id="hTheme" title="Hell/Dunkel" aria-label="Hell/Dunkel umschalten"></button>
+    <button type="button" class="hic hgear" id="hGear" title="Einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <div class="hchips" id="hChips"></div>
 </header>
 
 <main id="main">
   <div id="meBar" aria-live="polite"></div>
   <!-- ===== EINSTELLUNGEN ===== -->
-  <section id="view-setup" class="active">
+  <section id="view-setup">
     <div class="scard" id="cardTour">
       <h2><span class="stp">1</span>Turnier</h2>
       <label for="tName">Turniername</label>
@@ -805,6 +912,9 @@
     </div>
   </section>
 
+  <!-- ===== DASHBOARD ===== -->
+  <section id="view-dash" class="active"><div id="dash"></div></section>
+
   <!-- ===== RUNDEN ===== -->
   <section id="view-rounds">
     <div class="card">
@@ -977,6 +1087,12 @@
 </div>
 
 <!-- ===== TASTENFELD ===== -->
+<nav class="bnav" aria-label="Hauptnavigation">
+  <button type="button" data-view="dash" class="active"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="nl">Dashboard</span></button>
+  <button type="button" data-view="setup"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c3 .1 5 2 5 5"/></svg><span class="nl">Teilnehmer</span></button>
+  <button type="button" data-view="rounds"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3M13 14h3M8 17h3"/></svg><span class="nl">Runden</span></button>
+  <button type="button" data-view="table"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9.5 17h5v4h-5z"/></svg><span class="nl">Rangliste</span></button>
+</nav>
 <div id="keypad" aria-label="Tastenfeld">
   <div id="kpInfo"></div>
   <div class="kgrid">
@@ -1431,12 +1547,8 @@ const Core = (() => {
   const limitT = () => isMT() ? 0 : Math.max(0, parseInt(state.settings.tables, 10) || 0);
   function navMT() {
     const one = state.started ? mtSingle() : (mtNow() && mtE().teams.length === 2);
-    const b2 = document.querySelector('nav button[data-view="rounds"]'), b3 = document.querySelector('nav button[data-view="table"]');
-    if (!b2 || !b3) return;
-    const t2 = one ? '2. Spiele' : '2. Runden';
-    if (b2.textContent !== t2) b2.textContent = t2;
-    if (one && b3.textContent !== '3. Spielstand') b3.textContent = '3. Spielstand';
-    else if (!one && (state.started ? !isGroup() : modeNow() !== 'group') && b3.textContent === '3. Spielstand') b3.textContent = '3. Rangliste';
+    setNav('rounds', one ? 'Spiele' : 'Runden');
+    if (one) setNav('table', 'Spielstand');
   }
   const mtSingle = () => isMT() && state.started && +state.settings.rounds === 1;
   function roundName(ri) {
@@ -1475,9 +1587,15 @@ const Core = (() => {
 
   /* ---------- Navigation ---------- */
   document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
-  function showView(v) {
+  // Beschriftung der unteren Leiste (nur der Text, Symbol bleibt)
+  function setNav(v, t) { const b = document.querySelector('nav button[data-view="' + v + '"] .nl'); if (b && b.textContent !== t) b.textContent = t; }
+  function showView(v, part) {
     hideKeypad();
-    document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+    const all = v === 'setup' && part === 'all';
+    document.body.classList.toggle('setup-pl', v === 'setup' && !all);
+    const g = $('hGear'); if (g) g.classList.toggle('on', v === 'setup' && all);
+    document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.view === v && !(v === 'setup' && all)));
+    if (v === 'dash') renderDash();
     document.querySelectorAll('main section').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
     if (v === 'rounds') renderRounds();
     if (v === 'table') renderTable();
@@ -1686,9 +1804,8 @@ const Core = (() => {
     $('wSetsFin').classList.toggle('hidden', !(ko || grp));
     const ls = grp ? 'Gewinnsätze Gruppenphase' : (ko ? 'Gewinnsätze KO-Runde' : 'Gewinnsätze pro Spiel') + (tm ? ' (je Doppel/Einzel)' : '');
     if ($('lSets').textContent !== ls) $('lSets').textContent = ls;
-    const nb = document.querySelector('nav button[data-view="table"]');
-    const t = ko ? '3. Turnierbaum' : (grp ? '3. Spielstand' : '3. Rangliste');
-    if (nb.textContent !== t) nb.textContent = t;
+    setNav('table', ko ? 'Turnierbaum' : (grp ? 'Spielstand' : 'Rangliste'));
+    setNav('setup', mt ? 'Mannschaften' : (grp ? 'Gruppen' : (tm ? 'Teams' : 'Teilnehmer')));
     navMT();
     updateKoHint(); updateTableHint(); updateGroupHint(); renderManual(); renderTManual(); renderTeamCards(); updateTeamHint(); updateSetsHint(); updateDurHint();
     syncSegs();
@@ -2001,6 +2118,8 @@ const Core = (() => {
     p.push(md === 'group' ? 'Gruppe ' + BO(x.g) + ' / KO ' + BO(x.ko) : BO(x.g));
     if (mt) p.push(state.settings.msys === 'bs' || $('tMsys').value === 'bs' ? 'Braunschweiger System' : 'Bundessystem');
     el.textContent = p.join(' · ');
+    const hc = $('hChips');
+    if (hc) { const h = (n ? p : p.slice(1)).map(x => '<span class="hchip">' + esc(String(x)) + '</span>').join(''); if (hc.innerHTML !== h) hc.innerHTML = h; }
   }
   // Alte Turniere mit Best of 7: Option nur ergänzen, wenn der Wert bereits gespeichert ist
   function ensureBo7(id, v) {
@@ -2438,8 +2557,101 @@ const Core = (() => {
     const wait = games.filter(x => !x.m.played && x.m.table == null);
     return { ri, games, busy, lim, tables: Array.from(nums).sort((x, y) => x - y), wait };
   }
+  /* ---------- Dashboard ---------- */
+  function dashName(id) {
+    const p = playerOf(id), tt = !!state.settings.useTTR;
+    return '<span>' + esc(nameOf(id)) + (tt && p && p.ttr != null && !p.members ? ' <i>(' + p.ttr + ')</i>' : '') + '</span>';
+  }
+  function renderDash() {
+    const el = $('dash'); if (!el) return;
+    renderMe();
+    const admin = !document.body.classList.contains('viewer-mode');
+    if (!state.started || !state.rounds.length) {
+      const n = (state.players || []).length || (state.draft || []).filter(x => x && x.name).length;
+      el.innerHTML = '<div class="card dempty"><h3>\uD83C\uDFD3 Noch kein Turnier gestartet</h3>' +
+        '<p>' + (admin ? 'Turnier einrichten, Teilnehmer eintragen und starten.' : 'Sobald die Spielleitung startet, siehst du hier Tische, Ergebnisse und Stand.') + '</p>' +
+        (n ? '<p><b>' + n + '</b> Teilnehmer gemeldet</p>' : '') +
+        (admin ? '<button type="button" class="btn" data-dgo="setup-all">⚙️ Turnier einrichten</button>' : '<button type="button" class="btn sec" data-dgo="setup">Teilnehmer ansehen</button>') + '</div>';
+      return;
+    }
+    if (mtSingle()) { el.innerHTML = '<div class="dbox">' + mtBoardHtml(false) + '</div>'; return; }
+    const d = hallData(), ri = d.ri, rd = state.rounds[ri], fin = finishedNow();
+    const games = rd.filter(m => m.b !== null), done = games.filter(m => m.played).length;
+    const me = meGet(), meId = me && !meOff() ? me.id : null;
+    const live = d.tables.filter(t => d.busy[t]).length;
+    let h = '<div class="dgrid">' +
+      '<div class="kpi"><small>' + (fin ? 'Status' : 'Aktuell') + '</small><b>' + (fin ? '\uD83C\uDFC1 Beendet' : esc(roundName(ri))) + '</b></div>' +
+      '<div class="kpi"><small>Spiele</small><b>' + done + ' <span>/ ' + games.length + '</span></b></div>' +
+      (d.tables.length ? '<div class="kpi"><small>Tische belegt</small><b>' + live + ' <span>/ ' + d.tables.length + '</span></b></div>' : '') +
+      '<div class="kpi"><small>' + (isMT() ? 'Mannschaften' : isTeam() ? 'Teams' : 'Teilnehmer') + '</small><b>' + state.players.length + '</b></div></div>';
+    if (!fin && !isMT() && (d.tables.length || d.wait.length)) {
+      h += '<div class="dsec"><div class="dhd"><h3>\uD83C\uDFD3 Aktuelle Tischbelegung</h3><button type="button" class="lnk" data-dgo="rounds">Alle Spiele →</button></div><div class="dtabs">';
+      d.tables.forEach(t => {
+        const x = d.busy[t];
+        if (!x) { h += '<div class="dt free"><div class="dth"><b>Tisch ' + t + '</b><span class="dst">frei</span></div><div class="dp"><span style="color:var(--grey)">' + (d.wait.length ? 'wartet auf Spieler' : '–') + '</span></div></div>'; return; }
+        const m = x.m, st = tStatus(m), sc = liveSA(m), mine = meId != null && (m.a === meId || m.b === meId);
+        const lbl = st.cls === 'late' ? 'Ergebnis fehlt?' : (st.cls === 'run' ? 'Live' : 'aufgerufen');
+        const sa = sc.has ? sc.a : '', sb = sc.has ? sc.b : '';
+        const inner = (mine ? '<span class="mtag">⭐ Mein Spieler</span>' : '') +
+          '<div class="dth"><b>Tisch ' + t + '</b>' + grpTag(m) + '<span class="dst">' + lbl + '</span></div>' +
+          '<div class="dp">' + dashName(m.a) + '<b class="' + (sc.has && sa > sb ? 'ld' : '') + '">' + sa + '</b></div>' +
+          '<div class="dp">' + dashName(m.b) + '<b class="' + (sc.has && sb > sa ? 'ld' : '') + '">' + sb + '</b></div>';
+        const cls = 'dt ' + st.cls + (mine ? ' mine' : '');
+        h += admin ? '<button type="button" class="' + cls + '" data-dgoto="' + ri + '-' + x.mi + '" title="Zur Partie springen">' + inner + '</button>' : '<div class="' + cls + '">' + inner + '</div>';
+      });
+      h += '</div>';
+      if (d.wait.length) h += '<div class="dwait">' + d.wait.slice(0, 6).map((x, i) => '<span><b>' + (i + 1) + '.</b> ' + grpTag(x.m) + vsTxt(x.m) + '</span>').join('') + (d.wait.length > 6 ? '<span>+ ' + (d.wait.length - 6) + ' weitere</span>' : '') + '</div>';
+      h += '</div>';
+    }
+    let t, body;
+    if (isGroup() && state.rounds.length === 1) { t = 'Gruppen – aktueller Stand'; body = groupTablesHtml(); }
+    else if (hasKO()) { const c = champion(); t = fin ? '\uD83C\uDFC6 Endstand' : 'Turnierbaum'; body = (fin && c ? '<div class="champ">\uD83C\uDFC6 Turniersieger: ' + esc(nameOf(c)) + '</div>' : '') + bracketHtml(); }
+    else {
+      const rk = Core.ranking(state).slice(0, 8), mt = isMT();
+      t = fin ? '\uD83C\uDFC6 Endstand' : 'Rangliste – Top ' + rk.length;
+      body = '<table class="rank"><thead><tr><th>Pl.</th><th>Name</th><th>' + (mt ? 'Punkte' : 'Siege') + '</th><th>' + (isTeam() ? 'Spiele' : 'Sätze') + '</th></tr></thead><tbody>' +
+        rk.map(x => '<tr' + (x.rank === 1 && fin ? ' class="rank1"' : '') + '><td>' + x.rank + '.</td><td><b>' + esc(x.name) + '</b>' + (meId === x.id ? ' ⭐' : '') + '</td><td>' + (mt ? x.points + ':' + x.pointsL : x.wins) + '</td><td>' + (isTeam() ? x.gamesW + ':' + x.gamesL : x.setsW + ':' + x.setsL) + '</td></tr>').join('') + '</tbody></table>';
+    }
+    h += '<div class="dsec"><div class="dhd"><h3>\uD83D\uDCCA ' + esc(t) + '</h3><button type="button" class="lnk" data-dgo="table">Details →</button></div><div class="dbox">' + body + '</div></div>';
+    el.innerHTML = h;
+  }
+  $('dash').addEventListener('click', e => {
+    const g = e.target.closest('[data-dgoto]');
+    if (g) { showView('rounds'); gotoMatch(g.dataset.dgoto); return; }
+    const b = e.target.closest('[data-dgo]'); if (!b) return;
+    const v = b.dataset.dgo;
+    if (v === 'setup-all') showView('setup', 'all'); else showView(v);
+  });
+  /* ---------- Kopfzeile: Live, Hallenbildschirm, QR, Hell/Dunkel, Einstellungen ---------- */
+  function themeIcon() {
+    const m = document.documentElement.getAttribute('data-theme') || 'auto', b = $('hTheme'); if (!b) return;
+    const ic = { auto: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',
+      light: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+      dark: '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>' };
+    b.innerHTML = ic[m] || ic.auto;
+    b.title = 'Darstellung: ' + ({ auto: 'automatisch (wie Gerät)', light: 'hell', dark: 'dunkel' }[m] || 'automatisch') + ' – antippen zum Wechseln';
+  }
+  $('hTheme').addEventListener('click', () => {
+    const m = document.documentElement.getAttribute('data-theme') || 'auto', nx = { auto: 'dark', dark: 'light', light: 'auto' }[m] || 'auto';
+    try { localStorage.setItem('sd_theme', nx); } catch (e) {}
+    if (window.sdTheme) window.sdTheme(); themeIcon();
+  });
+  themeIcon();
+  $('hTV').addEventListener('click', () => openTV());
+  $('hGear').addEventListener('click', () => showView('setup', 'all'));
+  $('hQR').addEventListener('click', () => { const q = $('sd-qr'); if (q) q.click(); });
+  function syncHead() {
+    const src = $('sd-live'), dst = $('hLive'), q = $('sd-qr');
+    if (dst) {
+      if (!src || document.body.classList.contains('sd-offline')) dst.classList.add('hidden');
+      else { const t = (src.textContent || '').replace(/^[^A-Za-zÄÖÜäöü]+/, '').trim(), c = 'hlive ' + (src.className || ''); if (dst.textContent !== t) dst.textContent = t; if (dst.className !== c) dst.className = c; dst.title = t; }
+    }
+    $('hQR').classList.toggle('hidden', !q || document.body.classList.contains('sd-offline'));
+  }
+  setInterval(syncHead, 1500); setTimeout(syncHead, 300);
   function renderHall() {
     renderMe(); if (tvOpen) renderTV();
+    if ($('view-dash').classList.contains('active')) renderDash();
     const el = $('hall'), nb = $('btnSlipsNew'), lim = limitT();
     if (!state.started || !state.rounds.length || isMT()) { el.classList.add('hidden'); el.innerHTML = ''; nb.classList.add('hidden'); return; }
     const d = hallData();
@@ -2471,14 +2683,17 @@ const Core = (() => {
   // Kachel antippen: zur Partie springen
   $('hall').addEventListener('click', e => {
     const b = e.target.closest('[data-goto]'); if (!b) return;
-    const [ri, mi] = b.dataset.goto.split('-').map(Number);
+    gotoMatch(b.dataset.goto);
+  });
+  function gotoMatch(key) {
+    const [ri, mi] = key.split('-').map(Number);
     let el = $('mc-' + ri + '-' + mi);
     if (!el || el.offsetParent === null) { try { localStorage.setItem('sd_gtab', 'all'); } catch (err) {} renderRounds(true); el = $('mc-' + ri + '-' + mi); }
     if (!el) return;
     const det = el.closest('details'); if (det) det.open = true;
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
-  });
+  }
 
   /* Mein Spieler (nur Zuschauer): Auswahl wird nur auf diesem Gerät gespeichert */
   let meInit = false, meLastKey = null, meAudio = null;
@@ -3588,13 +3803,14 @@ const Core = (() => {
       const ns = load(); if (!ns) return;
       const act = activeInput ? { r: +activeInput.dataset.r, m: +activeInput.dataset.m, s: +activeInput.dataset.s } : null;
       const y = window.scrollY;
-      const nb = document.querySelector('nav button.active'), view = nb ? nb.dataset.view : 'setup';
+      const nb = document.querySelector('nav button.active'), view = nb ? nb.dataset.view : ($('view-setup').classList.contains('active') ? 'setup' : 'dash');
       const ae = document.activeElement, typing = ae && ae.closest && ae.closest('#view-setup') && ae.tagName === 'INPUT';
       const was = !!state.started;
       state = ns;
       if (!typing) renderSetup(); else { setTitle(); applyModeUI(); }
-      if (!was && state.started) { showView('rounds'); return; }
-      if (was && !state.started && view !== 'setup') { showView('setup'); return; }
+      if (!was && state.started) { showView(view === 'rounds' ? 'rounds' : 'dash'); return; }
+      if (was && !state.started && view !== 'setup') { showView('dash'); return; }
+      if (view === 'dash') renderDash();
       renderRounds(true);
       if (view === 'table') renderTable();
       window.scrollTo(0, y);
@@ -3618,7 +3834,7 @@ const Core = (() => {
   /* ---------- Start ---------- */
   if (state.started && assignTables()) save();
   renderSetup();
-  if (state.started) showView('rounds');
+  showView('dash');
 
   // Offline-Fähigkeit & Installation als App
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

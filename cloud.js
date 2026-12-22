@@ -181,8 +181,6 @@
     const h = document.documentElement;
     if (!h.classList.contains('sd-pending')) return;
     document.body.classList.add('viewer-mode');
-    const n0 = document.querySelector('nav button');
-    if (n0 && n0.textContent !== '1. Teilnehmer') n0.textContent = '1. Teilnehmer';
     h.classList.remove('sd-pending');
   }
   setTimeout(revealAsViewer, 6000);
@@ -206,8 +204,6 @@
   updateNet();
   if (localStorage.getItem('sd_mode') === 'viewer') {
     document.body.classList.add('viewer-mode');
-    const n0 = document.querySelector('nav button');
-    if (n0) n0.textContent = '1. Teilnehmer';
   }
 
   const bwip = document.createElement('script');
@@ -312,10 +308,10 @@ let autoSwitched = false;
       document.getElementById('sd-sel-wrap').style.display = isAdmin ? '' : 'none';
       document.getElementById('sd-admin-r2').style.display = isAdmin ? '' : 'none';
 
-      const navBtns = Array.from(document.querySelectorAll('nav button'));
-      const firstNav = navBtns.at(0);
+      // Untere Leiste: Beschriftungen setzt index.html; hier nur die Reiter finden
+      const firstNav = document.querySelector('nav button[data-view="setup"]');
+      const dashNav = document.querySelector('nav button[data-view="dash"]');
       const setupH2 = document.querySelector('#view-setup .card:first-child h2');
-      setTxt(firstNav, isAdmin ? '1. Einstellungen' : '1. Teilnehmer');
       setTxt(setupH2, isAdmin ? 'Turnier anlegen' : 'Teilnehmerliste');
 
       const plTbl = document.getElementById('plTable');
@@ -359,7 +355,7 @@ let autoSwitched = false;
         // erste bewusste Klick auf „1. Teilnehmer“ sofort wieder zurückgesprungen.
         if (!isAdmin && hasRounds && !autoSwitched) {
           autoSwitched = true;
-          if (firstNav && firstNav.classList.contains('active') && navBtns.at(1)) navBtns.at(1).click();
+          if (firstNav && firstNav.classList.contains('active') && dashNav) dashNav.click();
         }
 
       }
