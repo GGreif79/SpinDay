@@ -353,29 +353,31 @@
   /* ===== Hallenbildschirm ===== */
   #tv { position:fixed; inset:0; z-index:90; display:none; flex-direction:column; background:radial-gradient(circle at 15% 0%, #173a6b, #0a1628 62%); color:#eaf2ff; font-size:clamp(12px, 1.2vw, 30px); }
   #tv.show { display:flex; }
-  #tv .tvh { display:flex; align-items:center; gap:.9em; padding:.55em 1.1em; border-bottom:1px solid rgba(255,255,255,.08); }
-  #tv .tl { font-weight:900; font-size:1.6em; letter-spacing:.01em; } #tv .tl span { color:#ff8a00; }
-  #tv .tn { flex:1; min-width:0; font-weight:600; opacity:.85; font-size:1.05em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #tv .ph { background:#ff8a00; color:#1a0d00; font-weight:800; border-radius:999px; padding:.2em .85em; white-space:nowrap; }
+  #tv .tvh { display:flex; align-items:center; gap:.9em; padding:.45em 1.1em; background:#0b5394; box-shadow:0 2px 10px rgba(0,0,0,.35); }
+  #tv .tvh .logo { height:2.9em; width:auto; flex:none; display:block; }
+  #tv .tvh .tsl { font-weight:600; font-size:.95em; opacity:.9; white-space:nowrap; }
+    #tv .tvh .tn { flex:1; min-width:0; font-weight:700; text-align:center; font-size:1.05em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #tv .ph { background:#fff; color:#0b5394; font-weight:800; border-radius:999px; padding:.2em .85em; white-space:nowrap; }
   #tv .tc { font-variant-numeric:tabular-nums; font-weight:800; font-size:1.3em; }
   #tv .tvx { background:transparent; color:#fff; border:2px solid rgba(255,255,255,.4); border-radius:.4em; font-size:1em; padding:.1em .5em; cursor:pointer; font-family:inherit; }
-  #tv .tvx:focus-visible, #tv .tvrot:focus-visible { outline:3px solid #ff8a00; outline-offset:2px; }
+  #tv .tvx:focus-visible, #tv .tvrot:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
   #tv .tvm { flex:1; min-height:0; display:grid; grid-template-columns:1.15fr 1fr; gap:1em; padding:1em 1.1em; }
   #tv .tvl, #tv .tvr2 { display:flex; flex-direction:column; gap:1em; min-height:0; min-width:0; }
   #tv .tvp { background:rgba(18,35,61,.85); border:1px solid #1f3a5f; border-radius:.8em; padding:.8em; min-height:0; overflow:hidden; }
-  #tv .tvlive { flex:1; } #tv .tvq { flex:none; }
+  #tv .tvlive { flex:1; display:flex; flex-direction:column; } #tv .tvq { flex:none; }
+  #tv .fit { flex:1; min-height:0; overflow:hidden; }
   #tv .tvrot { flex:1.15; cursor:pointer; display:flex; flex-direction:column; }
-  #tv .tvfix { flex:1; }
+  #tv .tvfix { flex:1; display:flex; flex-direction:column; }
   #tv .pt { font-size:.8em; text-transform:uppercase; letter-spacing:.15em; color:#8fa6c4; margin:0 0 .7em; display:flex; align-items:center; gap:.5em; font-weight:700; }
   #tv .live { width:.65em; height:.65em; border-radius:50%; background:#ff3b3b; animation:tvpl 1.4s infinite; }
   @keyframes tvpl { 0% { box-shadow:0 0 0 0 rgba(255,59,59,.7); } 70% { box-shadow:0 0 0 .6em rgba(255,59,59,0); } 100% { box-shadow:0 0 0 0 rgba(255,59,59,0); } }
   #tv .tvg { display:grid; grid-template-columns:repeat(auto-fill, minmax(22em,1fr)); gap:.7em; }
   #tv .tvt { background:#0d1c33; border:1px solid #1f3a5f; border-left:.3em solid #3b82f6; border-radius:.6em; padding:.5em .75em .6em; }
-  #tv .tvt.run { border-left-color:#f5b400; } #tv .tvt.late { border-left-color:#ef4444; } #tv .tvt.free { border-left-color:#22c55e; opacity:.6; }
+  #tv .tvt.run { border-left-color:#e0a100; } #tv .tvt.late { border-left-color:#ef4444; } #tv .tvt.free { border-left-color:#22c55e; opacity:.6; }
   #tv .tvt .th { display:flex; align-items:center; gap:.5em; font-size:.8em; color:#8fa6c4; margin-bottom:.5em; }
   #tv .tvt .th b { color:#fff; font-size:1.2em; }
   #tv .tvt .th .s { margin-left:auto; white-space:nowrap; }
-  #tv .tvt.run .th .s { color:#fcd34d; } #tv .tvt.late .th .s { color:#fca5a5; font-weight:700; } #tv .tvt.free .th .s { color:#86efac; }
+  #tv .tvt.run .th .s { color:#fdecb5; } #tv .tvt.late .th .s { color:#fca5a5; font-weight:700; } #tv .tvt.free .th .s { color:#86efac; }
   #tv .row { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:.8em; }
   #tv .nm { font-weight:700; font-size:1.1em; line-height:1.2; min-width:0; overflow-wrap:anywhere; }
   #tv .nm.l { text-align:right; }
@@ -386,16 +388,16 @@
   #tv .tvg.many .tplate { width:6em; height:3.2em; } #tv .tvg.many .tplate i { font-size:1.6em; } #tv .tvg.many .nm { font-size:.95em; }
   #tv .chips { display:flex; flex-wrap:wrap; gap:.5em; }
   #tv .chip { background:#0d1c33; border:1px solid #1f3a5f; border-radius:.5em; padding:.35em .65em; font-size:.92em; font-weight:600; }
-  #tv .chip b { color:#ff8a00; }
+  #tv .chip b { color:#93c5fd; }
   #tv .rh { display:flex; justify-content:space-between; align-items:center; gap:.6em; margin-bottom:.45em; }
   #tv .rh .pt { margin:0; color:#eaf2ff; font-size:.95em; letter-spacing:.06em; }
   #tv .dots { display:flex; gap:.35em; flex-wrap:wrap; justify-content:flex-end; }
-  #tv .dots i { width:.55em; height:.55em; border-radius:50%; background:#34557f; } #tv .dots i.on { background:#ff8a00; }
+  #tv .dots i { width:.55em; height:.55em; border-radius:50%; background:#34557f; } #tv .dots i.on { background:#fff; }
   #tv .gd { display:inline-block; width:.75em; height:.75em; border-radius:50%; }
   #tv .bar { flex:none; height:.22em; background:#1b3354; border-radius:2px; overflow:hidden; margin-bottom:.7em; }
-  #tv .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg, #ff8a00, #ffd54a); animation-name:tvfill; animation-timing-function:linear; animation-fill-mode:forwards; }
+  #tv .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg, #3b82f6, #93c5fd); animation-name:tvfill; animation-timing-function:linear; animation-fill-mode:forwards; }
   @keyframes tvfill { from { width:0; } to { width:100%; } }
-  #tv .slide { flex:1; min-height:0; overflow:hidden; }
+  #tv .slide { flex:1; min-height:0; overflow:hidden; padding-bottom:.2em; }
   #tv .slide.anim { animation:tvin .55s ease; }
   @keyframes tvin { from { opacity:0; transform:translateX(1.2em); } to { opacity:1; transform:none; } }
   #tv .rrl { display:grid; grid-template-columns:repeat(auto-fill, minmax(24em,1fr)); column-gap:1.4em; }
@@ -403,14 +405,14 @@
   #tv .rr .a { text-align:right; } #tv .rr .w { font-weight:800; color:#ffd54a; }
   #tv .rr.open { color:#8fa6c4; font-weight:500; }
   #tv .rr .tplate { width:4.6em; height:2.4em; } #tv .rr .tplate i { font-size:1.15em; } #tv .rr .tplate::before { top:-.2em; bottom:-.2em; width:.18em; margin-left:-.09em; }
-  #tv .rr .lv { display:block; font-size:.7em; color:#fcd34d; font-weight:700; }
+  #tv .rr .lv { display:block; font-size:.7em; color:#93c5fd; font-weight:700; }
   #tv .tve { font-size:1.15em; color:#8fa6c4; text-align:center; margin-top:2em; }
   #tv table.tvr { width:100%; border-collapse:collapse; font-size:1em; }
   #tv table.tvr th { color:#8fa6c4; text-align:left; font-size:.78em; font-weight:700; padding:.3em .5em; text-transform:uppercase; letter-spacing:.08em; }
   #tv table.tvr td { padding:.2em .5em; border-top:1px solid #1f3a5f; font-weight:600; }
   #tv table.tvr .c { text-align:center; } #tv table.tvr tr.r1 td { background:rgba(255,213,74,.1); }
   #tv .rk { display:inline-flex; width:1.45em; height:1.45em; border-radius:50%; align-items:center; justify-content:center; font-weight:800; font-size:.85em; background:#2a4670; }
-  #tv .rk.g1 { background:#f5c542; color:#222; } #tv .rk.g2 { background:#c9d3de; color:#222; } #tv .rk.g3 { background:#cd8a4b; color:#222; }
+  #tv .rk.g1 { background:#ffd54a; color:#0b1a30; } #tv .rk.g2 { background:#e5e7eb; color:#0b1a30; } #tv .rk.g3 { background:#93c5fd; color:#0b1a30; }
   #tv .groups { display:grid; grid-template-columns:repeat(auto-fit, minmax(15em,1fr)); gap:.6em; margin:0; }
   #tv .groups table.rank { font-size:.78em; } #tv .groups table.rank th, #tv .groups table.rank td { padding:.18em .3em; } #tv .groups th:last-child, #tv .groups td:last-child, #tv .groups .ttrv { display:none; }
   #tv .gcard { background:#0d1c33; border-color:#1f3a5f; padding:.4em .6em; } #tv .gcard h4 { font-size:1em; margin-bottom:.3em; color:#eaf2ff; }
@@ -420,7 +422,7 @@
   #tv .bracket { overflow:visible; gap:.6em; margin:0; } #tv .bcol { min-width:0; } #tv .bcol h4 { color:#8fa6c4; font-size:.8em; height:auto; }
   #tv .bm { background:#0d1c33; border-color:#1f3a5f; font-size:.85em; color:#eaf2ff; } #tv .bm .bp { padding:.22em .5em; } #tv .bm .bp + .bp { border-top-color:#1f3a5f; }
   #tv .bm .bp.w { background:rgba(34,197,94,.15); color:#4ade80; } #tv .bm .bp.tbd { color:#64748b; } #tv .bm .bt { background:#1b3354; color:#93c5fd; font-size:.75em; }
-  #tv .bcol h4.p3h { color:#fdba74; }
+  #tv .bcol h4.p3h { color:#93c5fd; }
   #tv .champ { background:rgba(255,213,74,.14); border-color:#a3842a; color:#ffd54a; font-size:1em; padding:.4em .7em; margin-bottom:.6em; }
   #tv .tvone { flex:1; min-height:0; overflow:hidden; padding:1em 1.4em; }
   #tv .mtb { border-color:#3b82f6; background:#0d1c33; } #tv .mtb .tn { color:#93c5fd; font-size:1.5em; } #tv .mtb .tn.win { color:#4ade80; } #tv .mtb .sc { font-size:3.5em; } #tv .mtb .sub { color:#8fa6c4; }
@@ -2580,7 +2582,7 @@ const Core = (() => {
     Notification.requestPermission().then(() => renderMe());
   });
   /* Hallenbildschirm: links live an den Tischen, rechts oben wechselnd alle Runden/Ergebnisse, rechts unten der aktuelle Stand */
-  let tvOpen = false, tvPage = 0, tvTimer = null, tvClock = null, tvT0 = 0, tvShown = -1;
+  let tvOpen = false, tvPage = 0, tvTimer = null, tvClock = null, tvT0 = 0, tvShown = -1, tvPer = 12;
   const TV_SEC = 12;
   const tvTime = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0'); };
   function tvName(id, cls) {
@@ -2608,7 +2610,7 @@ const Core = (() => {
       '<span class="b' + (w < 0 ? ' w' : '') + '">' + esc(nameOf(m.b)) + (live ? '<span class="lv">● Tisch ' + m.table + '</span>' : '') + '</span></div>';
   }
   function tvChunks(P, title, ms, ri, color) {
-    const per = 12, n = Math.ceil(ms.length / per);
+    const per = tvPer, n = Math.ceil(ms.length / per);
     for (let k = 0; k < n; k++) P.push({ t: title + (n > 1 ? ' (' + (k + 1) + '/' + n + ')' : ''), c: color, h: '<div class="rrl">' + ms.slice(k * per, (k + 1) * per).map(m => tvRes(m, ri)).join('') + '</div>' });
   }
   function tvRotPages() {
@@ -2634,7 +2636,8 @@ const Core = (() => {
   }
   function renderTV() {
     const sub = state.started && state.rounds.length ? esc(roundName(state.rounds.length - 1)) : '';
-    const head = '<div class="tvh"><span class="tl">Spin<span>Day</span></span><span class="tn">' + esc(state.name || '') + '</span>' + (sub ? '<span class="ph">' + sub + '</span>' : '') +
+    const lg = document.querySelector('header .logo'), logo = lg ? lg.outerHTML.replace(/id="swoosh"/, 'id="swooshTv"').replace(/href="#swoosh"/g, 'href="#swooshTv"') : '';
+    const head = '<div class="tvh">' + logo + '<span class="tsl">Let´s SPIN with PASSION</span><span class="tn">' + esc(state.name || '') + '</span>' + (sub ? '<span class="ph">' + sub + '</span>' : '') +
       '<span class="tc" id="tvClk">' + tvTime() + '</span><button type="button" class="tvx" id="tvClose" aria-label="Hallenbildschirm schließen">✕</button></div>';
     if (!state.started) { $('tv').innerHTML = head + '<div class="tvone"><div class="tve">Noch kein Turnier gestartet.</div></div>'; return; }
     if (mtSingle()) { $('tv').innerHTML = head + '<div class="tvone">' + mtBoardHtml(false) + '</div>'; return; }
@@ -2644,7 +2647,7 @@ const Core = (() => {
     tvShown = tvPage;
     const tiles = tvLive(d);
     let h = head + '<div class="tvm"><div class="tvl"><div class="tvp tvlive"><div class="pt"><span class="live"></span>Jetzt an den Tischen</div>' +
-      (tiles ? '<div class="tvg' + (d.tables.length > 6 ? ' many' : '') + '">' + tiles + '</div>' : '<div class="tve">Gerade läuft kein Spiel.</div>') + '</div>';
+      (tiles ? '<div class="fit"><div class="tvg' + (d.tables.length > 6 ? ' many' : '') + '">' + tiles + '</div></div>' : '<div class="tve">Gerade läuft kein Spiel.</div>') + '</div>';
     if (d.wait.length) h += '<div class="tvp tvq"><div class="pt">⏳ Als Nächstes (' + d.wait.length + ')</div><div class="chips">' +
       d.wait.slice(0, 6).map((x, i) => '<span class="chip"><b>' + (i + 1) + '.</b> ' + grpTag(x.m) + vsTxt(x.m) + '</span>').join('') +
       (d.wait.length > 6 ? '<span class="chip">+ ' + (d.wait.length - 6) + ' weitere</span>' : '') + '</div></div>';
@@ -2652,13 +2655,29 @@ const Core = (() => {
       '<div class="dots">' + R.map((x, i) => '<i class="' + (i === tvPage ? 'on' : '') + '"></i>').join('') + '</div></div>' +
       '<div class="bar"><i style="animation-duration:' + TV_SEC + 's;animation-delay:-' + Math.min(el, TV_SEC).toFixed(1) + 's"></i></div>' +
       '<div class="slide' + (anim ? ' anim' : '') + '">' + pg.h + '</div></div>' +
-      '<div class="tvp tvfix"><div class="pt">📊 ' + esc(fx.t) + '</div>' + fx.h + '</div></div></div>';
+      '<div class="tvp tvfix"><div class="pt">📊 ' + esc(fx.t) + '</div><div class="fit">' + fx.h + '</div></div></div></div>';
     $('tv').innerHTML = h;
+    tvFitAll(pg);
   }
+  /* Inhalt so verkleinern, dass nichts abgeschnitten wird; Ergebnislisten notfalls auf mehr Seiten verteilen */
+  function tvFit(el, min) {
+    if (!el) return true;
+    let f = 1; el.style.fontSize = '';
+    while (el.scrollHeight > el.clientHeight + 1 && f > min + 0.001) { f -= 0.04; el.style.fontSize = f.toFixed(2) + 'em'; }
+    return el.scrollHeight <= el.clientHeight + 1;
+  }
+  function tvFitAll(pg) {
+    const tv = $('tv'); if (!tv) return;
+    tv.querySelectorAll('.fit').forEach(el => tvFit(el, 0.55));
+    const sl = tv.querySelector('.slide'); if (!sl) return;
+    const ok = tvFit(sl, pg && /class="rrl"/.test(pg.h) ? 0.8 : 0.5);
+    if (!ok && pg && /class="rrl"/.test(pg.h) && tvPer > 4) { tvPer = Math.max(4, tvPer - 2); tvShown = -2; renderTV(); }
+  }
+  window.addEventListener('resize', () => { if (tvOpen) { tvPer = 12; renderTV(); } });
   function tvRestart() { clearInterval(tvTimer); tvT0 = Date.now(); tvTimer = setInterval(() => { tvPage++; tvT0 = Date.now(); renderTV(); }, TV_SEC * 1000); }
   function tvNext() { tvPage++; tvRestart(); renderTV(); }
   function openTV() {
-    tvOpen = true; tvPage = 0; tvShown = -1; $('tv').classList.add('show'); tvRestart(); renderTV();
+    tvOpen = true; tvPage = 0; tvShown = -1; tvPer = 12; $('tv').classList.add('show'); tvRestart(); renderTV();
     clearInterval(tvClock); tvClock = setInterval(() => { const c = $('tvClk'); if (c) c.textContent = tvTime(); }, 1000);
     const el = document.documentElement; try { if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); } catch (e) {}
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
