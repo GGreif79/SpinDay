@@ -671,7 +671,7 @@
   #tv .tvone { flex:1; min-height:0; overflow:hidden; padding:1em 1.4em; }
   #tv .mtb { border-color:#3b82f6; background:#0d1c33; } #tv .mtb .tn { color:#93c5fd; font-size:1.5em; } #tv .mtb .tn.win { color:#4ade80; } #tv .mtb .sc { font-size:3.5em; } #tv .mtb .sub { color:#8fa6c4; }
   #tv table.mtt td.w { color:#4ade80; }
-  @media (max-width:800px) { #tv .tvm { grid-template-columns:1fr; overflow:auto; } #tv { font-size:13px; } }
+  @media (max-width:800px) { #tv .tvm { grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) minmax(0,1fr); overflow:hidden; } #tv { font-size:13px; } }
   @media print { #tv, #meBar { display:none !important; } }
   /* Handy (schmale Bildschirme) */
   @media (max-width:640px) {
@@ -873,6 +873,40 @@
   .dt .dsc { font-weight:900 !important; font-size:1.4rem !important; }
   .dt .dsc.nos { font-weight:700 !important; font-size:1rem !important; }
   .vko .bfinal { overflow:visible !important; height:auto !important; } .vko .bfinal .bm { overflow:visible !important; } .vko .bcup { display:none !important; }
+  /* V43: Mannschaft – Ergebnistabelle passt sich an, kein seitliches Scrollen */
+  .mtb, table.mtt { max-width:100%; }
+  table.mtt { width:100%; table-layout:fixed; border-collapse:collapse; }
+  table.mtt th, table.mtt td { overflow-wrap:anywhere; word-break:normal; white-space:normal !important; padding:6px 5px; }
+  table.mtt th:nth-child(1) { width:3.6em; } table.mtt th:nth-child(5) { width:4.6em; } table.mtt th:nth-child(6) { width:3.8em; }
+  table.mtt td.c-s { font-size:.82rem; color:var(--grey); }
+  .dbox:has(table.mtt), #bracket:has(table.mtt) { overflow:hidden; }
+  @media (max-width:700px) {
+    table.mtt thead { display:none; }
+    table.mtt, table.mtt tbody { display:block; width:100%; }
+    table.mtt tr { display:grid; grid-template-columns:3em minmax(0,1fr) auto; grid-template-areas:"sp a e" "sp b e" "sp s st"; column-gap:8px; row-gap:1px; padding:7px 4px; border-bottom:1px solid var(--border); align-items:center; }
+    table.mtt td { display:block; padding:0 !important; border:none !important; min-width:0; text-align:left; }
+    table.mtt td.c-sp { grid-area:sp; align-self:start; font-size:.85rem; }
+    table.mtt td.c-a { grid-area:a; font-size:.92rem; } table.mtt td.c-b { grid-area:b; font-size:.92rem; }
+    table.mtt td.c-s { grid-area:s; font-size:.76rem; }
+    table.mtt td.sres { grid-area:e; text-align:right; font-size:1.15rem; font-weight:800; }
+    table.mtt td.c-st { grid-area:st; text-align:right; font-size:.74rem; color:var(--grey); white-space:nowrap !important; }
+    table.mtt td.c-st:not(:empty)::before { content:"Stand "; }
+    .mtb .row { gap:6px; } .mtb .tn { overflow-wrap:anywhere; min-width:0; }
+  }
+  table.mtt th:nth-child(5) { width:5.6em; } table.mtt th { white-space:nowrap !important; }
+  .mtb .row { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); }
+  .mtb .tn { overflow-wrap:break-word; word-break:normal; hyphens:auto; font-size:clamp(.8rem, 3.6vw, 1.15rem); line-height:1.25; }
+  .mtb .sc { font-size:clamp(1.7rem, 8vw, 2.6rem); white-space:nowrap; }
+  /* V44 */
+  #tv { overflow:hidden; } #tv .tvm, #tv .tvl, #tv .tvr2 { overflow:hidden; min-width:0; }
+  #tv .tvone { display:flex; flex-direction:column; }
+  #tv .tvfitall { min-height:0; }
+  #tv table.mtt { display:table !important; width:100%; table-layout:fixed; font-size:1em; }
+  #tv table.mtt thead { display:table-header-group !important; } #tv table.mtt tbody { display:table-row-group !important; }
+  #tv table.mtt tr { display:table-row !important; } #tv table.mtt td, #tv table.mtt th { display:table-cell !important; padding:.3em .4em !important; font-size:1em !important; border-bottom:1px solid #1f3a5f !important; }
+  #tv table.mtt td.sres { font-size:1.15em !important; } #tv table.mtt td.c-s { font-size:.85em !important; color:#8fa6c4; }
+  #tv table.mtt td.c-st::before { content:none !important; }
+  #tv .mtb .tn { font-size:1.5em !important; } #tv .mtb .sc { font-size:3.5em !important; }
 </style>
 <script>
   // Hell/Dunkel: 'auto' folgt dem Gerät, sonst feste Wahl (nur auf diesem Gerät gespeichert)
@@ -2869,7 +2903,7 @@ const Core = (() => {
           '<div class="dth"><b>Tisch ' + t + '</b>' + grpTag(m) + '<span class="dst">' + lbl + '</span></div>' +
           '<div class="trow"><span class="na">' + dashName(m.a) + '</span><span class="dsc' + (sc.has ? '' : ' nos') + '">' + (sc.has ? '<i class="' + (sc.a > sc.b ? 'ld' : '') + '">' + sc.a + '</i>:<i class="' + (sc.b > sc.a ? 'ld' : '') + '">' + sc.b + '</i>' : '–:–') + '</span><span class="nb">' + dashName(m.b) + '</span></div>';
         const cls = 'dt ' + st.cls + (mine ? ' mine' : '');
-        h += admin ? '<button type="button" class="' + cls + '" data-dgoto="' + ri + '-' + x.mi + '" title="Zur Partie springen">' + inner + '</button>' : '<div class="' + cls + '">' + inner + '</div>';
+        h += '<button type="button" class="' + cls + '" data-dgoto="' + ri + '-' + x.mi + '" title="' + (admin ? 'Zur Partie springen' : 'Partie unter Runden ansehen') + '">' + inner + '</button>';
       });
       h += '</div>';
       if (d.wait.length) h += '<div class="dwait">' + d.wait.slice(0, 6).map((x, i) => '<span><b>' + (i + 1) + '.</b> ' + grpTag(x.m) + vsTxt(x.m) + '</span>').join('') + (d.wait.length > 6 ? '<span>+ ' + (d.wait.length - 6) + ' weitere</span>' : '') + '</div>';
@@ -3180,6 +3214,11 @@ const Core = (() => {
       const rd = state.rounds[ri].filter(m => m.b !== null && m.result && m.locked && !m.sub);
       for (let i = rd.length - 1; i >= 0 && res.length < 8; i--) { const m = rd[i]; res.push(esc(nameOf(m.a)) + ' – ' + esc(nameOf(m.b)) + ' <b>' + m.result.sa + ':' + m.result.sb + '</b>'); }
     }
+    if (!res.length || isMT()) {
+      state.rounds.slice().reverse().forEach(rd => rd.forEach(m => { if (!m.sub || res.length >= 8) return;
+        m.sub.slice().reverse().forEach(g => { if (res.length >= 8 || g.x || !g.result || !g.locked) return;
+          res.push(esc(memNames(m.a, g.a)) + ' – ' + esc(memNames(m.b, g.b)) + ' <b>' + g.result.sa + ':' + g.result.sb + '</b>'); }); }));
+    }
     if (res.length) it.push('<span class="ti">⭐ LETZTE ERGEBNISSE: ' + res.join(' · ') + '</span>');
     try {
       if (isGroup() && state.rounds.length === 1) {
@@ -3204,7 +3243,7 @@ const Core = (() => {
     const head = '<div class="tvh">' + logo + '<span class="tsl">Let´s SPIN with PASSION</span><span class="tn">' + esc(state.name || '') + '</span>' + livePill +
       '<span class="tc" id="tvClk">' + tvTime() + '</span>' + qr + '<button type="button" class="tvx" id="tvClose" aria-label="Hallenbildschirm schließen">✕</button></div>';
     if (!state.started) { $('tv').innerHTML = head + '<div class="tvone"><div class="tve">Noch kein Turnier gestartet.</div></div>'; return; }
-    if (mtSingle()) { $('tv').innerHTML = head + '<div class="tvone">' + mtBoardHtml(false) + '</div>'; return; }
+    if (mtSingle()) { $('tv').innerHTML = head + '<div class="tvone"><div class="tvfitall">' + mtBoardHtml(false) + '</div></div>' + tvTickerHtml(); tvFitScreen(); return; }
     const d = hallData(), R = tvRotPages();
     if (tvPage >= R.length) tvPage = 0;
     const pg = R[tvPage], fx = tvFix(), el = Math.max(0, (Date.now() - tvT0) / 1000), anim = tvShown !== tvPage;
@@ -3222,6 +3261,21 @@ const Core = (() => {
       '<div class="tvp tvfix"><div class="pt">📊 ' + esc(fx.t) + '</div><div class="fit">' + fx.h + '</div></div></div></div>' + tvTickerHtml();
     $('tv').innerHTML = h;
     tvFitAll(pg);
+    tvFitScreen();
+  }
+  /* V44: Hallenbildschirm – alles auf einen Bildschirm, nie scrollen */
+  function tvFitScreen() {
+    const tv = $('tv'); if (!tv) return;
+    const one = tv.querySelector('.tvone .tvfitall');
+    if (one) {
+      const box = one.parentElement; let f = 1; one.style.fontSize = '';
+      while ((one.scrollHeight > box.clientHeight + 1 || one.scrollWidth > box.clientWidth + 1) && f > 0.3) { f -= 0.04; one.style.fontSize = f.toFixed(2) + 'em'; }
+    }
+    const ov = () => { let o = tv.scrollHeight > tv.clientHeight + 1 || tv.scrollWidth > tv.clientWidth + 1;
+      tv.querySelectorAll('.tvp, .fit, .slide').forEach(p => { if (p.scrollHeight > p.clientHeight + 2 || p.scrollWidth > p.clientWidth + 2) o = true; }); return o; };
+    let k = 0; tv.style.fontSize = '';
+    const base = parseFloat(getComputedStyle(tv).fontSize) || 14;
+    while (ov() && k < 12) { k++; tv.style.fontSize = (base * (1 - k * 0.06)).toFixed(1) + 'px'; tv.querySelectorAll('.fit').forEach(el => tvFit(el, 0.4)); const sl = tv.querySelector('.slide'); if (sl) tvFit(sl, 0.4); }
   }
   /* Inhalt so verkleinern, dass nichts abgeschnitten wird; Ergebnislisten notfalls auf mehr Seiten verteilen */
   function tvFit(el, min) {
@@ -4091,8 +4145,8 @@ const Core = (() => {
       if (g.x && !g.result && !done) return;
       const gd = !!(g.result && g.locked), gw = gd ? Core.wside(g.result) : 0;
       if (gd && !g.x) { if (gw > 0) ca++; else cb++; }
-      h += '<tr><td><b>' + esc(g.x ? 'Entsch.' : subShort(g, ne)) + '</b></td><td' + (gw > 0 ? ' class="w"' : '') + '>' + esc(memNames(m.a, g.a)) + '</td><td' + (gw < 0 ? ' class="w"' : '') + '>' + esc(memNames(m.b, g.b)) + '</td>' +
-        '<td>' + esc(setsTxt(g)) + '</td><td class="num c sres">' + (gd ? g.result.sa + ':' + g.result.sb : '<span style="color:#6b7280;font-weight:400">offen</span>') + '</td><td class="num c">' + (gd && !g.x ? ca + ':' + cb : '') + '</td></tr>';
+      h += '<tr><td class="c-sp"><b>' + esc(g.x ? 'Entsch.' : subShort(g, ne)) + '</b></td><td class="c-a' + (gw > 0 ? ' w' : '') + '">' + esc(memNames(m.a, g.a)) + '</td><td class="c-b' + (gw < 0 ? ' w' : '') + '">' + esc(memNames(m.b, g.b)) + '</td>' +
+        '<td class="c-s">' + esc(setsTxt(g)) + '</td><td class="num c sres">' + (gd ? g.result.sa + ':' + g.result.sb : '<span style="color:#6b7280;font-weight:400">offen</span>') + '</td><td class="num c c-st">' + (gd && !g.x ? ca + ':' + cb : '') + '</td></tr>';
     });
     return h + '</tbody></table>';
   }
