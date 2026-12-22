@@ -395,6 +395,34 @@
   .me .mhide { margin-left:0 !important; }
   .me.now .ms b { font-size:1rem !important; }
   /* V31: Filter & kompakte Spielkarten */
+  .actmenu { display:inline-block; position:relative; margin:6px 0 0; vertical-align:top; }
+  .actmenu > summary { list-style:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px; border:1px solid var(--border); background:#fff; color:var(--blue); border-radius:10px; padding:8px 13px; font-weight:700; font-size:.92rem; user-select:none; }
+  .actmenu > summary::-webkit-details-marker { display:none; }
+  .actmenu > summary span { font-size:1.2rem; line-height:.6; }
+  .actmenu[open] > summary { background:var(--blue-l); border-color:var(--blue); }
+  .actmenu .acnt { background:var(--red); color:#fff; border-radius:999px; font-size:.72rem; min-width:20px; padding:1px 6px; text-align:center; }
+  .actlist { position:absolute; z-index:12; left:0; top:calc(100% + 6px); min-width:270px; background:#fff; border:1px solid var(--border); border-radius:14px; box-shadow:0 12px 32px rgba(15,23,42,.18); padding:6px; display:flex; flex-direction:column; }
+  .actlist .btn { margin:0 !important; width:100%; text-align:left; background:none !important; border:none !important; color:#111827 !important; border-radius:9px; padding:10px 12px; font-weight:600; }
+  .actlist .btn:hover:not(:disabled) { background:var(--blue-l) !important; }
+  .actlist .btn:disabled { color:#9ca3af !important; }
+  .actlist .btn.danger { color:var(--red) !important; }
+  .actlist .btn.hidden { display:none !important; }
+  @media screen { html.dark .actmenu > summary, html.dark .actlist { background:#16243a; border-color:#2d4060; color:#cfe0f5; } html.dark .actlist .btn { color:#e5ecf5 !important; } html.dark .actlist .btn.danger { color:#fca5a5 !important; } html.dark .actlist .btn:disabled { color:#64748b !important; } }
+  /* V32: Finale im Turnierbaum hervorheben (nur Bildschirm) */
+  @media screen {
+    .bfinal { position:relative; border:2px solid #e0b000; border-radius:14px; background:linear-gradient(135deg,#fff8db,#fffdf3); padding:8px 10px 10px; box-shadow:0 6px 18px rgba(224,176,0,.18); }
+    .bfinal .bfh { display:flex; align-items:center; gap:6px; font-weight:800; color:#7a5c00; font-size:.85rem; margin-bottom:6px; }
+    .bfinal .bm { border-color:#f1d675; font-size:.95rem; }
+    .bfinal .bm .bp { padding:6px 9px; }
+    .bfinal .bm .bp.w { background:#fff3c4; color:#5c4400; }
+    .bfinal .bcup { position:absolute; right:8px; bottom:4px; font-size:1.9rem; opacity:.25; pointer-events:none; }
+    html.dark .bfinal { background:linear-gradient(135deg,#2c260c,#111c2e); border-color:#c9a000; box-shadow:none; }
+    html.dark .bfinal .bfh { color:#fde68a; } html.dark .bfinal .bm .bp.w { background:#3a300c; color:#fde68a; }
+    #tv .bfinal { background:rgba(255,213,74,.08); border-color:#a3842a; box-shadow:none; } #tv .bfinal .bfh { color:#ffd54a; } #tv .bfinal .bm .bp.w { background:rgba(255,213,74,.16); color:#ffd54a; }
+  }
+  @media print { .bfinal .bfh, .bfinal .bcup { display:none; } }
+  @media screen and (max-width:640px) { #view-table .bracket, #dash .bracket { flex-direction:column; overflow:visible; } #view-table .bcol, #dash .bcol { min-width:0; } #view-table .fincol, #dash .fincol { order:-1; margin-bottom:6px; } #view-table .bcol h4, #dash .bcol h4 { text-align:left; } }
+  .actlist { scroll-margin-bottom:96px; }
   .fbar { display:flex; gap:6px; overflow-x:auto; padding:2px 2px 10px; scrollbar-width:none; }
   .fbar::-webkit-scrollbar { display:none; }
   .fbar button { flex:none; border:1px solid var(--border); background:#fff; color:#374151; border-radius:999px; padding:6px 13px; font-size:.86rem; font-weight:700; font-family:inherit; cursor:pointer; }
@@ -954,11 +982,13 @@
       <div class="progress" id="roundProgress"></div>
       <div class="hallbox hidden" id="hall" aria-live="polite"></div>
       <button type="button" class="btn admin-only" id="btnNext">Nächste Runde auslosen</button>
+      <details class="actmenu" id="actMenu"><summary><span aria-hidden="true">⋯</span> Aktionen <b class="acnt hidden" id="actCnt"></b></summary><div class="actlist">
       <button type="button" class="btn sec admin-only" id="btnSlips">🖨 Ergebniszettel aktuelle Runde</button>
       <button type="button" class="btn sec admin-only hidden" id="btnSlipsNew">🖨 Neu aufgerufene Ergebniszettel</button>
       <button type="button" class="btn danger admin-only" id="btnUndo">Letzte Runde zurücknehmen</button>
       <button type="button" class="btn sec" id="btnTV">📺 Hallenbildschirm</button>
       <button type="button" class="btn sec" id="btnPrintRound">📄 Rundenübersicht aktuelle Runde</button>
+      </div></details>
       <div class="msg" id="roundMsg"></div>
     </div>
     <div id="roundsList"></div>
@@ -2681,6 +2711,12 @@ const Core = (() => {
     $('hQR').classList.toggle('hidden', !q || document.body.classList.contains('sd-offline'));
   }
   setInterval(syncHead, 1500); setTimeout(syncHead, 300);
+  $('actMenu').addEventListener('toggle', () => { if ($('actMenu').open) setTimeout(() => { const l = $('actMenu').querySelector('.actlist'); if (l) l.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 30); });
+  // Aktionen-Menü: nach Auswahl und bei Klick daneben schließen
+  document.addEventListener('click', e => {
+    const m = $('actMenu'); if (!m || !m.open) return;
+    if (!m.contains(e.target) || e.target.closest('.actlist button')) m.open = false;
+  });
   function renderHall() {
     renderMe(); if (tvOpen) renderTV();
     if ($('view-dash').classList.contains('active')) renderDash();
@@ -2711,6 +2747,7 @@ const Core = (() => {
     nb.classList.remove('hidden');
     nb.textContent = '\uD83D\uDDA8 Neu aufgerufene Ergebniszettel (' + nNew + ')';
     nb.disabled = !nNew;
+    const ac = $('actCnt'); if (ac) { ac.textContent = nNew; ac.classList.toggle('hidden', !nNew); ac.title = nNew + ' neue Ergebniszettel'; }
   }
   // Kachel antippen: zur Partie springen
   $('hall').addEventListener('click', e => {
@@ -3564,7 +3601,11 @@ const Core = (() => {
       else if (r === 0 && off) ms = Core.koGroupPairs(state.settings.groups, state.settings.adv).map(([x, y]) =>
         ({ a: null, b: null, m: null, la: GL[x[0]] + x[1], lb: GL[y[0]] + y[1] }));
       else { ms = []; for (let i = 0; i < prev.length; i += 2) ms.push({ a: prev[i].m ? Core.winnerOf(prev[i].m) : null, b: prev[i + 1].m ? Core.winnerOf(prev[i + 1].m) : null, m: null }); }
-      h += '<div class="bcol"><h4>' + esc(Core.koRoundName(size, r)) + '</h4><div class="bwrap">' + ms.map(bmHtml).join('') + '</div>';
+      const isFin = r === R - 1 && R >= 2 && ms.length === 1;
+      const fm = isFin ? (ms[0].m || null) : null, fdone = !!(fm && fm.result && fm.locked);
+      const fst = isFin ? (fdone ? '✔ beendet' : (fm && fm.table != null && !fm.played ? '● läuft · Tisch ' + fm.table : (ms[0].a != null && ms[0].b != null ? 'steht an' : 'wartet auf Halbfinale'))) : '';
+      h += '<div class="bcol' + (isFin ? ' fincol' : '') + '"><h4>' + esc(Core.koRoundName(size, r)) + '</h4><div class="bwrap">' +
+        (isFin ? '<div class="bfinal"><div class="bfh">\uD83C\uDFC6 Finale · ' + fst + '</div>' + bmHtml(ms[0]) + '<span class="bcup" aria-hidden="true">\uD83C\uDFC6</span></div>' : ms.map(bmHtml).join('')) + '</div>';
       if (r === R - 1 && R >= 2 && state.settings.third && !(off && !state.rounds[R - 2 + off] && R < 2)) {
         const p3 = actual && actual.find(m => m.p3);
         const sf = state.rounds[R - 2 + off];
