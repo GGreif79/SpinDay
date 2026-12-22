@@ -863,6 +863,16 @@
   .dt .dsc i { font-style:normal; } .dt .dsc i.ld { color:var(--green); }
   .dt .dsc.nos { color:#c0c7d2; font-size:.95rem; }
   html.dark .dt .dsc { color:#e5ecf5; } html.dark .dt .dsc i.ld { color:#4ade80; } html.dark .dt .dsc.nos { color:#4b5b74; }
+  /* V42 */
+  .vko .bracket { flex-direction:column-reverse; overflow:visible; gap:10px; }
+  .vko .bcol { min-width:0; }
+  .vko .bcol h4 { text-align:left; height:auto; }
+  .vko .bwrap { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:8px; }
+  .vko .bcol .bwrap > .bm::before, .vko .bcol .bwrap > .bm::after, .vko .bcol .bwrap > .bfinal::before { display:none !important; }
+  .vko .bcol h4.p3h { margin-top:8px; }
+  .dt .dsc { font-weight:900 !important; font-size:1.4rem !important; }
+  .dt .dsc.nos { font-weight:700 !important; font-size:1rem !important; }
+  .vko .bfinal { overflow:visible !important; height:auto !important; } .vko .bfinal .bm { overflow:visible !important; } .vko .bcup { display:none !important; }
 </style>
 <script>
   // Hell/Dunkel: 'auto' folgt dem Gerät, sonst feste Wahl (nur auf diesem Gerät gespeichert)
@@ -2779,7 +2789,6 @@ const Core = (() => {
   // Status einer Partie am Tisch: call = aufgerufen, run = läuft, late = Ergebnis überfällig
   function tStatus(m) {
     const min = minsSince(m.tAt), late = min != null && min > expMin(m) * 1.4;
-    if (late) return { cls: 'late', txt: '⚠ Ergebnis fehlt?', min };
     if (hasInput(m)) return { cls: 'run', txt: '▶ läuft', min };
     return { cls: 'call', txt: '📢 aufgerufen', min };
   }
@@ -2854,7 +2863,7 @@ const Core = (() => {
         const x = d.busy[t];
         if (!x) { h += '<div class="dt free"><div class="dth"><b>Tisch ' + t + '</b><span class="dst">frei</span></div><div class="dp"><span style="color:var(--grey)">' + (d.wait.length ? 'wartet auf Spieler' : '–') + '</span></div></div>'; return; }
         const m = x.m, st = tStatus(m), sc = liveSA(m), mine = meId != null && (m.a === meId || m.b === meId);
-        const lbl = st.cls === 'late' ? 'Ergebnis fehlt?' : (st.cls === 'run' ? 'Live' : 'aufgerufen');
+        const lbl = st.cls === 'run' ? 'läuft' : 'aufgerufen';
         const sa = sc.has ? sc.a : '', sb = sc.has ? sc.b : '';
         const inner = (mine ? '<span class="mtag">⭐ Mein Spieler</span>' : '') +
           '<div class="dth"><b>Tisch ' + t + '</b>' + grpTag(m) + '<span class="dst">' + lbl + '</span></div>' +
@@ -2949,7 +2958,7 @@ const Core = (() => {
     if (!d.tables.length && !d.wait.length) { el.classList.add('hidden'); el.innerHTML = ''; nb.classList.add('hidden'); return; }
     const admin = !document.body.classList.contains('viewer-mode');
     const hMe = (() => { if (meOff()) return null; const me = meGet(); return me ? me.id : null; })(), nLive = d.tables.filter(t => d.busy[t]).length;
-    let h = '<div class="hall-hd"><h3>🏓 Aktuelle Tischbelegung</h3><small class="hall-inf">' + esc(roundName(d.ri)) + ' · ' + nLive + ' von ' + d.tables.length + ' Tischen belegt</small><div class="hall-lg"><span><i style="background:#22a04b"></i>frei</span><span><i style="background:var(--blue)"></i>aufgerufen</span><span><i style="background:#e0a100"></i>läuft</span><span><i style="background:var(--red)"></i>Ergebnis fehlt?</span></div></div><div class="hall-t2">';
+    let h = '<div class="hall-hd"><h3>🏓 Aktuelle Tischbelegung</h3><small class="hall-inf">' + esc(roundName(d.ri)) + ' · ' + nLive + ' von ' + d.tables.length + ' Tischen belegt</small><div class="hall-lg"><span><i style="background:#22a04b"></i>frei</span><span><i style="background:var(--blue)"></i>aufgerufen</span><span><i style="background:#e0a100"></i>läuft</span></div></div><div class="hall-t2">';
     d.tables.forEach(t => {
       const x = d.busy[t];
       if (!x) { h += '<div class="tt free"><div class="tn"><span>Tisch ' + t + '</span><span class="st">frei</span></div><div class="pl" style="color:var(--grey)">' + (d.wait.length ? 'wartet auf freie Spieler' : '–') + '</div></div>'; return; }
@@ -3347,8 +3356,8 @@ const Core = (() => {
     if (sub) m = sub;
     const ev = Core.evalMatch(m.raw, Core.matchStw(m));
     if (ev.error) return '<span class="status-err">⚠ ' + esc(ev.error) + '</span>';
-    if (sub && m.locked && m.result) return '<span class="status-ok">✔ gespeichert</span>';
-    if (m.locked && m.result) return '<span class="status-ok">✔ gespeichert – Sieger: ' + esc(nameOf(m.result.sa > m.result.sb ? m.a : m.b)) + '</span>';
+    if (sub && m.locked && m.result) return '<span class="status-ok" title="gespeichert">✔</span>';
+    if (m.locked && m.result) return '<span class="status-ok" title="gespeichert">✔ Sieger: ' + esc(nameOf(m.result.sa > m.result.sb ? m.a : m.b)) + '</span>';
     if (ev.decided) return '<span class="status-open">entschieden – bitte speichern</span>';
     if (ev.sets.length) return '<span class="status-open">läuft (' + ev.sa + ':' + ev.sb + ')</span>';
     return '<span class="status-open">offen</span>';
@@ -3978,13 +3987,13 @@ const Core = (() => {
     const c = champion();
     $('tableTitle').textContent = (finished ? '\uD83C\uDFC6 Endstand' : (n === 1 ? 'Gruppenphase läuft' : 'KO-Phase – ' + roundName(n - 1) + ' läuft')) + (state.name ? ' – ' + state.name : '');
     $('bracket').innerHTML = (finished && c ? '<div class="champ">\uD83C\uDFC6 Turniersieger: ' + esc(nameOf(c)) + '</div>' : '') +
-      groupTablesHtml() + '<h3 style="color:var(--blue);margin:4px 0 8px">Turnierbaum</h3>' + bracketHtml();
+      '<div class="vko"><h3 style="color:var(--blue);margin:4px 0 8px">K.-o.-Runde</h3>' + bracketHtml() + '</div>' +
+      '<h3 style="color:var(--blue);margin:10px 0 8px">Gruppenphase</h3>' + groupTablesHtml();
+    $('rankTable').innerHTML = '';
     if (n === 1) {
-      $('rankTable').innerHTML = '';
       $('legend').textContent = 'Grün = Platz ' + (state.settings.adv === 2 ? '1–2' : '1') + ', kommt in die KO-Runde. Gruppenwertung: Siege → direkter Vergleich → Satz-/Balldifferenz → Setzliste.';
       return;
     }
-    renderKOTable();
     $('legend').textContent = 'Gruppenwertung: Siege → direkter Vergleich → Satz-/Balldifferenz → Setzliste. In der KO-Phase teilen sich Spieler, die in derselben Runde ausscheiden, den Platz.';
   }
   function finishedNow() {
