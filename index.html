@@ -2506,7 +2506,7 @@ const Core = (() => {
     const now = open.find(x => x.m.table != null);
     if (now) {
       const sc = liveScore(now.m);
-      return { key: ri + ':' + now.mi + ':' + now.m.table, now: true, cls: 'now', html: '<b>🏓 Jetzt: Tisch ' + now.m.table + '</b> gegen ' + opp(now.m) + (sc ? ' · läuft ' + sc : '') + '<small>' + esc(roundName(ri)) + '</small>' };
+      return { key: ri + ':' + now.mi + ':' + now.m.table, now: true, cls: 'now', html: '<b>🏓 Jetzt Tisch ' + now.m.table + ':</b> ' + esc(nameOf(now.m.a)) + ' – ' + esc(nameOf(now.m.b)) + (sc ? ' · <b>' + sc + '</b> akt. Ergebnis' : '') + '<small>' + esc(roundName(ri)) + '</small>' };
     }
     if (open.length) {
       const all = round.filter(m => m.b !== null && !m.played && m.table == null);
