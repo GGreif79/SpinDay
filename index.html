@@ -216,6 +216,29 @@
   table.rank th { background:var(--blue-l); color:var(--blue); }
   td.num, th.num { text-align:center !important; }
   .rank1 td { background:#fff8db; }
+  /* V33: Rangliste im Dashboard-Look */
+  .rpod:empty { display:none; }
+  .rpod { display:grid; grid-template-columns:1fr 1.15fr 1fr; align-items:end; gap:10px; margin:4px 0 14px; }
+  .rpc { background:#fff; border:1px solid var(--border); border-radius:14px; padding:10px 8px 12px; text-align:center; box-shadow:0 1px 3px rgba(15,23,42,.06); min-width:0; }
+  .rpc .md { font-size:1.6rem; line-height:1; }
+  .rpc .nm { display:block; font-weight:800; font-size:.98rem; margin-top:6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rpc .lb { display:block; font-size:.72rem; font-weight:700; color:var(--grey); text-transform:uppercase; letter-spacing:.05em; margin-top:2px; }
+  .rpc .vl { display:inline-block; margin-top:6px; font-size:.8rem; font-weight:700; color:var(--blue); background:var(--blue-l); border-radius:999px; padding:2px 9px; }
+  .rpc.p1 { border-color:#e8c547; background:linear-gradient(180deg,#fff8db,#fff); padding-top:16px; padding-bottom:16px; box-shadow:0 4px 14px rgba(232,197,71,.25); }
+  .rpc.p1 .md { font-size:2rem; }
+  .rpc.p2 { border-top:4px solid #c0c7d2; } .rpc.p3 { border-top:4px solid #93c5fd; } .rpc.p1 { border-top:4px solid #e8c547; }
+  .rpc.rme { outline:2px solid var(--blue); outline-offset:1px; }
+  .rtools { display:inline-flex; background:#eef2f7; border-radius:10px; padding:3px; gap:2px; margin:0 0 8px; }
+  .rtools button { border:none; background:none; font-family:inherit; font-size:.8rem; font-weight:700; color:var(--grey); padding:5px 12px; border-radius:8px; cursor:pointer; }
+  .rtools button.on { background:#fff; color:var(--blue); box-shadow:0 1px 2px rgba(15,23,42,.12); }
+  .rtools button:focus-visible { outline:3px solid #93c5fd; outline-offset:1px; }
+  #rankTable.cmp .xc { display:none; }
+  #rankTable .rbg { display:inline-flex; min-width:1.7em; height:1.7em; padding:0 .3em; border-radius:999px; align-items:center; justify-content:center; font-weight:800; font-size:.85em; background:#eef2f7; color:#374151; }
+  #rankTable .rbg.g1 { background:#ffd54a; color:#3b2f00; } #rankTable .rbg.g2 { background:#e5e7eb; color:#1f2937; } #rankTable .rbg.g3 { background:#bfdbfe; color:#0b2a55; }
+  #rankTable tr.rme td { background:#e8f0fa; } #rankTable tr.rme td:nth-child(2) { font-weight:800; color:var(--blue); }
+  #rankTable tbody tr:hover td { background:#f8fafc; }
+  @media (max-width:480px) { .rpod { gap:6px; } .rpc { padding:8px 4px 10px; } .rpc .nm { font-size:.85rem; } .rpc .md { font-size:1.35rem; } .rpc.p1 .md { font-size:1.7rem; } }
+  .pd-t .mestar { display:none; }
 
   /* Tische / Halle */
   .tisch.wait { background:#fff4e0; color:var(--orange); border:1px solid #f3c77a; }
@@ -689,6 +712,12 @@
     html.dark .seg button.on, html.dark .gchip.active { background:var(--blue); border-color:var(--blue); color:#fff; }
     html.dark table.rank th, html.dark .helpbox th, html.dark .bm .bt, html.dark .startsum { background:#16345a; color:#bcd7f5; }
     html.dark table.rank td { border-bottom-color:#26364f; }
+    html.dark .rpc { background:#132339; border-color:#26364f; box-shadow:none; }
+    html.dark .rpc.p1 { background:linear-gradient(180deg,#33290a,#132339); border-color:#6b5512; border-top-color:#e8c547; }
+    html.dark .rpc .vl { background:#16345a; color:#bcd7f5; }
+    html.dark .rtools { background:#16233a; } html.dark .rtools button.on { background:#26364f; color:#bcd7f5; }
+    html.dark #rankTable .rbg { background:#26364f; color:#dbe7f5; } html.dark #rankTable .rbg.g1 { background:#ffd54a; color:#3b2f00; } html.dark #rankTable .rbg.g2 { background:#cbd5e1; color:#1f2937; } html.dark #rankTable .rbg.g3 { background:#93c5fd; color:#0b2a55; }
+    html.dark #rankTable tr.rme td { background:#16345a; } html.dark #rankTable tr.rme td:nth-child(2) { color:#bcd7f5; } html.dark #rankTable tbody tr:hover td { background:#18263d; }
     html.dark .rank1 td, html.dark .champ { background:#33290a; border-color:#6b5512; color:#fde68a; }
     html.dark .pcard .pnm, html.dark .tcard .tm, html.dark .tt, html.dark .tt .mt b, html.dark .dhd h3, html.dark .dt .dth b, html.dark .dt .dp b, html.dark .sd-empty-msg { color:#e5ecf5; }
     html.dark .tcard .tm { border-top-color:#26364f; }
@@ -999,6 +1028,10 @@
     <div class="card">
       <h2 id="tableTitle">Rangliste</h2>
       <div id="bracket"></div>
+      <div id="rankPod" class="rpod"></div>
+      <div id="rankTools" class="rtools hidden" role="group" aria-label="Tabellenansicht">
+        <button type="button" data-cols="cmp">Kompakt</button><button type="button" data-cols="all">Alle Spalten</button>
+      </div>
       <div class="tablewrap"><table class="rank" id="rankTable"></table></div>
       <div class="hint" id="legend" style="margin-top:10px"></div>
       <div class="pbtns">
@@ -3688,8 +3721,26 @@ const Core = (() => {
     const t3 = finishedNow() ? '\uD83D\uDCC4 Turnierbericht drucken' : '\uD83D\uDCC4 Zwischenbericht drucken';
     if ($('btnReport').textContent !== t3) $('btnReport').textContent = t3;
   }
+  // V33: Spaltenansicht (Kompakt / Alle) + Podium
+  const rCols = () => { try { return localStorage.getItem('sd_rcols') || 'cmp'; } catch (e) { return 'cmp'; } };
+  function rankToolsSync(show) {
+    const t = $('rankTools'); t.classList.toggle('hidden', !show);
+    const c = rCols(); $('rankTable').classList.toggle('cmp', !!show && c === 'cmp');
+    t.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.cols === c); b.setAttribute('aria-pressed', b.dataset.cols === c ? 'true' : 'false'); });
+  }
+  $('rankTools').addEventListener('click', e => { const b = e.target.closest('button[data-cols]'); if (!b) return; try { localStorage.setItem('sd_rcols', b.dataset.cols); } catch (err) {} rankToolsSync(true); });
+  function rankPodHtml(list, finished, mt, tm, meId) {
+    if (list.length < 3) return '';
+    const md = ['\uD83E\uDD47', '\uD83E\uDD48', '\uD83E\uDD49'];
+    const card = (s, i) => { if (!s) return '<div></div>';
+      const lb = i === 0 ? (finished ? 'Turniersieger' : 'Führt') : 'Platz ' + s.rank;
+      const vl = mt ? s.points + ':' + s.pointsL + ' Pkt.' : s.wins + (s.wins === 1 ? ' Sieg' : ' Siege') + ' · ' + (tm ? 'Spiele ' + s.gamesW + ':' + s.gamesL : 'Sätze ' + s.setsW + ':' + s.setsL);
+      return '<div class="rpc p' + (i + 1) + (meId != null && meId === s.id ? ' rme' : '') + '"><span class="md" aria-hidden="true">' + md[i] + '</span><span class="nm">' + esc(s.name) + '</span><span class="lb">' + lb + '</span><span class="vl">' + vl + '</span></div>'; };
+    return card(list[1], 1) + card(list[0], 0) + card(list[2], 2);
+  }
   function renderTable() {
     $('bracket').innerHTML = '';
+    $('rankPod').innerHTML = ''; rankToolsSync(false);
     updPrintBtns();
     if (state.started && isGroup()) return renderGroups();
     if (state.started && isKO()) return renderKO();
@@ -3706,20 +3757,25 @@ const Core = (() => {
     $('tableTitle').textContent = (finished ? '🏆 Endstand' : 'Zwischenstand nach ' + done + ' von ' + total + ' Runden') + (state.name ? ' – ' + state.name : '');
     const tt = !!state.settings.useTTR, tm = isTeam(), mt = isMT(), rr = isRR(), fl = !rr || state.players.length % 2 === 1, nb = rr || tm;
     const sign = v => (v > 0 ? '+' : '') + v;
-    let h = '<thead><tr><th class="num">Platz</th><th>Name</th>' + (tt ? '<th class="num">TTR</th>' : '') +
-      '<th class="num">' + (tm ? 'Begegn.' : 'Spiele') + '</th>' + (mt ? '<th class="num">Punkte</th>' : '') + '<th class="num">Siege</th>' + (mt ? '<th class="num">Unent.</th>' : '') + '<th class="num">Niederl.</th>' +
-      (fl ? '<th class="num">Freilos</th>' : '') + (nb ? '' : '<th class="num">Buchholz</th><th class="num">Fein-BH</th>') +
-      (tm ? '<th class="num">Spiele</th><th class="num">Spieldiff.</th>' : '') + '<th class="num">Sätze</th><th class="num">Satzdiff.</th>' +
-      '<th class="num">Bälle</th><th class="num">Balldiff.</th></tr></thead><tbody>';
-    Core.ranking(state).forEach(s => {
-      h += '<tr class="' + (s.rank === 1 && finished ? 'rank1' : '') + '"><td class="num"><b>' + s.rank + '.</b></td><td>' + esc(s.name) + '</td>' +
-        (tt ? '<td class="num">' + (s.ttr != null ? s.ttr : '') + '</td>' : '') +
-        '<td class="num">' + s.played + '</td>' + (mt ? '<td class="num"><b>' + s.points + ':' + s.pointsL + '</b></td><td class="num">' + s.wins + '</td><td class="num">' + s.draws + '</td>' : '<td class="num"><b>' + s.wins + '</b></td>') + '<td class="num">' + s.losses + '</td>' +
-        (fl ? '<td class="num">' + s.byes + '</td>' : '') + (nb ? '' : '<td class="num">' + s.bhz + '</td><td class="num">' + s.fbhz + '</td>') +
-        (tm ? '<td class="num">' + s.gamesW + ':' + s.gamesL + '</td><td class="num">' + sign(s.gameDiff) + '</td>' : '') +
-        '<td class="num">' + s.setsW + ':' + s.setsL + '</td><td class="num">' + sign(s.setDiff) + '</td>' +
-        '<td class="num">' + s.ballsW + ':' + s.ballsL + '</td><td class="num">' + sign(s.ballDiff) + '</td></tr>';
+    const X = ' xc';
+    let h = '<thead><tr><th class="num">Platz</th><th>Name</th>' + (tt ? '<th class="num' + X + '">TTR</th>' : '') +
+      '<th class="num">' + (tm ? 'Begegn.' : 'Spiele') + '</th>' + (mt ? '<th class="num">Punkte</th>' : '') + '<th class="num">Siege</th>' + (mt ? '<th class="num' + X + '">Unent.</th>' : '') + '<th class="num">Niederl.</th>' +
+      (fl ? '<th class="num' + X + '">Freilos</th>' : '') + (nb ? '' : '<th class="num">Buchholz</th><th class="num' + X + '">Fein-BH</th>') +
+      (tm ? '<th class="num' + X + '">Spiele</th><th class="num">Spieldiff.</th>' : '') + '<th class="num' + (tm ? X : '') + '">Sätze</th><th class="num">Satzdiff.</th>' +
+      '<th class="num' + X + '">Bälle</th><th class="num' + X + '">Balldiff.</th></tr></thead><tbody>';
+    const rk = Core.ranking(state), meId = (() => { if (meOff()) return null; const me = meGet(); return me ? me.id : null; })();
+    rk.forEach(s => {
+      const mine = meId != null && meId === s.id;
+      h += '<tr class="' + (s.rank === 1 && finished ? 'rank1' : '') + (mine ? ' rme' : '') + '"><td class="num"><span class="rbg' + (s.rank <= 3 && done ? ' g' + s.rank : '') + '">' + s.rank + '.</span></td><td>' + esc(s.name) + (mine ? '<span class="mestar"> ⭐</span>' : '') + '</td>' +
+        (tt ? '<td class="num' + X + '">' + (s.ttr != null ? s.ttr : '') + '</td>' : '') +
+        '<td class="num">' + s.played + '</td>' + (mt ? '<td class="num"><b>' + s.points + ':' + s.pointsL + '</b></td><td class="num">' + s.wins + '</td><td class="num' + X + '">' + s.draws + '</td>' : '<td class="num"><b>' + s.wins + '</b></td>') + '<td class="num">' + s.losses + '</td>' +
+        (fl ? '<td class="num' + X + '">' + s.byes + '</td>' : '') + (nb ? '' : '<td class="num">' + s.bhz + '</td><td class="num' + X + '">' + s.fbhz + '</td>') +
+        (tm ? '<td class="num' + X + '">' + s.gamesW + ':' + s.gamesL + '</td><td class="num">' + sign(s.gameDiff) + '</td>' : '') +
+        '<td class="num' + (tm ? X : '') + '">' + s.setsW + ':' + s.setsL + '</td><td class="num">' + sign(s.setDiff) + '</td>' +
+        '<td class="num' + X + '">' + s.ballsW + ':' + s.ballsL + '</td><td class="num' + X + '">' + sign(s.ballDiff) + '</td></tr>';
     });
+    if (done) $('rankPod').innerHTML = rankPodHtml(rk, finished, mt, tm, meId);
+    rankToolsSync(true);
     $('rankTable').innerHTML = h + '</tbody>';
     const labels = { points: 'Siege', bhz: 'Buchholz', fbhz: 'Feinbuchholz', setDiff: 'Satzdifferenz', ballDiff: 'Balldifferenz' };
     const keys = Core.CRITERIA[state.settings.tieMode] || Core.CRITERIA.bhz;
