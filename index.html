@@ -282,6 +282,25 @@
   @keyframes tvtick { from { transform:translateX(0); } to { transform:translateX(-50%); } }
   @media (prefers-reduced-motion:reduce) { #tv .tvtick .tr { animation:none; } }
   @media (max-width:800px) { #tv .tvqr .qt, #tv .tvh .tsl { display:none; } }
+  /* V39 */
+  .hchips { display:none !important; } header { padding-bottom:8px; }
+  .tt .tn { align-items:center; margin-bottom:0; } .tt .trow { margin:4px 0 2px; }
+  .tt { padding:6px 10px; }
+  .dt .trow { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; margin:6px 0 2px; }
+  .dt .trow .na i, .dt .trow .nb i { display:block; font-style:normal; font-weight:500; font-size:.74rem; color:var(--grey); white-space:nowrap; }
+  .dt .trow span { font-weight:600; font-size:.88rem; overflow-wrap:anywhere; min-width:0; } .dt .trow .na { text-align:right; }
+  .tplate { background:linear-gradient(135deg,#1f9a55,#0e6b37) !important; }
+  #tv .tplate { background:linear-gradient(135deg,#1f9a55,#0e6b37) !important; }
+  main:has(#view-setup.active) #meBar .ms small { display:none; }
+  body.viewer-mode #btnPrintTable, body.viewer-mode #btnPrintBracket, body.viewer-mode #btnReport, body.viewer-mode #btnPrintRound,
+  body.viewer-mode #btnSlips, body.viewer-mode #btnSlipsNew, body.viewer-mode [data-act="rprint"], body.viewer-mode [data-act="slips"], body.viewer-mode .rbtns { display:none !important; }
+  #sd-share { display:none !important; }
+  .tcards.show.grpd { grid-template-columns:repeat(auto-fit, minmax(230px,1fr)); }
+  .pgbox { border:1px solid var(--border); border-radius:14px; overflow:hidden; background:#fff; padding:0 10px 10px; display:flex; flex-direction:column; gap:8px; }
+  .pgbox h4 { margin:0 -10px 2px; padding:9px 12px; background:var(--gc); color:#fff; font-size:1rem; display:flex; justify-content:space-between; align-items:baseline; }
+  .pgbox h4 small { font-weight:600; opacity:.85; font-size:.8rem; }
+  .pgbox .pcard { box-shadow:none; }
+  html.dark .pgbox { background:#111c2e; border-color:#26364f; }
   /* V33: Rangliste im Dashboard-Look */
   .rpod:empty { display:none; }
   .rpod { display:grid; grid-template-columns:1fr 1.15fr 1fr; align-items:end; gap:10px; margin:4px 0 14px; }
@@ -2312,7 +2331,20 @@ const Core = (() => {
     }
     if (!singleOn) { box.innerHTML = ''; return; }
     const grp = state.started && isGroup();
-    const rows = state.started ? state.players.map(p => ({ name: p.name, ttr: p.ttr, g: p.group })) : (state.draft || []).map(r => ({ name: r.name, ttr: r.ttr }));
+    let rows = state.started ? state.players.map(p => ({ name: p.name, ttr: p.ttr, g: p.group })) : (state.draft || []).map(r => ({ name: r.name, ttr: r.ttr }));
+    if (tt) { const tv = r => (r.ttr == null || r.ttr === '' || isNaN(+r.ttr)) ? -1 : +r.ttr; rows = rows.map((r, i) => ({ r, i })).sort((a, b) => tv(b.r) - tv(a.r) || a.i - b.i).map(x => x.r); }
+    const card = (r, i) => {
+      const info = [];
+      if (tt && r.ttr != null && r.ttr !== '') info.push('TTR ' + esc(r.ttr));
+      return '<div class="pcard"' + (grp && r.g != null ? ' style="--gc:' + gc(r.g) + '"' : '') + '><span class="pno" title="Setzliste ' + (i + 1) + '">' + (i + 1) + '</span>' +
+        '<div class="pnm">' + esc(r.name) + (info.length ? '<small>' + info.join(' · ') + '</small>' : '') + '</div></div>';
+    };
+    box.classList.toggle('grpd', grp);
+    if (grp) {
+      let gh = '';
+      for (let g = 0; g < state.settings.groups; g++) { const gr = rows.filter(r => r.g === g); gh += '<div class="pgbox" style="--gc:' + gc(g) + '"><h4>Gruppe ' + GL[g] + '<small>' + gr.length + ' Spieler</small></h4>' + gr.map(card).join('') + '</div>'; }
+      box.innerHTML = gh; return;
+    }
     box.innerHTML = rows.map((r, i) => {
       const info = [];
       if (tt && r.ttr != null && r.ttr !== '') info.push('TTR ' + esc(r.ttr));
@@ -2776,7 +2808,7 @@ const Core = (() => {
     const me = meGet(), meId = me && !meOff() ? me.id : null;
     const live = d.tables.filter(t => d.busy[t]).length;
     let h = meCardHtml(meId, d);
-    h += '<div class="dgrid">' +
+    if (false) h += '<div class="dgrid">' +
       '<div class="kpi"><small>' + (fin ? 'Status' : 'Aktuell') + '</small><b>' + (fin ? '\uD83C\uDFC1 Beendet' : esc(roundName(ri))) + '</b></div>' +
       '<div class="kpi"><small>Spiele</small><b>' + done + ' <span>/ ' + games.length + '</span></b></div>' +
       (d.tables.length ? '<div class="kpi"><small>Tische belegt</small><b>' + live + ' <span>/ ' + d.tables.length + '</span></b></div>' : '') +
@@ -2791,8 +2823,7 @@ const Core = (() => {
         const sa = sc.has ? sc.a : '', sb = sc.has ? sc.b : '';
         const inner = (mine ? '<span class="mtag">⭐ Mein Spieler</span>' : '') +
           '<div class="dth"><b>Tisch ' + t + '</b>' + grpTag(m) + '<span class="dst">' + lbl + '</span></div>' +
-          '<div class="dp">' + dashName(m.a) + '<b class="' + (sc.has && sa > sb ? 'ld' : '') + '">' + sa + '</b></div>' +
-          '<div class="dp">' + dashName(m.b) + '<b class="' + (sc.has && sb > sa ? 'ld' : '') + '">' + sb + '</b></div>';
+          '<div class="trow"><span class="na">' + dashName(m.a) + '</span>' + plateHtml(sc.a, sc.b, 'sm') + '<span class="nb">' + dashName(m.b) + '</span></div>';
         const cls = 'dt ' + st.cls + (mine ? ' mine' : '');
         h += admin ? '<button type="button" class="' + cls + '" data-dgoto="' + ri + '-' + x.mi + '" title="Zur Partie springen">' + inner + '</button>' : '<div class="' + cls + '">' + inner + '</div>';
       });
@@ -2836,7 +2867,18 @@ const Core = (() => {
   themeIcon();
   $('hTV').addEventListener('click', () => openTV());
   $('hGear').addEventListener('click', () => showView('setup', 'all'));
-  $('hQR').addEventListener('click', () => { const q = $('sd-qr'); if (q) q.click(); });
+  $('hQR').addEventListener('click', () => {
+    const q = $('sd-qr'); if (!q) return; q.click();
+    const dlg = document.querySelector('#sd-qr-modal .sd-dialog'); if (!dlg || $('sdShareBtn')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'sdShareBtn'; b.textContent = '🔗 Link teilen';
+    b.style.cssText = 'background:#1e9e5a;color:#fff;border:none;padding:11px 14px;border-radius:8px;font-weight:700;font-size:15px;width:100%;margin-bottom:8px;cursor:pointer';
+    b.addEventListener('click', async () => {
+      const u = ($('sd-qr-url') || {}).textContent || location.href;
+      try { if (navigator.share) { await navigator.share({ title: 'SpinDay' + (state.name ? ' – ' + state.name : ''), text: 'Live-Ergebnisse & Rangliste', url: u }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.clipboard.writeText(u); b.textContent = '✔ Link kopiert'; setTimeout(() => { b.textContent = '🔗 Link teilen'; }, 2000); } catch (e) { window.prompt('Link kopieren:', u); }
+    });
+    const ref = $('sd-qr-print'); const box = ref ? ref.parentNode : dlg; box.insertBefore(b, ref || null);
+  });
   function syncHead() {
     const src = $('sd-live'), dst = $('hLive'), q = $('sd-qr');
     if (dst) {
@@ -2875,11 +2917,11 @@ const Core = (() => {
     let h = '<div class="hall-hd"><h3>🏓 Aktuelle Tischbelegung</h3><small class="hall-inf">' + esc(roundName(d.ri)) + ' · ' + nLive + ' von ' + d.tables.length + ' Tischen belegt</small><div class="hall-lg"><span><i style="background:#22a04b"></i>frei</span><span><i style="background:var(--blue)"></i>aufgerufen</span><span><i style="background:#e0a100"></i>läuft</span><span><i style="background:var(--red)"></i>Ergebnis fehlt?</span></div></div><div class="hall-t2">';
     d.tables.forEach(t => {
       const x = d.busy[t];
-      if (!x) { h += '<div class="tt free"><div class="tn">Tisch ' + t + '</div><div class="pl" style="color:var(--grey)">' + (d.wait.length ? 'wartet auf freie Spieler' : '–') + '</div><div class="mt"><span class="st">frei</span></div></div>'; return; }
+      if (!x) { h += '<div class="tt free"><div class="tn"><span>Tisch ' + t + '</span><span class="st">frei</span></div><div class="pl" style="color:var(--grey)">' + (d.wait.length ? 'wartet auf freie Spieler' : '–') + '</div></div>'; return; }
       const m = x.m, st = tStatus(m), sc = liveSA(m), hmine = hMe != null && (m.a === hMe || m.b === hMe);
-      const inner = (hmine ? '<span class="mtag">⭐ Mein Spieler</span>' : '') + '<div class="tn"><span>' + grpTag(m) + 'Tisch ' + t + '</span><small>' + (st.min != null ? '⏱ ' + st.min + ' Min.' : '') + '</small></div>' +
+      const inner = (hmine ? '<span class="mtag">⭐ Mein Spieler</span>' : '') + '<div class="tn"><span>' + grpTag(m) + 'Tisch ' + t + '</span><span class="st">' + st.txt + '</span></div>' +
         '<div class="trow"><span class="na">' + esc(nameOf(m.a)) + '</span>' + plateHtml(sc.a, sc.b, 'sm') + '<span class="nb">' + esc(nameOf(m.b)) + '</span></div>' +
-        '<div class="mt"><span class="st">' + st.txt + '</span></div>';
+        '';
       h += admin ? '<button type="button" class="tt ' + st.cls + (hmine ? ' mine' : '') + '" data-goto="' + d.ri + '-' + x.mi + '" title="Zur Partie springen">' + inner + '</button>'
                  : '<div class="tt ' + st.cls + (hmine ? ' mine' : '') + '">' + inner + '</div>';
     });
@@ -4200,6 +4242,7 @@ const Core = (() => {
   if (state.started && assignTables()) save();
   renderSetup();
   showView('dash');
+  renderRounds(true);   // V39: Runden-DOM sofort aufbauen (cloud.js erkennt daran „Turnier gestartet“)
 
   // Offline-Fähigkeit & Installation als App
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
