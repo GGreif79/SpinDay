@@ -385,6 +385,37 @@
   @keyframes mflash { 0%,60% { box-shadow:0 0 0 4px #fbbf24; } 100% { box-shadow:none; } }
   /* ===== Mein Spieler ===== */
   #meBar { display:none; margin:0 0 14px; }
+  /* V31: schlanke Mein-Spieler-Karte */
+  .me { gap:6px 10px !important; padding:8px 10px !important; border-left-width:4px !important; border-radius:14px !important; box-shadow:0 1px 3px rgba(15,23,42,.05); }
+  .me .mstar { font-size:1.05rem; flex:none; }
+  .me select { flex:0 1 180px !important; padding:5px 8px !important; font-size:.9rem !important; border-radius:8px; }
+  .me .ms { flex:1 1 200px !important; font-size:.93rem !important; }
+  .me .ms small { font-size:.78rem !important; }
+  .me .mbell, .me .mhide { padding:4px 10px !important; font-size:.82rem !important; min-height:30px; }
+  .me .mhide { margin-left:0 !important; }
+  .me.now .ms b { font-size:1rem !important; }
+  /* V31: Filter & kompakte Spielkarten */
+  .fbar { display:flex; gap:6px; overflow-x:auto; padding:2px 2px 10px; scrollbar-width:none; }
+  .fbar::-webkit-scrollbar { display:none; }
+  .fbar button { flex:none; border:1px solid var(--border); background:#fff; color:#374151; border-radius:999px; padding:6px 13px; font-size:.86rem; font-weight:700; font-family:inherit; cursor:pointer; }
+  .fbar button small { font-weight:600; opacity:.75; }
+  .fbar button.on { background:var(--blue); border-color:var(--blue); color:#fff; }
+  .fbar button.me.on { background:#ffd54a; border-color:#e0b000; color:#3b2f00; }
+  .fbar button:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+  #roundsList.f-open .match.st-done, #roundsList.f-done .match.st-open, #roundsList.f-me .match:not(.mine) { display:none; }
+  #roundsList.f-open .gsub, #roundsList.f-done .gsub, #roundsList.f-me .gsub { display:none; }
+  .fempty { color:var(--grey); font-size:.9rem; padding:12px 4px 2px; text-align:center; }
+  .match { border-radius:12px !important; padding:8px 10px !important; margin-top:8px !important; }
+  .match .mhead { font-size:.95rem; gap:6px; }
+  .match .mres { font-size:1.35rem; }
+  .match .sets { gap:6px; margin-top:7px; }
+  .match .set { width:74px; } .match .set span.lbl { font-size:.68rem; }
+  .match .setin { font-size:1.1rem; padding:5px 3px; border-radius:8px; }
+  .match .mfoot { margin-top:6px; } .match .mfoot .btn { padding:6px 13px; font-size:.86rem; margin-top:0; }
+  .match.mine { box-shadow:0 0 0 2px #ffd54a; }
+  details.round { border-radius:14px !important; }
+  #view-rounds > .card .btn { margin-top:6px; }
+  @media screen { html.dark .fbar button { background:#16243a; color:#cfe0f5; border-color:#2d4060; } html.dark .fbar button.on { background:var(--blue); color:#fff; border-color:var(--blue); } html.dark .fbar button.me.on { background:#ffd54a; color:#3b2f00; } }
   body.viewer-mode #meBar.on { display:block; }
   .me { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; background:#fff; border:1px solid var(--border); border-left:6px solid var(--blue); border-radius:12px; padding:10px 12px; }
   .me select { width:auto; max-width:100%; flex:0 1 230px; padding:8px 10px; font-weight:600; }
@@ -917,6 +948,7 @@
 
   <!-- ===== RUNDEN ===== -->
   <section id="view-rounds">
+    <div class="fbar hidden" id="fbar" role="group" aria-label="Spiele filtern"></div>
     <div class="card">
       <h2>Runden &amp; Ergebnisse</h2>
       <div class="progress" id="roundProgress"></div>
@@ -2771,12 +2803,12 @@ const Core = (() => {
     if (me && !list.some(x => x.id === me.id && x.name === me.name)) me = null;   // anderes Turnier
     const sel = '<select id="meSel" aria-label="Mein Spieler"><option value="">' + (me ? '– Kein Spieler –' : '👤 Mein Spieler wählen …') + '</option>' +
       list.map((x, i) => '<option value="' + i + '"' + (me && x.id === me.id && x.name === me.name ? ' selected' : '') + '>' + esc(x.lbl) + '</option>').join('') + '</select>';
-    const hide = '<button type="button" class="mhide" id="meHide" title="Mein Spieler ausblenden">✕ Ausblenden</button>';
-    if (!me) { box.innerHTML = '<div class="me">' + sel + '<div class="ms"><small>Namen wählen – dann zeigt SpinDay dir hier dein nächstes Spiel und deinen Tisch.</small></div>' + hide + '</div>'; meInit = true; meLastKey = null; return; }
+    const hide = '<button type="button" class="mhide" id="meHide" title="Mein Spieler ausblenden" aria-label="Mein Spieler ausblenden">✕</button>';
+    if (!me) { box.innerHTML = '<div class="me"><span class="mstar" aria-hidden="true">⭐</span>' + sel + '<div class="ms"><small>Namen wählen – dann zeigt SpinDay dir hier dein nächstes Spiel und deinen Tisch.</small></div>' + hide + '</div>'; meInit = true; meLastKey = null; return; }
     const st = meStatus(me), perm = ('Notification' in window) ? Notification.permission : 'none';
-    const bell = perm === 'none' ? '' : '<button type="button" class="mbell' + (perm === 'granted' ? ' on' : '') + '" id="meBell">' + (perm === 'granted' ? '🔔 an' : '🔔 Benachrichtigen') + '</button>';
+    const bell = perm === 'none' ? '' : '<button type="button" class="mbell' + (perm === 'granted' ? ' on' : '') + '" id="meBell" title="Benachrichtigen, wenn ich aufgerufen werde" aria-label="Benachrichtigen">' + (perm === 'granted' ? '🔔 an' : '🔔') + '</button>';
     const tip = perm === 'granted' ? '<small>🔔 Meldung mit Ton, solange SpinDay geöffnet ist – Bildschirm bitte anlassen.</small>' : '';
-    box.innerHTML = '<div class="me ' + st.cls + '">' + sel + '<div class="ms">' + st.html + tip + '</div>' + bell + hide + '</div>';
+    box.innerHTML = '<div class="me ' + st.cls + '"><span class="mstar" aria-hidden="true">⭐</span>' + sel + '<div class="ms">' + st.html + tip + '</div>' + bell + hide + '</div>';
     if (meInit && st.now && st.key !== meLastKey) meNotify(st);
     meLastKey = st.key; meInit = true;
   }
@@ -2785,7 +2817,7 @@ const Core = (() => {
     meUnlock();
     const x = e.target.value === '' ? null : meList()[+e.target.value];
     try { if (x) localStorage.setItem('sd_me', JSON.stringify({ id: x.id, name: x.name })); else localStorage.removeItem('sd_me'); } catch (err) {}
-    meInit = false; meLastKey = null; renderMe();
+    meInit = false; meLastKey = null; renderMe(); tagMatches();
   });
   $('meBar').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -3096,6 +3128,7 @@ const Core = (() => {
     if (t) t.textContent = roundName(ri) + (roundComplete(state.rounds[ri]) ? ' ✔' : '');
     if (isGroup() && ri === 0) refreshGroupBits();
     updateControls();
+    tagMatches();
   }
 
   function champion() {
@@ -3135,6 +3168,44 @@ const Core = (() => {
     renderHall();
   }
 
+  /* ---------- V31: Filter Offen / Alle / Beendet / Mein Spieler ---------- */
+  function rFilter() { let v = 'all'; try { v = localStorage.getItem('sd_rf') || 'all'; } catch (e) {} if (v === 'me' && !meFid()) v = 'all'; return v; }
+  function meFid() { if (!document.body.classList.contains('viewer-mode') || meOff()) return null; const me = meGet(); return me ? me.id : null; }
+  const mDone = m => !!(m.result && m.locked);
+  function tagMatches() {
+    const list = $('roundsList'); if (!list || !state.started) return;
+    const meId = meFid(), f = rFilter();
+    list.querySelectorAll('.match[id^="mc-"]').forEach(el => {
+      const [ri, mi] = el.id.slice(3).split('-').map(Number), m = state.rounds[ri] && state.rounds[ri][mi]; if (!m) return;
+      el.classList.toggle('st-done', mDone(m) || m.b === null); el.classList.toggle('st-open', !mDone(m) && m.b !== null);
+      el.classList.toggle('mine', meId != null && (m.a === meId || m.b === meId));
+    });
+    list.classList.remove('f-open', 'f-done', 'f-me'); if (f !== 'all') list.classList.add('f-' + f);
+    list.querySelectorAll('details.round').forEach(d => {
+      let n = d.querySelector('.fempty');
+      const vis = Array.from(d.querySelectorAll('.match')).some(x => getComputedStyle(x).display !== 'none');
+      if (!vis && f !== 'all') { if (!n) { n = document.createElement('div'); n.className = 'fempty'; d.querySelector('.inner').appendChild(n); } n.textContent = f === 'me' ? 'Kein Spiel von dir in dieser Runde.' : (f === 'open' ? 'Alle Spiele dieser Runde sind beendet.' : 'Noch kein Spiel beendet.'); }
+      else if (n) n.remove();
+    });
+    renderFbar();
+  }
+  function renderFbar() {
+    const fb = $('fbar'); if (!fb) return;
+    if (!state.started || !state.rounds.length || mtSingle()) { fb.classList.add('hidden'); fb.innerHTML = ''; return; }
+    const ri = state.rounds.length - 1, g = state.rounds[ri].filter(m => m.b !== null);
+    const nd = g.filter(mDone).length, f = rFilter(), meId = meFid();
+    const b = (k, t, n, cls) => '<button type="button" class="' + (cls || '') + (f === k ? ' on' : '') + '" data-rf="' + k + '" aria-pressed="' + (f === k) + '">' + t + (n != null ? ' <small>(' + n + ')</small>' : '') + '</button>';
+    const h = b('open', 'Offen', g.length - nd) + b('all', 'Alle', g.length) + b('done', 'Beendet', nd) +
+      (meId != null ? b('me', '⭐ Mein Spieler', null, 'me') : '');
+    if (fb.innerHTML !== h) fb.innerHTML = h;
+    fb.classList.remove('hidden');
+  }
+  $('fbar').addEventListener('click', e => {
+    const b = e.target.closest('[data-rf]'); if (!b) return;
+    try { localStorage.setItem('sd_rf', b.dataset.rf); } catch (err) {}
+    hideKeypad(); tagMatches();
+    const nb = document.querySelector('#fbar [data-rf="' + b.dataset.rf + '"]'); if (nb) nb.focus();
+  });
   function renderRounds(keep) {
     const list = $('roundsList');
     const prevOpen = {};
@@ -3164,6 +3235,7 @@ const Core = (() => {
       d.innerHTML = h + '</div>';
       list.appendChild(d);
     }
+    tagMatches();
   }
 
   function cleanVal(v) {
