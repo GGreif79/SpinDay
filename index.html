@@ -853,7 +853,17 @@
     html.dark .gcard h4, html.dark .gmini h4 { filter:brightness(1.7); }
   }
 </style>
-<style>html.sd-pending main, html.sd-pending nav { visibility: hidden; }</style>
+<style>html.sd-pending main, html.sd-pending nav { visibility: hidden; }  /* V41 */
+  .me.mempty { display:flex !important; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; }
+  .me.mempty select { flex:0 1 240px; }
+  .dt .dth b { font-size:.74rem !important; font-weight:700; color:var(--grey) !important; }
+  .dt .dst { font-size:.64rem !important; padding:1px 6px !important; }
+  .dt .dst::before { width:5px; height:5px; }
+  .dt .dsc { font-weight:800; font-size:1.15rem; color:#0b2a55; white-space:nowrap; font-variant-numeric:tabular-nums; padding:0 2px; }
+  .dt .dsc i { font-style:normal; } .dt .dsc i.ld { color:var(--green); }
+  .dt .dsc.nos { color:#c0c7d2; font-size:.95rem; }
+  html.dark .dt .dsc { color:#e5ecf5; } html.dark .dt .dsc i.ld { color:#4ade80; } html.dark .dt .dsc.nos { color:#4b5b74; }
+</style>
 <script>
   // Hell/Dunkel: 'auto' folgt dem Gerät, sonst feste Wahl (nur auf diesem Gerät gespeichert)
   (function () {
@@ -1270,7 +1280,7 @@
       </ul>
       <h3>Mein Spieler &amp; Hallenbildschirm</h3>
       <ul>
-        <li><b>Mein Spieler</b> (Live-Ansicht): Oben den eigenen Namen wählen. SpinDay zeigt dann „Jetzt: Tisch 3 gegen …“, den Platz in der Warteschlange, Freilos oder das letzte Ergebnis. Die Auswahl gilt nur auf diesem Gerät. Über „– Kein Spieler –“ wird die Auswahl aufgehoben, „✕ Ausblenden“ blendet die Leiste ganz aus („👤 Mein Spieler einblenden“ holt sie zurück).</li>
+        <li><b>Mein Spieler</b> (Live-Ansicht): Oben den eigenen Namen auswählen. SpinDay zeigt dann „Jetzt: Tisch 3 gegen …“, den Platz in der Warteschlange, Freilos oder das letzte Ergebnis. Die Auswahl gilt nur auf diesem Gerät. Über „– Kein Spieler –“ wird die Auswahl aufgehoben, „✕ Ausblenden“ blendet die Leiste ganz aus („👤 Mein Spieler einblenden“ holt sie zurück).</li>
         <li><b>🔔 Benachrichtigen</b>: Wird man aufgerufen, ertönt ein Ton, das Handy vibriert (Android) und es erscheint eine Mitteilung – solange SpinDay geöffnet ist. Keine SMS, keine Push-Nachricht bei geschlossener App. iPhone: Mitteilungen nur, wenn SpinDay auf dem Home-Bildschirm installiert ist.</li>
         <li><b>📺 Hallenbildschirm</b> (unter „2. Runden“): Vollbild für Beamer/TV im dunklen Design. <b>Links</b> live alle Tische als Tischplatte (Namen links/rechts, Sätze auf der Platte) und darunter „Als Nächstes“. <b>Rechts oben</b> wechseln alle 12 Sekunden alle Runden mit Ergebnissen – auch die Gruppenspiele, wenn schon die KO-Runde läuft. <b>Rechts unten</b> steht immer der aktuelle Stand (Rangliste, Gruppentabellen oder Turnierbaum). Rechte Seite antippen bzw. Leertaste = weiterblättern, ✕ oder Esc = schließen. Am besten über den Zuschauer-Link öffnen – dann aktualisiert er sich live.</li>
       </ul>
@@ -2848,7 +2858,7 @@ const Core = (() => {
         const sa = sc.has ? sc.a : '', sb = sc.has ? sc.b : '';
         const inner = (mine ? '<span class="mtag">⭐ Mein Spieler</span>' : '') +
           '<div class="dth"><b>Tisch ' + t + '</b>' + grpTag(m) + '<span class="dst">' + lbl + '</span></div>' +
-          '<div class="trow"><span class="na">' + dashName(m.a) + '</span>' + plateHtml(sc.a, sc.b, 'sm') + '<span class="nb">' + dashName(m.b) + '</span></div>';
+          '<div class="trow"><span class="na">' + dashName(m.a) + '</span><span class="dsc' + (sc.has ? '' : ' nos') + '">' + (sc.has ? '<i class="' + (sc.a > sc.b ? 'ld' : '') + '">' + sc.a + '</i>:<i class="' + (sc.b > sc.a ? 'ld' : '') + '">' + sc.b + '</i>' : '–:–') + '</span><span class="nb">' + dashName(m.b) + '</span></div>';
         const cls = 'dt ' + st.cls + (mine ? ' mine' : '');
         h += admin ? '<button type="button" class="' + cls + '" data-dgoto="' + ri + '-' + x.mi + '" title="Zur Partie springen">' + inner + '</button>' : '<div class="' + cls + '">' + inner + '</div>';
       });
@@ -3055,7 +3065,7 @@ const Core = (() => {
     const sel = '<select id="meSel" aria-label="Mein Spieler"><option value="">' + (me ? '– Kein Spieler –' : '👤 Mein Spieler wählen …') + '</option>' +
       list.map((x, i) => '<option value="' + i + '"' + (me && x.id === me.id && x.name === me.name ? ' selected' : '') + '>' + esc(x.lbl) + '</option>').join('') + '</select>';
     const hide = '<button type="button" class="mhide mtxt" id="meHide" title="Mein Spieler ausblenden">ausblenden</button>';
-    if (!me) { box.innerHTML = '<div class="me"><span class="mstar" aria-hidden="true">⭐</span>' + sel + '<div class="ms"><small>Namen wählen – dann zeigt SpinDay dir hier dein nächstes Spiel und deinen Tisch.</small></div>' + hide + '</div>'; meInit = true; meLastKey = null; return; }
+    if (!me) { box.innerHTML = '<div class="me mempty"><span class="mstar" aria-hidden="true">⭐</span>' + sel + hide + '</div>'; meInit = true; meLastKey = null; return; }
     const st = meStatus(me), perm = ('Notification' in window) ? Notification.permission : 'none';
     const bell = perm === 'none' ? '' : '<button type="button" class="mbell' + (perm === 'granted' ? ' on' : '') + '" id="meBell" title="Benachrichtigen, wenn ich aufgerufen werde" aria-label="Benachrichtigen">' + (perm === 'granted' ? '🔔 an' : '🔔') + '</button>';
     const tip = perm === 'granted' ? '<small>🔔 Meldung mit Ton, solange SpinDay geöffnet ist – Bildschirm bitte anlassen.</small>' : '';
