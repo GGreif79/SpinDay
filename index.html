@@ -282,8 +282,13 @@
   body.viewer-mode #cardOpts, body.viewer-mode #btnStart, body.viewer-mode #btnReset, body.viewer-mode #cardStart h2, body.viewer-mode .stp { display:none !important; }
   /* Zuschauer: 2er-Teams als Kacheln */
   .tcards { display:none; }
-  body.viewer-mode .tcards.show { display:grid !important; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:10px; margin:6px 0 10px; }
-  body.viewer-mode .tcards.show ~ #plTable { display:none !important; }
+  .tcards.show { display:grid !important; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:10px; margin:6px 0 10px; }
+  .tcards.show ~ #plTable { display:none !important; }
+  .pcard { display:flex; align-items:center; gap:10px; border:1px solid var(--border); border-left:5px solid var(--gc, var(--blue)); border-radius:12px; background:#fff; padding:9px 12px; box-shadow:0 1px 3px rgba(15,23,42,.06); }
+  .pcard .pno { flex:none; width:32px; height:32px; border-radius:50%; background:var(--gc, var(--blue)); color:#fff; font-weight:800; font-size:.88rem; display:flex; align-items:center; justify-content:center; }
+  .pcard .pnm { flex:1; min-width:0; font-weight:700; color:#111827; overflow-wrap:anywhere; line-height:1.25; }
+  .pcard .pnm small { display:block; margin-top:2px; color:var(--grey); font-weight:600; font-size:.78rem; }
+  @media (prefers-color-scheme: dark) { body.viewer-mode .pcard { background:inherit; } }
   body.viewer-mode #tManual .tlist { display:none !important; }   /* Teams stehen schon in den Kästchen */
   .tcard { border:1px solid var(--border); border-top:4px solid var(--blue); border-radius:10px; background:#fff; padding:8px 12px 10px; }
   .tcard .th { display:flex; justify-content:space-between; align-items:baseline; font-weight:800; color:var(--blue); margin-bottom:6px; }
@@ -298,7 +303,17 @@
   .hall-hd h3 { margin:0; }
   .hall-lg { font-size:.78rem; color:var(--grey); display:flex; flex-wrap:wrap; gap:4px 10px; }
   .hall-lg i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; vertical-align:0; }
-  .hall-t2 { display:grid; grid-template-columns:repeat(auto-fill, minmax(165px,1fr)); gap:8px; }
+  .hall-t2 { display:grid; grid-template-columns:repeat(auto-fill, minmax(270px,1fr)); gap:8px; }
+  .tplate { position:relative; display:inline-grid; grid-template-columns:1fr 1fr; width:92px; height:50px; flex:none; vertical-align:middle; background:linear-gradient(135deg,#1e6fd0,#0d47a1); border:2px solid #fff; border-radius:3px; box-shadow:0 0 0 1px #9db4d0, 0 3px 8px rgba(0,0,0,.28); }
+  .tplate::before { content:""; position:absolute; left:50%; top:-5px; bottom:-5px; width:3px; margin-left:-1.5px; background:#e5e7eb; border-radius:2px; box-shadow:0 0 0 1px rgba(0,0,0,.25); }
+  .tplate::after { content:""; position:absolute; left:0; right:0; top:50%; height:1px; background:rgba(255,255,255,.5); }
+  .tplate i { font-style:normal; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:1.45rem; z-index:1; text-shadow:0 2px 3px rgba(0,0,0,.45); }
+  .tplate i.ld { color:#ffd54a; }
+  .tplate.sm { width:62px; height:34px; } .tplate.sm i { font-size:1.05rem; }
+  .tplate.off { filter:grayscale(.8); opacity:.45; }
+  .tt .trow { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; margin:7px 0 4px; }
+  .tt .trow span { font-weight:600; font-size:.88rem; line-height:1.25; overflow-wrap:anywhere; min-width:0; }
+  .tt .trow .na { text-align:right; }
   .tt { position:relative; border:1px solid var(--border); border-left:6px solid #9ca3af; border-radius:10px; background:#fff; padding:8px 10px; font-size:.88rem; line-height:1.3; text-align:left; font-family:inherit; color:#111827; width:100%; }
   button.tt { cursor:pointer; } button.tt:hover { box-shadow:0 0 0 2px var(--blue-l); } button.tt:focus-visible { outline:3px solid #93c5fd; outline-offset:1px; }
   .tt .tn { display:flex; justify-content:space-between; align-items:baseline; gap:6px; font-weight:800; color:var(--blue); font-size:.95rem; margin-bottom:3px; }
@@ -326,45 +341,91 @@
   .me .ms small { display:block; color:var(--grey); font-size:.85rem; }
   .me .mbell { border:1px solid var(--border); background:#fff; border-radius:999px; padding:7px 12px; font-size:.9rem; font-weight:600; cursor:pointer; font-family:inherit; color:#374151; }
   .me .mbell.on { background:#e7f5ea; border-color:#b7dfc1; color:var(--green); }
+  .me .mhide { border:1px solid var(--border); background:#fff; border-radius:999px; padding:7px 12px; font-size:.85rem; font-weight:600; cursor:pointer; font-family:inherit; color:var(--grey); margin-left:auto; }
+  .me .mhide:hover, .mshow:hover { border-color:var(--blue); color:var(--blue); }
+  .me-min { display:flex; justify-content:flex-end; }
+  .mshow { border:1px dashed var(--border); background:transparent; border-radius:999px; padding:5px 12px; font-size:.82rem; font-weight:600; cursor:pointer; font-family:inherit; color:var(--grey); }
+  .me button:focus-visible, .mshow:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
   .me.now { border-left-color:#22a04b; background:#f1faf3; animation:mpulse 2s ease-in-out 3; }
   .me.now .ms b { color:var(--green); font-size:1.12rem; }
   .me.wait { border-left-color:#e0a100; }
   @keyframes mpulse { 0%,100% { box-shadow:none; } 50% { box-shadow:0 0 0 5px rgba(34,160,75,.25); } }
   /* ===== Hallenbildschirm ===== */
-  #tv { position:fixed; inset:0; z-index:90; background:#f4f6f9; color:#111827; display:none; flex-direction:column; font-size:clamp(14px, 1.55vw, 34px); }
+  #tv { position:fixed; inset:0; z-index:90; display:none; flex-direction:column; background:radial-gradient(circle at 15% 0%, #173a6b, #0a1628 62%); color:#eaf2ff; font-size:clamp(12px, 1.2vw, 30px); }
   #tv.show { display:flex; }
-  #tv .tvh { display:flex; align-items:center; gap:.8em; background:var(--blue); color:#fff; padding:.5em 1em; }
-  #tv .tvh .tl { font-weight:900; font-size:1.5em; letter-spacing:.02em; }
-  #tv .tvh .tn { font-weight:600; opacity:.9; font-size:1.05em; }
-  #tv .tvh .tp { margin-left:auto; font-weight:800; font-size:1.2em; }
-  #tv .tvh .tc { font-variant-numeric:tabular-nums; font-weight:700; font-size:1.1em; opacity:.95; }
-  #tv .tvx { background:transparent; color:#fff; border:2px solid rgba(255,255,255,.6); border-radius:.4em; font-size:1em; padding:.15em .55em; cursor:pointer; font-family:inherit; }
-  #tv .tvb { flex:1; overflow:hidden; padding:1em 1.2em; cursor:pointer; }
-  #tv .tvf { display:flex; justify-content:center; gap:.5em; padding:.5em; }
-  #tv .tvf i { width:.6em; height:.6em; border-radius:50%; background:#cbd5e1; } #tv .tvf i.on { background:var(--blue); }
-  #tv .tvg { display:grid; grid-template-columns:repeat(auto-fill, minmax(15em,1fr)); gap:.8em; }
-  #tv .tvt { background:#fff; border:1px solid var(--border); border-left:.4em solid var(--blue); border-radius:.6em; padding:.6em .8em; }
-  #tv .tvt.run { border-left-color:#e0a100; } #tv .tvt.free { border-left-color:#22a04b; color:var(--grey); }
-  #tv .tvt .n { display:flex; justify-content:space-between; color:var(--blue); font-weight:900; font-size:1.1em; }
-  #tv .tvt .n span { color:#111827; }
-  #tv .tvt .p { font-weight:700; font-size:1.15em; margin-top:.2em; overflow-wrap:anywhere; }
-  #tv .tvt .v { color:var(--grey); font-weight:600; font-size:.8em; }
-  #tv ol.tvq { margin:0; padding-left:1.6em; font-size:1.2em; columns:2; column-gap:2em; } #tv ol.tvq li { margin:.25em 0; break-inside:avoid; font-weight:600; }
-  #tv table.tvr { width:100%; border-collapse:collapse; font-size:1.05em; background:#fff; border-radius:.5em; overflow:hidden; }
-  #tv table.tvr th { background:var(--blue-l); color:var(--blue); text-align:left; padding:.35em .6em; }
-  #tv table.tvr td { padding:.3em .6em; border-bottom:1px solid #e5e7eb; font-weight:600; }
-  #tv table.tvr td.c, #tv table.tvr th.c { text-align:center; }
-  #tv table.tvr tr.r1 td { background:#fff8db; }
-  #tv .tve { font-size:1.4em; color:var(--grey); text-align:center; margin-top:3em; }
-  #tv .groups { grid-template-columns:repeat(auto-fill, minmax(22em,1fr)); }
-  #tv table.rank { font-size:1em; } #tv table.rank th, #tv table.rank td { padding:.3em .45em; }
-  #tv .gcard { padding:.5em .7em; } #tv .gcard h4 { font-size:1.15em; }
-  #tv .bcol h4 { font-size:.9em; height:auto; }
-  #tv .bracket { overflow:visible; } #tv .bcol { min-width:0; } #tv .bm { font-size:.85em; } #tv .bm .bp { padding:.25em .5em; } #tv .bm .bt { font-size:.75em; }
-  #tv .mtb .sc { font-size:3.5em; } #tv .mtb .tn { font-size:1.5em; }
-  #tv .tvres { display:grid; grid-template-columns:repeat(auto-fill, minmax(20em,1fr)); gap:.6em; }
-  #tv .tvres div { background:#fff; border:1px solid var(--border); border-radius:.5em; padding:.5em .8em; font-weight:600; }
-  #tv .tvres b { color:var(--green); }
+  #tv .tvh { display:flex; align-items:center; gap:.9em; padding:.55em 1.1em; border-bottom:1px solid rgba(255,255,255,.08); }
+  #tv .tl { font-weight:900; font-size:1.6em; letter-spacing:.01em; } #tv .tl span { color:#ff8a00; }
+  #tv .tn { flex:1; min-width:0; font-weight:600; opacity:.85; font-size:1.05em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #tv .ph { background:#ff8a00; color:#1a0d00; font-weight:800; border-radius:999px; padding:.2em .85em; white-space:nowrap; }
+  #tv .tc { font-variant-numeric:tabular-nums; font-weight:800; font-size:1.3em; }
+  #tv .tvx { background:transparent; color:#fff; border:2px solid rgba(255,255,255,.4); border-radius:.4em; font-size:1em; padding:.1em .5em; cursor:pointer; font-family:inherit; }
+  #tv .tvx:focus-visible, #tv .tvrot:focus-visible { outline:3px solid #ff8a00; outline-offset:2px; }
+  #tv .tvm { flex:1; min-height:0; display:grid; grid-template-columns:1.15fr 1fr; gap:1em; padding:1em 1.1em; }
+  #tv .tvl, #tv .tvr2 { display:flex; flex-direction:column; gap:1em; min-height:0; min-width:0; }
+  #tv .tvp { background:rgba(18,35,61,.85); border:1px solid #1f3a5f; border-radius:.8em; padding:.8em; min-height:0; overflow:hidden; }
+  #tv .tvlive { flex:1; } #tv .tvq { flex:none; }
+  #tv .tvrot { flex:1.15; cursor:pointer; display:flex; flex-direction:column; }
+  #tv .tvfix { flex:1; }
+  #tv .pt { font-size:.8em; text-transform:uppercase; letter-spacing:.15em; color:#8fa6c4; margin:0 0 .7em; display:flex; align-items:center; gap:.5em; font-weight:700; }
+  #tv .live { width:.65em; height:.65em; border-radius:50%; background:#ff3b3b; animation:tvpl 1.4s infinite; }
+  @keyframes tvpl { 0% { box-shadow:0 0 0 0 rgba(255,59,59,.7); } 70% { box-shadow:0 0 0 .6em rgba(255,59,59,0); } 100% { box-shadow:0 0 0 0 rgba(255,59,59,0); } }
+  #tv .tvg { display:grid; grid-template-columns:repeat(auto-fill, minmax(22em,1fr)); gap:.7em; }
+  #tv .tvt { background:#0d1c33; border:1px solid #1f3a5f; border-left:.3em solid #3b82f6; border-radius:.6em; padding:.5em .75em .6em; }
+  #tv .tvt.run { border-left-color:#f5b400; } #tv .tvt.late { border-left-color:#ef4444; } #tv .tvt.free { border-left-color:#22c55e; opacity:.6; }
+  #tv .tvt .th { display:flex; align-items:center; gap:.5em; font-size:.8em; color:#8fa6c4; margin-bottom:.5em; }
+  #tv .tvt .th b { color:#fff; font-size:1.2em; }
+  #tv .tvt .th .s { margin-left:auto; white-space:nowrap; }
+  #tv .tvt.run .th .s { color:#fcd34d; } #tv .tvt.late .th .s { color:#fca5a5; font-weight:700; } #tv .tvt.free .th .s { color:#86efac; }
+  #tv .row { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:.8em; }
+  #tv .nm { font-weight:700; font-size:1.1em; line-height:1.2; min-width:0; overflow-wrap:anywhere; }
+  #tv .nm.l { text-align:right; }
+  #tv .nm small { display:block; font-weight:500; color:#8fa6c4; font-size:.7em; }
+  #tv .tplate { width:8em; height:4.2em; box-shadow:0 .3em .8em rgba(0,0,0,.45); } #tv .tplate i { font-size:2.1em; }
+  #tv .tplate::before { top:-.35em; bottom:-.35em; width:.25em; margin-left:-.125em; }
+  #tv .tvg.many { grid-template-columns:repeat(auto-fill, minmax(19em,1fr)); gap:.5em; }
+  #tv .tvg.many .tplate { width:6em; height:3.2em; } #tv .tvg.many .tplate i { font-size:1.6em; } #tv .tvg.many .nm { font-size:.95em; }
+  #tv .chips { display:flex; flex-wrap:wrap; gap:.5em; }
+  #tv .chip { background:#0d1c33; border:1px solid #1f3a5f; border-radius:.5em; padding:.35em .65em; font-size:.92em; font-weight:600; }
+  #tv .chip b { color:#ff8a00; }
+  #tv .rh { display:flex; justify-content:space-between; align-items:center; gap:.6em; margin-bottom:.45em; }
+  #tv .rh .pt { margin:0; color:#eaf2ff; font-size:.95em; letter-spacing:.06em; }
+  #tv .dots { display:flex; gap:.35em; flex-wrap:wrap; justify-content:flex-end; }
+  #tv .dots i { width:.55em; height:.55em; border-radius:50%; background:#34557f; } #tv .dots i.on { background:#ff8a00; }
+  #tv .gd { display:inline-block; width:.75em; height:.75em; border-radius:50%; }
+  #tv .bar { flex:none; height:.22em; background:#1b3354; border-radius:2px; overflow:hidden; margin-bottom:.7em; }
+  #tv .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg, #ff8a00, #ffd54a); animation-name:tvfill; animation-timing-function:linear; animation-fill-mode:forwards; }
+  @keyframes tvfill { from { width:0; } to { width:100%; } }
+  #tv .slide { flex:1; min-height:0; overflow:hidden; }
+  #tv .slide.anim { animation:tvin .55s ease; }
+  @keyframes tvin { from { opacity:0; transform:translateX(1.2em); } to { opacity:1; transform:none; } }
+  #tv .rrl { display:grid; grid-template-columns:repeat(auto-fill, minmax(24em,1fr)); column-gap:1.4em; }
+  #tv .rr { display:grid; grid-template-columns:1fr auto 1fr; gap:.7em; align-items:center; padding:.32em 0; border-top:1px solid #1f3a5f; font-size:.95em; font-weight:600; }
+  #tv .rr .a { text-align:right; } #tv .rr .w { font-weight:800; color:#ffd54a; }
+  #tv .rr.open { color:#8fa6c4; font-weight:500; }
+  #tv .rr .tplate { width:4.6em; height:2.4em; } #tv .rr .tplate i { font-size:1.15em; } #tv .rr .tplate::before { top:-.2em; bottom:-.2em; width:.18em; margin-left:-.09em; }
+  #tv .rr .lv { display:block; font-size:.7em; color:#fcd34d; font-weight:700; }
+  #tv .tve { font-size:1.15em; color:#8fa6c4; text-align:center; margin-top:2em; }
+  #tv table.tvr { width:100%; border-collapse:collapse; font-size:1em; }
+  #tv table.tvr th { color:#8fa6c4; text-align:left; font-size:.78em; font-weight:700; padding:.3em .5em; text-transform:uppercase; letter-spacing:.08em; }
+  #tv table.tvr td { padding:.2em .5em; border-top:1px solid #1f3a5f; font-weight:600; }
+  #tv table.tvr .c { text-align:center; } #tv table.tvr tr.r1 td { background:rgba(255,213,74,.1); }
+  #tv .rk { display:inline-flex; width:1.45em; height:1.45em; border-radius:50%; align-items:center; justify-content:center; font-weight:800; font-size:.85em; background:#2a4670; }
+  #tv .rk.g1 { background:#f5c542; color:#222; } #tv .rk.g2 { background:#c9d3de; color:#222; } #tv .rk.g3 { background:#cd8a4b; color:#222; }
+  #tv .groups { display:grid; grid-template-columns:repeat(auto-fit, minmax(15em,1fr)); gap:.6em; margin:0; }
+  #tv .groups table.rank { font-size:.78em; } #tv .groups table.rank th, #tv .groups table.rank td { padding:.18em .3em; } #tv .groups th:last-child, #tv .groups td:last-child, #tv .groups .ttrv { display:none; }
+  #tv .gcard { background:#0d1c33; border-color:#1f3a5f; padding:.4em .6em; } #tv .gcard h4 { font-size:1em; margin-bottom:.3em; color:#eaf2ff; }
+  #tv table.rank { font-size:.9em; } #tv table.rank th { background:transparent; color:#8fa6c4; padding:.25em .4em; } #tv table.rank td { color:#eaf2ff; border-bottom-color:#1f3a5f; padding:.25em .4em; }
+  #tv table.gt tr.adv td { background:rgba(34,197,94,.13); } #tv table.gt tr.adv td.nmc { color:#4ade80; } #tv .ttrv { color:#8fa6c4; }
+  #tv .tablewrap { overflow:hidden; }
+  #tv .bracket { overflow:visible; gap:.6em; margin:0; } #tv .bcol { min-width:0; } #tv .bcol h4 { color:#8fa6c4; font-size:.8em; height:auto; }
+  #tv .bm { background:#0d1c33; border-color:#1f3a5f; font-size:.85em; color:#eaf2ff; } #tv .bm .bp { padding:.22em .5em; } #tv .bm .bp + .bp { border-top-color:#1f3a5f; }
+  #tv .bm .bp.w { background:rgba(34,197,94,.15); color:#4ade80; } #tv .bm .bp.tbd { color:#64748b; } #tv .bm .bt { background:#1b3354; color:#93c5fd; font-size:.75em; }
+  #tv .bcol h4.p3h { color:#fdba74; }
+  #tv .champ { background:rgba(255,213,74,.14); border-color:#a3842a; color:#ffd54a; font-size:1em; padding:.4em .7em; margin-bottom:.6em; }
+  #tv .tvone { flex:1; min-height:0; overflow:hidden; padding:1em 1.4em; }
+  #tv .mtb { border-color:#3b82f6; background:#0d1c33; } #tv .mtb .tn { color:#93c5fd; font-size:1.5em; } #tv .mtb .tn.win { color:#4ade80; } #tv .mtb .sc { font-size:3.5em; } #tv .mtb .sub { color:#8fa6c4; }
+  #tv table.mtt td.w { color:#4ade80; }
+  @media (max-width:800px) { #tv .tvm { grid-template-columns:1fr; overflow:auto; } #tv { font-size:13px; } }
   @media print { #tv, #meBar { display:none !important; } }
   /* Handy (schmale Bildschirme) */
   @media (max-width:640px) {
@@ -884,9 +945,9 @@
       </ul>
       <h3>Mein Spieler &amp; Hallenbildschirm</h3>
       <ul>
-        <li><b>Mein Spieler</b> (Live-Ansicht): Oben den eigenen Namen wählen. SpinDay zeigt dann „Jetzt: Tisch 3 gegen …“, den Platz in der Warteschlange, Freilos oder das letzte Ergebnis. Die Auswahl gilt nur auf diesem Gerät.</li>
-        <li><b>🔔 Benachrichtigen</b>: Wird man aufgerufen, vibriert das Handy und es erscheint eine Mitteilung – solange SpinDay geöffnet ist.</li>
-        <li><b>📺 Hallenbildschirm</b> (unter „2. Runden“): Vollbild für Beamer/TV. Wechselt alle 12 Sekunden zwischen Laufende Spiele, Als Nächstes, Letzte Ergebnisse und Tabelle/Gruppen/Turnierbaum. Antippen bzw. Leertaste = nächste Seite, ✕ oder Esc = schließen. Am besten über den Zuschauer-Link öffnen – dann aktualisiert er sich live.</li>
+        <li><b>Mein Spieler</b> (Live-Ansicht): Oben den eigenen Namen wählen. SpinDay zeigt dann „Jetzt: Tisch 3 gegen …“, den Platz in der Warteschlange, Freilos oder das letzte Ergebnis. Die Auswahl gilt nur auf diesem Gerät. Über „– Kein Spieler –“ wird die Auswahl aufgehoben, „✕ Ausblenden“ blendet die Leiste ganz aus („👤 Mein Spieler einblenden“ holt sie zurück).</li>
+        <li><b>🔔 Benachrichtigen</b>: Wird man aufgerufen, ertönt ein Ton, das Handy vibriert (Android) und es erscheint eine Mitteilung – solange SpinDay geöffnet ist. Keine SMS, keine Push-Nachricht bei geschlossener App. iPhone: Mitteilungen nur, wenn SpinDay auf dem Home-Bildschirm installiert ist.</li>
+        <li><b>📺 Hallenbildschirm</b> (unter „2. Runden“): Vollbild für Beamer/TV im dunklen Design. <b>Links</b> live alle Tische als Tischplatte (Namen links/rechts, Sätze auf der Platte) und darunter „Als Nächstes“. <b>Rechts oben</b> wechseln alle 12 Sekunden alle Runden mit Ergebnissen – auch die Gruppenspiele, wenn schon die KO-Runde läuft. <b>Rechts unten</b> steht immer der aktuelle Stand (Rangliste, Gruppentabellen oder Turnierbaum). Rechte Seite antippen bzw. Leertaste = weiterblättern, ✕ oder Esc = schließen. Am besten über den Zuschauer-Link öffnen – dann aktualisiert er sich live.</li>
       </ul>
       <h3>6. Rangliste</h3>
       <ul>
@@ -1627,7 +1688,7 @@ const Core = (() => {
     const t = ko ? '3. Turnierbaum' : (grp ? '3. Spielstand' : '3. Rangliste');
     if (nb.textContent !== t) nb.textContent = t;
     navMT();
-    updateKoHint(); updateTableHint(); updateGroupHint(); renderManual(); renderTManual(); updateTeamHint(); updateSetsHint(); updateDurHint();
+    updateKoHint(); updateTableHint(); updateGroupHint(); renderManual(); renderTManual(); renderTeamCards(); updateTeamHint(); updateSetsHint(); updateDurHint();
     syncSegs();
   }
   /* ---------- Gewinnsätze-Hinweis & Zeitschätzung ---------- */
@@ -1719,11 +1780,7 @@ const Core = (() => {
     const box = $('tManual');
     renderMT();
     if (mtNow()) { box.classList.add('hidden'); box.innerHTML = ''; return; }
-    if (state.started && isTeam()) {
-      box.classList.remove('hidden');
-      box.innerHTML = '<div class="tlist"><label>Teams</label><ol>' + state.players.map(p => '<li>' + labelOf(p.id) + '</li>').join('') + '</ol></div>';
-      return;
-    }
+    if (state.started && isTeam()) { box.classList.add('hidden'); box.innerHTML = ''; return; }
     const show = !state.started && state.listDone && teamNow() && $('tTdraw').value === 'manual' && (state.draft || []).length >= 4;
     box.classList.toggle('hidden', !show);
     if (!show) { box.innerHTML = ''; return; }
@@ -1953,13 +2010,26 @@ const Core = (() => {
   // Zuschauer: Teams als Kacheln (Team 1, Team 2 …) mit Namen und TTR
   function renderTeamCards() {
     const box = $('teamCards'); if (!box) return;
-    const on = state.started && isTeam() && !isMT();
-    box.classList.toggle('show', on);
-    if (!on) { box.innerHTML = ''; return; }
+    const teamOn = state.started && isTeam() && !isMT();
+    const singleOn = !teamOn && (state.started ? !isTeam() : (state.listDone && $('tKind').value !== 'mteam'));
+    box.classList.toggle('show', teamOn || singleOn);
     const tt = !!state.settings.useTTR;
-    box.innerHTML = state.players.map((p, i) => '<div class="tcard"><div class="th">Team ' + (i + 1) +
-      (tt && p.ttr ? '<small>Ø TTR ' + p.ttr + '</small>' : '') + '</div>' +
-      (p.members || []).map(m => '<div class="tm">' + esc(m.name) + (tt && m.ttr ? '<span>(' + m.ttr + ')</span>' : '') + '</div>').join('') + '</div>').join('');
+    if (teamOn) {
+      box.innerHTML = state.players.map((p, i) => '<div class="tcard"><div class="th">Team ' + (i + 1) +
+        (tt && p.ttr ? '<small>Ø TTR ' + p.ttr + '</small>' : '') + '</div>' +
+        (p.members || []).map(m => '<div class="tm">' + esc(m.name) + (tt && m.ttr ? '<span>(' + m.ttr + ')</span>' : '') + '</div>').join('') + '</div>').join('');
+      return;
+    }
+    if (!singleOn) { box.innerHTML = ''; return; }
+    const grp = state.started && isGroup();
+    const rows = state.started ? state.players.map(p => ({ name: p.name, ttr: p.ttr, g: p.group })) : (state.draft || []).map(r => ({ name: r.name, ttr: r.ttr }));
+    box.innerHTML = rows.map((r, i) => {
+      const info = [];
+      if (tt && r.ttr != null && r.ttr !== '') info.push('TTR ' + esc(r.ttr));
+      if (grp && r.g != null) info.push('Gruppe ' + GL[r.g]);
+      return '<div class="pcard"' + (grp && r.g != null ? ' style="--gc:' + gc(r.g) + '"' : '') + '><span class="pno" title="Setzliste ' + (i + 1) + '">' + (i + 1) + '</span>' +
+        '<div class="pnm">' + esc(r.name) + (info.length ? '<small>' + info.join(' · ') + '</small>' : '') + '</div></div>';
+    }).join('');
   }
   function renderSetup() {
     const locked = listLocked();
@@ -2335,6 +2405,16 @@ const Core = (() => {
   const minsSince = t => t ? Math.max(0, Math.floor((Date.now() - t) / 60000)) : null;
   const vsTxt = m => esc(nameOf(m.a)) + ' – ' + esc(nameOf(m.b));
   const grpTag = m => (m.g != null && isGroup() && state.rounds.length === 1) ? '<span class="gtag" style="--gc:' + gc(m.g) + '">' + GL[m.g] + '</span> ' : '';
+  function liveSA(m) {
+    if (m.sub) { const r = Core.teamResult(m); return { a: r.sa, b: r.sb, has: r.sa + r.sb > 0 }; }
+    const ev = Core.evalMatch(m.raw || [], stw(m)); return { a: ev.sa, b: ev.sb, has: ev.sets.length > 0 };
+  }
+  // Tischplatte: links Sätze Spieler A, rechts Sätze Spieler B
+  function plateHtml(a, b, cls) {
+    const na = typeof a === 'number', nb = typeof b === 'number';
+    return '<span class="tplate' + (cls ? ' ' + cls : '') + '" role="img" aria-label="' + (na && nb ? 'Sätze ' + a + ' zu ' + b : 'Tisch frei') + '">' +
+      '<i class="' + (na && nb && a > b ? 'ld' : '') + '">' + (na ? a : '') + '</i><i class="' + (na && nb && b > a ? 'ld' : '') + '">' + (nb ? b : '') + '</i></span>';
+  }
   function liveScore(m) {
     if (m.sub) { const r = Core.teamResult(m); return (r.sa + r.sb) ? r.sa + ':' + r.sb : ''; }
     const ev = Core.evalMatch(m.raw || [], stw(m)); return ev.sets.length ? ev.sa + ':' + ev.sb : '';
@@ -2367,9 +2447,10 @@ const Core = (() => {
     d.tables.forEach(t => {
       const x = d.busy[t];
       if (!x) { h += '<div class="tt free"><div class="tn">Tisch ' + t + '</div><div class="pl" style="color:var(--grey)">' + (d.wait.length ? 'wartet auf freie Spieler' : '–') + '</div><div class="mt"><span class="st">frei</span></div></div>'; return; }
-      const m = x.m, st = tStatus(m), sc = liveScore(m);
-      const inner = '<div class="tn">Tisch ' + t + '<small>' + (st.min != null ? '⏱ ' + st.min + ' Min.' : '') + '</small></div><div class="pl">' + grpTag(m) + vsTxt(m) + '</div>' +
-        '<div class="mt"><span class="st">' + st.txt + '</span><b>' + sc + '</b></div>';
+      const m = x.m, st = tStatus(m), sc = liveSA(m);
+      const inner = '<div class="tn"><span>' + grpTag(m) + 'Tisch ' + t + '</span><small>' + (st.min != null ? '⏱ ' + st.min + ' Min.' : '') + '</small></div>' +
+        '<div class="trow"><span class="na">' + esc(nameOf(m.a)) + '</span>' + plateHtml(sc.a, sc.b, 'sm') + '<span class="nb">' + esc(nameOf(m.b)) + '</span></div>' +
+        '<div class="mt"><span class="st">' + st.txt + '</span></div>';
       h += admin ? '<button type="button" class="tt ' + st.cls + '" data-goto="' + d.ri + '-' + x.mi + '" title="Zur Partie springen">' + inner + '</button>'
                  : '<div class="tt ' + st.cls + '">' + inner + '</div>';
     });
@@ -2398,7 +2479,9 @@ const Core = (() => {
   });
 
   /* Mein Spieler (nur Zuschauer): Auswahl wird nur auf diesem Gerät gespeichert */
-  let meInit = false, meLastKey = null;
+  let meInit = false, meLastKey = null, meAudio = null;
+  const meOff = () => { try { return localStorage.getItem('sd_me_off') === '1'; } catch (e) { return false; } };
+  function meSetOff(v) { try { if (v) localStorage.setItem('sd_me_off', '1'); else localStorage.removeItem('sd_me_off'); } catch (e) {} }
   function meList() {
     const out = [];
     state.players.forEach((p, i) => {
@@ -2439,7 +2522,22 @@ const Core = (() => {
     let h = last ? (Core.wside(last.m.result) * (last.m.a === id ? 1 : -1) > 0 ? '✔ Gewonnen ' : '✖ Verloren ') + (last.m.a === id ? last.m.result.sa + ':' + last.m.result.sb : last.m.result.sb + ':' + last.m.result.sa) + ' gegen ' + opp(last.m) : 'Kein Spiel in dieser Runde';
     return { key: 'done' + ri, cls: '', html: '<b>' + (fin ? '🏁 Turnier beendet' : h) + '</b><small>' + (rk ? (fin ? 'Endplatz ' : 'Aktuell Platz ') + rk.rank : (fin ? '' : 'Warte auf die nächste Runde')) + (fin && last ? ' · ' + h : '') + '</small>' };
   }
+  // Ton erst nach einer Berührung erlaubt (Browser-Regel) – wird bei Auswahl/Glocke freigeschaltet
+  function meUnlock() { try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; if (!meAudio) meAudio = new C(); if (meAudio.state === 'suspended') meAudio.resume(); } catch (e) {} }
+  function meBeep() {
+    try {
+      if (!meAudio || meAudio.state !== 'running') return;
+      const t = meAudio.currentTime;
+      [0, 0.28].forEach(d => {
+        const o = meAudio.createOscillator(), g = meAudio.createGain();
+        o.type = 'sine'; o.frequency.value = 880;
+        g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.35, t + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.22);
+        o.connect(g); g.connect(meAudio.destination); o.start(t + d); o.stop(t + d + 0.24);
+      });
+    } catch (e) {}
+  }
   function meNotify(st) {
+    meBeep();
     try { if (navigator.vibrate) navigator.vibrate([250, 120, 250]); } catch (e) {}
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     const txt = st.html.replace(/<small>.*$/, '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
@@ -2451,70 +2549,117 @@ const Core = (() => {
     const box = $('meBar'); if (!box) return;
     if (!state.started || !state.players.length) { box.classList.remove('on'); box.innerHTML = ''; return; }
     box.classList.add('on');
+    if (meOff()) { box.innerHTML = '<div class="me-min"><button type="button" class="mshow" id="meShow">👤 Mein Spieler einblenden</button></div>'; meInit = true; meLastKey = null; return; }
     let me = meGet(), list = meList();
     if (me && !list.some(x => x.id === me.id && x.name === me.name)) me = null;   // anderes Turnier
-    const sel = '<select id="meSel" aria-label="Mein Spieler"><option value="">👤 Mein Spieler wählen …</option>' +
+    const sel = '<select id="meSel" aria-label="Mein Spieler"><option value="">' + (me ? '– Kein Spieler –' : '👤 Mein Spieler wählen …') + '</option>' +
       list.map((x, i) => '<option value="' + i + '"' + (me && x.id === me.id && x.name === me.name ? ' selected' : '') + '>' + esc(x.lbl) + '</option>').join('') + '</select>';
-    if (!me) { box.innerHTML = '<div class="me">' + sel + '<div class="ms"><small>Namen wählen – dann zeigt SpinDay dir hier dein nächstes Spiel und deinen Tisch.</small></div></div>'; meInit = true; return; }
+    const hide = '<button type="button" class="mhide" id="meHide" title="Mein Spieler ausblenden">✕ Ausblenden</button>';
+    if (!me) { box.innerHTML = '<div class="me">' + sel + '<div class="ms"><small>Namen wählen – dann zeigt SpinDay dir hier dein nächstes Spiel und deinen Tisch.</small></div>' + hide + '</div>'; meInit = true; meLastKey = null; return; }
     const st = meStatus(me), perm = ('Notification' in window) ? Notification.permission : 'none';
     const bell = perm === 'none' ? '' : '<button type="button" class="mbell' + (perm === 'granted' ? ' on' : '') + '" id="meBell">' + (perm === 'granted' ? '🔔 an' : '🔔 Benachrichtigen') + '</button>';
-    box.innerHTML = '<div class="me ' + st.cls + '">' + sel + '<div class="ms">' + st.html + '</div>' + bell + '</div>';
+    const tip = perm === 'granted' ? '<small>🔔 Meldung mit Ton, solange SpinDay geöffnet ist – Bildschirm bitte anlassen.</small>' : '';
+    box.innerHTML = '<div class="me ' + st.cls + '">' + sel + '<div class="ms">' + st.html + tip + '</div>' + bell + hide + '</div>';
     if (meInit && st.now && st.key !== meLastKey) meNotify(st);
     meLastKey = st.key; meInit = true;
   }
   $('meBar').addEventListener('change', e => {
     if (e.target.id !== 'meSel') return;
-    const x = meList()[+e.target.value];
+    meUnlock();
+    const x = e.target.value === '' ? null : meList()[+e.target.value];
     try { if (x) localStorage.setItem('sd_me', JSON.stringify({ id: x.id, name: x.name })); else localStorage.removeItem('sd_me'); } catch (err) {}
     meInit = false; meLastKey = null; renderMe();
   });
   $('meBar').addEventListener('click', e => {
-    if (e.target.id !== 'meBell' || !('Notification' in window)) return;
-    if (Notification.permission === 'granted') return;
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'meHide') { try { localStorage.removeItem('sd_me'); } catch (err) {} meSetOff(true); renderMe(); const s2 = $('meShow'); if (s2) s2.focus(); return; }
+    if (b.id === 'meShow') { meSetOff(false); meInit = false; meLastKey = null; renderMe(); const s2 = $('meSel'); if (s2) s2.focus(); return; }
+    if (b.id !== 'meBell') return;
+    meUnlock();
+    if (!('Notification' in window) || Notification.permission === 'granted') return;
     Notification.requestPermission().then(() => renderMe());
   });
-
-  /* Hallenbildschirm: Vollbild, wechselt automatisch Laufende Spiele → Als Nächstes → Ergebnisse → Tabelle */
-  let tvOpen = false, tvPage = 0, tvTimer = null, tvClock = null;
+  /* Hallenbildschirm: links live an den Tischen, rechts oben wechselnd alle Runden/Ergebnisse, rechts unten der aktuelle Stand */
+  let tvOpen = false, tvPage = 0, tvTimer = null, tvClock = null, tvT0 = 0, tvShown = -1;
   const TV_SEC = 12;
-  function tvPages() {
-    const P = [];
-    if (mtSingle()) { P.push({ t: 'Spielstand', h: mtBoardHtml(false) }); return P; }
-    const d = hallData();
-    const tiles = d.tables.map(t => {
+  const tvTime = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0'); };
+  function tvName(id, cls) {
+    const p = playerOf(id), tt = !!state.settings.useTTR;
+    if (p && p.members && !isMT()) return '<div class="nm ' + cls + '">' + p.members.map(x => esc(x.name)).join('<br>') + '</div>';
+    return '<div class="nm ' + cls + '">' + esc(nameOf(id)) + (tt && p && p.ttr != null ? '<small>TTR ' + p.ttr + '</small>' : '') + '</div>';
+  }
+  function tvLive(d) {
+    return d.tables.map(t => {
       const x = d.busy[t];
-      if (!x) return '<div class="tvt free"><div class="n">Tisch ' + t + '</div><div class="p">frei</div></div>';
-      const sc = liveScore(x.m);
-      return '<div class="tvt' + (sc ? ' run' : '') + '"><div class="n">Tisch ' + t + '<span>' + sc + '</span></div><div class="p">' + grpTag(x.m) + esc(nameOf(x.m.a)) + '</div><div class="v">gegen</div><div class="p">' + esc(nameOf(x.m.b)) + '</div></div>';
+      if (!x) return '<div class="tvt free"><div class="th"><b>Tisch ' + t + '</b><span class="s">frei</span></div><div class="row"><div class="nm l"></div>' + plateHtml('', '', 'off') + '<div class="nm"></div></div></div>';
+      const m = x.m, st = tStatus(m), sc = liveSA(m);
+      const lbl = m.p3 ? 'Spiel um Platz 3' : (hasKO() && !(isGroup() && d.ri === 0) ? roundName(d.ri) : '');
+      const stt = st.cls === 'late' ? '⚠ Ergebnis fehlt?' : (st.cls === 'run' ? '▶ läuft' : '📢 aufgerufen');
+      return '<div class="tvt ' + st.cls + '"><div class="th"><b>Tisch ' + t + '</b>' + grpTag(m) + (lbl ? '<span>' + esc(lbl) + '</span>' : '') +
+        '<span class="s">' + stt + (st.min != null ? ' · ' + st.min + ' Min.' : '') + '</span></div>' +
+        '<div class="row">' + tvName(m.a, 'l') + plateHtml(sc.a, sc.b) + tvName(m.b, '') + '</div></div>';
     }).join('');
-    P.push({ t: 'Laufende Spiele', h: tiles ? '<div class="tvg">' + tiles + '</div>' : '<div class="tve">Gerade läuft kein Spiel.</div>' });
-    if (d.wait.length) P.push({ t: 'Als Nächstes', h: '<ol class="tvq">' + d.wait.slice(0, 16).map(x => '<li>' + grpTag(x.m) + vsTxt(x.m) + '</li>').join('') + '</ol>' + (d.wait.length > 16 ? '<div class="tve" style="margin-top:.5em;font-size:1em">+ ' + (d.wait.length - 16) + ' weitere</div>' : '') });
-    const done = d.games.filter(x => x.m.played && x.m.result).sort((p, q) => (q.m.tEnd || 0) - (p.m.tEnd || 0)).slice(0, 8);
-    if (done.length) P.push({ t: 'Letzte Ergebnisse', h: '<div class="tvres">' + done.map(x => { const w = Core.wside(x.m.result); return '<div>' + grpTag(x.m) + (w > 0 ? '<b>' + esc(nameOf(x.m.a)) + '</b>' : esc(nameOf(x.m.a))) + ' – ' + (w < 0 ? '<b>' + esc(nameOf(x.m.b)) + '</b>' : esc(nameOf(x.m.b))) + ' &nbsp; ' + x.m.result.sa + ':' + x.m.result.sb + '</div>'; }).join('') + '</div>' });
-    if (isGroup() && state.rounds.length === 1) P.push({ t: 'Gruppen', h: groupTablesHtml() });
-    else if (hasKO()) P.push({ t: 'Turnierbaum', h: bracketHtml() });
-    else {
-      const rk = Core.ranking(state).slice(0, 12), mt = isMT();
-      P.push({ t: finishedNow() ? '🏆 Endstand' : 'Tabelle', h: '<table class="tvr"><thead><tr><th class="c">Platz</th><th>Name</th><th class="c">' + (mt ? 'Punkte' : 'Siege') + '</th><th class="c">' + (isTeam() ? 'Spiele' : 'Sätze') + '</th></tr></thead><tbody>' +
-        rk.map(x => '<tr class="' + (x.rank === 1 ? 'r1' : '') + '"><td class="c">' + x.rank + '.</td><td>' + esc(x.name) + '</td><td class="c">' + (mt ? x.points + ':' + x.pointsL : x.wins) + '</td><td class="c">' + (isTeam() ? x.gamesW + ':' + x.gamesL : x.setsW + ':' + x.setsL) + '</td></tr>').join('') + '</tbody></table>' });
+  }
+  function tvRes(m, ri) {
+    const done = !!(m.result && m.locked), w = done ? Core.wside(m.result) : 0, sc = done ? { a: m.result.sa, b: m.result.sb } : liveSA(m);
+    const live = !done && m.table != null && !m.played && ri === state.rounds.length - 1;
+    const pl = done || live ? plateHtml(sc.a, sc.b) : plateHtml('', '', 'off');
+    return '<div class="rr' + (done ? '' : ' open') + '"><span class="a' + (w > 0 ? ' w' : '') + '">' + esc(nameOf(m.a)) + '</span>' + pl +
+      '<span class="b' + (w < 0 ? ' w' : '') + '">' + esc(nameOf(m.b)) + (live ? '<span class="lv">● Tisch ' + m.table + '</span>' : '') + '</span></div>';
+  }
+  function tvChunks(P, title, ms, ri, color) {
+    const per = 12, n = Math.ceil(ms.length / per);
+    for (let k = 0; k < n; k++) P.push({ t: title + (n > 1 ? ' (' + (k + 1) + '/' + n + ')' : ''), c: color, h: '<div class="rrl">' + ms.slice(k * per, (k + 1) * per).map(m => tvRes(m, ri)).join('') + '</div>' });
+  }
+  function tvRotPages() {
+    const P = [];
+    for (let ri = state.rounds.length - 1; ri >= 0; ri--) {
+      const rd = state.rounds[ri];
+      if (isGroup() && ri === 0) {
+        if (state.rounds.length > 1) P.push({ t: 'Gruppentabellen', h: groupTablesHtml() });
+        for (let g = 0; g < state.settings.groups; g++) tvChunks(P, 'Gruppe ' + GL[g] + ' – Spiele', rd.filter(m => m.g === g && m.b !== null).sort((x, y) => (x.sp || 0) - (y.sp || 0)), ri, gc(g));
+      } else {
+        const main = rd.filter(m => m.b !== null && !m.p3), p3 = rd.filter(m => m.p3);
+        tvChunks(P, roundName(ri), main.concat(p3), ri);
+      }
     }
-    return P;
+    return P.length ? P : [{ t: 'Ergebnisse', h: '<div class="tve">Noch keine Spiele.</div>' }];
+  }
+  function tvFix() {
+    if (isGroup() && state.rounds.length === 1) return { t: 'Gruppentabellen – aktueller Stand', h: groupTablesHtml() };
+    if (hasKO()) { const c = champion(); return { t: finishedNow() ? '🏆 Endstand' : 'Turnierbaum', h: (finishedNow() && c ? '<div class="champ">🏆 Turniersieger: ' + esc(nameOf(c)) + '</div>' : '') + bracketHtml() }; }
+    const rk = Core.ranking(state).slice(0, 10), mt = isMT(), fin = finishedNow();
+    return { t: fin ? '🏆 Endstand' : 'Rangliste – aktueller Stand', h: '<table class="tvr"><thead><tr><th class="c">Pl.</th><th>Name</th><th class="c">' + (mt ? 'Punkte' : 'Siege') + '</th><th class="c">' + (isTeam() ? 'Spiele' : 'Sätze') + '</th></tr></thead><tbody>' +
+      rk.map(x => '<tr class="' + (x.rank === 1 && fin ? 'r1' : '') + '"><td class="c"><span class="rk' + (x.rank <= 3 ? ' g' + x.rank : '') + '">' + x.rank + '</span></td><td>' + esc(x.name) + '</td><td class="c">' + (mt ? x.points + ':' + x.pointsL : x.wins) + '</td><td class="c">' + (isTeam() ? x.gamesW + ':' + x.gamesL : x.setsW + ':' + x.setsL) + '</td></tr>').join('') + '</tbody></table>' };
   }
   function renderTV() {
-    const P = state.started ? tvPages() : [{ t: 'SpinDay', h: '<div class="tve">Noch kein Turnier gestartet.</div>' }];
-    if (tvPage >= P.length) tvPage = 0;
-    const pg = P[tvPage], now = new Date();
     const sub = state.started && state.rounds.length ? esc(roundName(state.rounds.length - 1)) : '';
-    $('tv').innerHTML = '<div class="tvh"><span class="tl">SpinDay</span><span class="tn">' + esc(state.name || '') + (sub ? ' · ' + sub : '') + '</span><span class="tp">' + pg.t + '</span>' +
-      '<span class="tc">' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + '</span><button type="button" class="tvx" id="tvClose" aria-label="Hallenbildschirm schließen">✕</button></div>' +
-      '<div class="tvb" id="tvBody" title="Antippen = nächste Seite">' + pg.h + '</div>' +
-      '<div class="tvf">' + P.map((x, i) => '<i class="' + (i === tvPage ? 'on' : '') + '"></i>').join('') + '</div>';
+    const head = '<div class="tvh"><span class="tl">Spin<span>Day</span></span><span class="tn">' + esc(state.name || '') + '</span>' + (sub ? '<span class="ph">' + sub + '</span>' : '') +
+      '<span class="tc" id="tvClk">' + tvTime() + '</span><button type="button" class="tvx" id="tvClose" aria-label="Hallenbildschirm schließen">✕</button></div>';
+    if (!state.started) { $('tv').innerHTML = head + '<div class="tvone"><div class="tve">Noch kein Turnier gestartet.</div></div>'; return; }
+    if (mtSingle()) { $('tv').innerHTML = head + '<div class="tvone">' + mtBoardHtml(false) + '</div>'; return; }
+    const d = hallData(), R = tvRotPages();
+    if (tvPage >= R.length) tvPage = 0;
+    const pg = R[tvPage], fx = tvFix(), el = Math.max(0, (Date.now() - tvT0) / 1000), anim = tvShown !== tvPage;
+    tvShown = tvPage;
+    const tiles = tvLive(d);
+    let h = head + '<div class="tvm"><div class="tvl"><div class="tvp tvlive"><div class="pt"><span class="live"></span>Jetzt an den Tischen</div>' +
+      (tiles ? '<div class="tvg' + (d.tables.length > 6 ? ' many' : '') + '">' + tiles + '</div>' : '<div class="tve">Gerade läuft kein Spiel.</div>') + '</div>';
+    if (d.wait.length) h += '<div class="tvp tvq"><div class="pt">⏳ Als Nächstes (' + d.wait.length + ')</div><div class="chips">' +
+      d.wait.slice(0, 6).map((x, i) => '<span class="chip"><b>' + (i + 1) + '.</b> ' + grpTag(x.m) + vsTxt(x.m) + '</span>').join('') +
+      (d.wait.length > 6 ? '<span class="chip">+ ' + (d.wait.length - 6) + ' weitere</span>' : '') + '</div></div>';
+    h += '</div><div class="tvr2"><div class="tvp tvrot" id="tvRot" tabindex="0" title="Antippen = nächste Seite"><div class="rh"><div class="pt">' + (pg.c ? '<i class="gd" style="background:' + pg.c + '"></i>' : '') + esc(pg.t) + '</div>' +
+      '<div class="dots">' + R.map((x, i) => '<i class="' + (i === tvPage ? 'on' : '') + '"></i>').join('') + '</div></div>' +
+      '<div class="bar"><i style="animation-duration:' + TV_SEC + 's;animation-delay:-' + Math.min(el, TV_SEC).toFixed(1) + 's"></i></div>' +
+      '<div class="slide' + (anim ? ' anim' : '') + '">' + pg.h + '</div></div>' +
+      '<div class="tvp tvfix"><div class="pt">📊 ' + esc(fx.t) + '</div>' + fx.h + '</div></div></div>';
+    $('tv').innerHTML = h;
   }
-  function tvNext() { tvPage++; renderTV(); }
+  function tvRestart() { clearInterval(tvTimer); tvT0 = Date.now(); tvTimer = setInterval(() => { tvPage++; tvT0 = Date.now(); renderTV(); }, TV_SEC * 1000); }
+  function tvNext() { tvPage++; tvRestart(); renderTV(); }
   function openTV() {
-    tvOpen = true; tvPage = 0; $('tv').classList.add('show'); renderTV();
-    clearInterval(tvTimer); tvTimer = setInterval(tvNext, TV_SEC * 1000);
-    clearInterval(tvClock); tvClock = setInterval(() => { if (tvOpen) renderTV(); }, 30000);
+    tvOpen = true; tvPage = 0; tvShown = -1; $('tv').classList.add('show'); tvRestart(); renderTV();
+    clearInterval(tvClock); tvClock = setInterval(() => { const c = $('tvClk'); if (c) c.textContent = tvTime(); }, 1000);
     const el = document.documentElement; try { if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); } catch (e) {}
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
   }
@@ -2526,9 +2671,9 @@ const Core = (() => {
   $('btnTV').addEventListener('click', openTV);
   $('tv').addEventListener('click', e => {
     if (e.target.closest('#tvClose')) { closeTV(); return; }
-    if (e.target.closest('#tvBody')) { tvNext(); clearInterval(tvTimer); tvTimer = setInterval(tvNext, TV_SEC * 1000); }
+    if (e.target.closest('#tvRot')) tvNext();
   });
-  document.addEventListener('keydown', e => { if (tvOpen && e.key === 'Escape') closeTV(); else if (tvOpen && (e.key === 'ArrowRight' || e.key === ' ')) { e.preventDefault(); tvNext(); } });
+  document.addEventListener('keydown', e => { if (tvOpen && e.key === 'Escape') closeTV(); else if (tvOpen && (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') && !e.target.closest('#tvClose')) { e.preventDefault(); tvNext(); } });
   // Laufzeiten/Status alle 30 s aktualisieren (nicht während einer Eingabe)
   setInterval(() => { if (state.started && !activeInput && !$('keypad').classList.contains('show')) renderHall(); }, 30000);
   function tableBadge(ri, m, mi) {

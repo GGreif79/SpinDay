@@ -1,21 +1,39 @@
-// SpinDay – Offline-Cache. Bei neuer App-Version VERSION erhöhen.
-const VERSION = 'spinday-v93';
-
-const FILES = ['./', './index.html', './cloud.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png'];
+/* SpinDay Service Worker – bei jeder neuen index.html die Version erhöhen */
+const CACHE = 'spinday-v94';
+const FILES = ['./', './index.html', './cloud.js', './manifest.webmanifest',
+  './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE)
+    .then(c => Promise.all(FILES.map(f => c.add(new Request(f, { cache: 'reload' })).catch(() => {}))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('spinday-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
 });
 
-// Netz zuerst (immer neueste Version), bei fehlendem Internet aus dem Cache (Supabase ausgenommen)
+// Network-first: immer die aktuelle Version vom Server, offline aus dem Cache
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || e.request.url.includes('supabase.co')) return;
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;   // Cloud/Supabase nie cachen
   e.respondWith(
-    fetch(e.request).then(r => { const c = r.clone(); caches.open(VERSION).then(ca => ca.put(e.request, c)); return r; })
-      .catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
+    fetch(req, { cache: 'no-store' }).then(res => {
+      if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+      return res;
+    }).catch(() => caches.match(req).then(r => r || (req.mode === 'navigate' ? caches.match('./index.html') : undefined)))
   );
+});
+
+// Tipp auf eine Benachrichtigung öffnet SpinDay
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) if ('focus' in c) return c.focus();
+    return self.clients.openWindow('./index.html');
+  }));
 });
