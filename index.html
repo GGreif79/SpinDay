@@ -235,6 +235,53 @@
   #dash .gcard { padding:0 0 6px; overflow:hidden; border-top:none; border-radius:12px; }
   #dash .gcard h4 { background:var(--gc, var(--blue)); color:#fff; margin:0 0 4px; padding:8px 12px; font-size:.98rem; }
   #dash .gcard .tablewrap { padding:0 8px; }
+  /* V36: Ergebnisse eintragen */
+  .match .mfoot .btn.savebig { flex:1 1 100%; order:2; background:#1e9e5a; border-color:#1e9e5a; color:#fff; font-size:1rem; font-weight:800; padding:11px 14px; border-radius:12px; }
+  .match .mfoot .btn.savebig:hover { background:#17864b; }
+  .match.editing .set .setin:not(:disabled) { border-radius:10px; }
+  /* V37: Umschalter + KO-Baum */
+  .rseg { display:flex; background:#fff; border:1px solid var(--border); border-radius:14px; padding:4px; gap:4px; margin:0 0 12px; }
+  .rseg button { flex:1; border:none; background:none; font-family:inherit; font-size:.9rem; font-weight:700; color:var(--grey); padding:8px 6px; border-radius:10px; cursor:pointer; }
+  .rseg button.on { background:var(--blue); color:#fff; }
+  .rseg button:focus-visible { outline:3px solid #93c5fd; outline-offset:1px; }
+  body.rseg-alt #view-rounds > :not(#rseg):not(#rsegView) { display:none !important; }
+  .rsub { font-size:.8rem; color:var(--grey); font-weight:600; margin-left:6px; }
+  .grev { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:10px; margin-bottom:12px; }
+  .grc { background:#fff; border:1px solid var(--border); border-left:5px solid var(--gc); border-radius:12px; padding:10px 12px; }
+  .grc h4 { margin:0 0 6px; color:var(--gc); font-size:.98rem; }
+  .grc ol { list-style:none; margin:0; padding:0; } .grc li { padding:3px 0; font-size:.92rem; color:#374151; }
+  .grc li.q { font-weight:700; color:#111827; }
+  .grc .ql { font-size:.7rem; font-weight:800; color:#14532d; background:#dcfce7; border-radius:999px; padding:1px 7px; margin-left:4px; }
+  .rall { width:100%; }
+  @media screen and (min-width:641px) {
+    .kobr .bcol + .bcol .bm, .kobr .bcol + .bcol .bfinal { position:relative; }
+    .kobr .bcol + .bcol .bwrap > .bm::before, .kobr .bcol + .bcol .bwrap > .bfinal::before { content:""; position:absolute; left:-13px; top:50%; width:12px; border-top:2px solid #9db6d6; }
+    .kobr .bcol:not(.fincol) .bwrap > .bm { position:relative; }
+    .kobr .bcol:not(:last-child) .bwrap > .bm::after { content:""; position:absolute; right:-7px; top:50%; width:6px; border-top:2px solid #9db6d6; }
+  }
+  @media screen and (max-width:640px) { .kobr .bracket { flex-direction:column; overflow:visible; } .kobr .bcol { min-width:0; } .kobr .fincol { order:-1; margin-bottom:6px; } .kobr .bcol h4 { text-align:left; } }
+  /* V38: Hallenbildschirm */
+  #tv .tvlv { display:inline-flex; flex-direction:column; align-items:center; border:2px solid #22c55e; border-radius:.7em; padding:.2em .9em; background:rgba(34,197,94,.12); box-shadow:0 0 18px rgba(34,197,94,.45); white-space:nowrap; }
+  #tv .tvlv b { color:#4ade80; font-size:1.15em; letter-spacing:.03em; display:inline-flex; align-items:center; gap:.4em; }
+  #tv .tvlv b i { width:.6em; height:.6em; border-radius:50%; background:#4ade80; animation:tvpulse 1.6s infinite; }
+  #tv .tvlv small { color:#bbf7d0; font-size:.72em; font-weight:600; }
+  @keyframes tvpulse { 0%,100% { opacity:1; } 50% { opacity:.3; } }
+  #tv .tvqr { display:inline-flex; align-items:center; gap:.6em; }
+  #tv .tvqr .qt { display:flex; flex-direction:column; text-align:right; line-height:1.2; } #tv .tvqr .qt b { font-size:.85em; } #tv .tvqr .qt small { font-size:.7em; opacity:.8; }
+  #tv .tvqr .qi { background:#fff; border-radius:.4em; padding:.2em; width:3.6em; height:3.6em; display:inline-flex; }
+  #tv .tvqr .qi svg { width:100%; height:100%; }
+  #tv td.dp { color:#4ade80; font-weight:700; } #tv td.dn { color:#f87171; font-weight:700; }
+  #tv tr.adv td:first-child { box-shadow:inset .25em 0 #22c55e; }
+  #tv .tvtick { display:flex; align-items:center; gap:.8em; background:#081325; border-top:1px solid #1f3a5f; padding:.45em 1.1em; overflow:hidden; flex:none; }
+  #tv .tvtick .tl { flex:none; display:inline-flex; align-items:center; gap:.4em; background:#0e9aa7; color:#fff; font-weight:800; font-size:.8em; border-radius:999px; padding:.2em .8em; }
+  #tv .tvtick .tl i { width:.5em; height:.5em; border-radius:50%; background:#fff; animation:tvpulse 1.6s infinite; }
+  #tv .tvtick .tw { flex:1; overflow:hidden; white-space:nowrap; }
+  #tv .tvtick .tr { display:inline-block; white-space:nowrap; animation:tvtick linear infinite; padding-left:2em; }
+  #tv .tvtick .ti { font-size:.95em; } #tv .tvtick .ti b { color:#93c5fd; } #tv .tvtick .tim { color:#ffd54a; font-weight:700; }
+  #tv .tvtick .tsep { color:#4b6a92; margin:0 1.1em; }
+  @keyframes tvtick { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+  @media (prefers-reduced-motion:reduce) { #tv .tvtick .tr { animation:none; } }
+  @media (max-width:800px) { #tv .tvqr .qt, #tv .tvh .tsl { display:none; } }
   /* V33: Rangliste im Dashboard-Look */
   .rpod:empty { display:none; }
   .rpod { display:grid; grid-template-columns:1fr 1.15fr 1fr; align-items:end; gap:10px; margin:4px 0 14px; }
@@ -288,7 +335,7 @@
   .bm .bp.tbd { color:#9ca3af; font-style:italic; }
   .bm .bt { font-size:.72rem; color:var(--blue); background:var(--blue-l); padding:1px 8px; }
   .bm.bye { opacity:.7; }
-  .bcol h4.p3h { margin-top:14px; color:var(--orange); }
+  .bcol h4.p3h { margin-top:14px; color:var(--grey); }
 
   /* Gruppenphase */
   .groups { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:12px; margin-bottom:16px; }
@@ -1029,9 +1076,11 @@
 
   <!-- ===== RUNDEN ===== -->
   <section id="view-rounds">
+    <div class="rseg hidden" id="rseg" role="group" aria-label="Ansicht wählen"></div>
+    <div id="rsegView" class="hidden"></div>
     <div class="fbar hidden" id="fbar" role="group" aria-label="Spiele filtern"></div>
     <div class="card">
-      <h2>Runden &amp; Ergebnisse</h2>
+      <h2 id="rTitle">Runden &amp; Ergebnisse</h2>
       <div class="progress" id="roundProgress"></div>
       <div class="hallbox hidden" id="hall" aria-live="polite"></div>
       <button type="button" class="btn admin-only" id="btnNext">Nächste Runde auslosen</button>
@@ -1039,6 +1088,7 @@
       <button type="button" class="btn sec admin-only" id="btnSlips">🖨 Ergebniszettel aktuelle Runde</button>
       <button type="button" class="btn sec admin-only hidden" id="btnSlipsNew">🖨 Neu aufgerufene Ergebniszettel</button>
       <button type="button" class="btn danger admin-only" id="btnUndo">Letzte Runde zurücknehmen</button>
+      <button type="button" class="btn sec admin-only" id="btnTicker">📣 Ticker-Text für Hallenbildschirm</button>
       <button type="button" class="btn sec" id="btnTV">📺 Hallenbildschirm</button>
       <button type="button" class="btn sec" id="btnPrintRound">📄 Rundenübersicht aktuelle Runde</button>
       </div></details>
@@ -2802,7 +2852,9 @@ const Core = (() => {
     const set = (v, t) => { const e = document.querySelector('nav.bnav [data-view="' + v + '"] .nl'); if (e && e.textContent !== t) e.textContent = t; };
     const st = state.started && state.rounds.length;
     set('setup', st && isGroup() ? 'Gruppen' : 'Teilnehmer');
-    set('rounds', st && !document.body.classList.contains('viewer-mode') && !mtSingle() ? 'Ergebnisse' : 'Runden');
+    const adm = st && !document.body.classList.contains('viewer-mode') && !mtSingle();
+    set('rounds', adm ? 'Ergebnisse' : 'Runden');
+    const rt = $('rTitle'); if (rt) { const t = adm ? 'Ergebnisse eintragen' : 'Runden & Ergebnisse'; if (rt.textContent !== t) rt.textContent = t; }
   }
   setInterval(syncHead, 1500); setTimeout(syncHead, 300);
   $('actMenu').addEventListener('toggle', () => { if ($('actMenu').open) setTimeout(() => { const l = $('actMenu').querySelector('.actlist'); if (l) l.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 30); });
@@ -3010,14 +3062,52 @@ const Core = (() => {
     if (isGroup() && state.rounds.length === 1) return { t: 'Gruppentabellen – aktueller Stand', h: groupTablesHtml() };
     if (hasKO()) { const c = champion(); return { t: finishedNow() ? '🏆 Endstand' : 'Turnierbaum', h: (finishedNow() && c ? '<div class="champ">🏆 Turniersieger: ' + esc(nameOf(c)) + '</div>' : '') + bracketHtml() }; }
     const rk = Core.ranking(state).slice(0, 10), mt = isMT(), fin = finishedNow();
-    return { t: fin ? '🏆 Endstand' : 'Rangliste – aktueller Stand', h: '<table class="tvr"><thead><tr><th class="c">Pl.</th><th>Name</th><th class="c">' + (mt ? 'Punkte' : 'Siege') + '</th><th class="c">' + (isTeam() ? 'Spiele' : 'Sätze') + '</th></tr></thead><tbody>' +
-      rk.map(x => '<tr class="' + (x.rank === 1 && fin ? 'r1' : '') + '"><td class="c"><span class="rk' + (x.rank <= 3 ? ' g' + x.rank : '') + '">' + x.rank + '</span></td><td>' + esc(x.name) + '</td><td class="c">' + (mt ? x.points + ':' + x.pointsL : x.wins) + '</td><td class="c">' + (isTeam() ? x.gamesW + ':' + x.gamesL : x.setsW + ':' + x.setsL) + '</td></tr>').join('') + '</tbody></table>' };
+    return { t: fin ? '🏆 Endstand' : 'Rangliste – aktueller Stand', h: '<table class="tvr"><thead><tr><th class="c">Pl.</th><th>Name</th><th class="c">' + (mt ? 'Punkte' : 'Siege') + '</th><th class="c">' + (isTeam() ? 'Spiele' : 'Sätze') + '</th><th class="c">Diff</th></tr></thead><tbody>' +
+      rk.map(x => { const df = isTeam() ? x.gameDiff : x.setDiff; return '<tr class="' + (x.rank === 1 && fin ? 'r1' : '') + '"><td class="c"><span class="rk' + (x.rank <= 3 ? ' g' + x.rank : '') + '">' + x.rank + '</span></td><td>' + esc(x.name) + '</td><td class="c">' + (mt ? x.points + ':' + x.pointsL : x.wins) + '</td><td class="c">' + (isTeam() ? x.gamesW + ':' + x.gamesL : x.setsW + ':' + x.setsL) + '</td><td class="c ' + (df > 0 ? 'dp' : df < 0 ? 'dn' : '') + '">' + (df > 0 ? '+' : '') + (df || 0) + '</td></tr>'; }).join('') + '</tbody></table>' };
+  }
+  // V38: QR-Code aus cloud.js übernehmen (falls vorhanden), Live-Ticker
+  let tvQr = '', tvQrTry = 0;
+  function tvQrLoad() {
+    if (tvQr || tvQrTry > 12 || document.body.classList.contains('sd-offline')) return;
+    const box = $('sd-qr-box');
+    if (box && box.querySelector('svg')) { tvQr = box.innerHTML; setTimeout(() => { if (tvOpen) renderTV(); }, 0); return; }
+    const b = $('sd-qr'); if (!b) return;
+    tvQrTry++;
+    if (tvQrTry === 1) { try { b.click(); const mo = $('sd-qr-modal'); if (mo) mo.style.display = 'none'; } catch (e) {} }
+    setTimeout(() => { if (tvOpen) tvQrLoad(); }, 800);
+  }
+  function tvTickerHtml() {
+    if (!state.started || !state.rounds.length) return '';
+    const it = [];
+    if (state.ticker && String(state.ticker).trim()) it.push('<span class="ti tim">📣 SPIELLEITUNG: ' + esc(String(state.ticker).trim()) + '</span>');
+    const res = [];
+    for (let ri = state.rounds.length - 1; ri >= 0 && res.length < 8; ri--) {
+      const rd = state.rounds[ri].filter(m => m.b !== null && m.result && m.locked && !m.sub);
+      for (let i = rd.length - 1; i >= 0 && res.length < 8; i--) { const m = rd[i]; res.push(esc(nameOf(m.a)) + ' – ' + esc(nameOf(m.b)) + ' <b>' + m.result.sa + ':' + m.result.sb + '</b>'); }
+    }
+    if (res.length) it.push('<span class="ti">⭐ LETZTE ERGEBNISSE: ' + res.join(' · ') + '</span>');
+    try {
+      if (isGroup() && state.rounds.length === 1) {
+        const ld = []; for (let g = 0; g < state.settings.groups; g++) { const t = Core.groupTable(state, g); if (t[0] && t[0].played) ld.push(esc(t[0].name) + ' (Gr. ' + GL[g] + ')'); }
+        if (ld.length) it.push('<span class="ti">🏆 ZWISCHENSTAND: ' + ld.join(', ') + ' ' + (ld.length > 1 ? 'führen' : 'führt') + '</span>');
+      } else if (!hasKO() && !isMT()) {
+        const r = Core.ranking(state)[0]; if (r && r.played) it.push('<span class="ti">🏆 ' + (finishedNow() ? 'SIEGER' : 'FÜHRUNG') + ': ' + esc(r.name) + '</span>');
+      } else if (hasKO() && finishedNow()) { const c = champion(); if (c != null) it.push('<span class="ti">🏆 TURNIERSIEGER: ' + esc(nameOf(c)) + '</span>'); }
+    } catch (e) {}
+    if (!it.length) return '';
+    const row = it.join('<span class="tsep">|</span>');
+    const dur = Math.max(25, Math.round(row.replace(/<[^>]+>/g, '').length / 6));
+    return '<div class="tvtick"><span class="tl"><i></i>LIVE-TICKER</span><div class="tw"><div class="tr" style="animation-duration:' + dur + 's">' + row + '<span class="tsep">|</span>' + row + '<span class="tsep">|</span></div></div></div>';
   }
   function renderTV() {
     const sub = state.started && state.rounds.length ? esc(roundName(state.rounds.length - 1)) : '';
     const lg = document.querySelector('header .logo'), logo = lg ? lg.outerHTML.replace(/id="swoosh"/, 'id="swooshTv"').replace(/href="#swoosh"/g, 'href="#swooshTv"') : '';
-    const head = '<div class="tvh">' + logo + '<span class="tsl">Let´s SPIN with PASSION</span><span class="tn">' + esc(state.name || '') + '</span>' + (sub ? '<span class="ph">' + sub + '</span>' : '') +
-      '<span class="tc" id="tvClk">' + tvTime() + '</span><button type="button" class="tvx" id="tvClose" aria-label="Hallenbildschirm schließen">✕</button></div>';
+    tvQrLoad();
+    const hd0 = state.started && state.rounds.length && !mtSingle() ? hallData() : null, nAct = hd0 ? hd0.tables.filter(t => hd0.busy[t]).length : 0;
+    const livePill = sub ? (finishedNow() ? '<span class="ph">🏁 ' + sub + ' · beendet</span>' : '<span class="tvlv"><b><i></i>LIVE · ' + sub + '</b>' + (hd0 && hd0.tables.length ? '<small>' + nAct + ' von ' + hd0.tables.length + ' Tischen aktiv</small>' : '') + '</span>') : '';
+    const qr = tvQr ? '<span class="tvqr"><span class="qt"><b>Live am Handy verfolgen</b><small>QR-Code scannen</small></span><span class="qi">' + tvQr + '</span></span>' : '';
+    const head = '<div class="tvh">' + logo + '<span class="tsl">Let´s SPIN with PASSION</span><span class="tn">' + esc(state.name || '') + '</span>' + livePill +
+      '<span class="tc" id="tvClk">' + tvTime() + '</span>' + qr + '<button type="button" class="tvx" id="tvClose" aria-label="Hallenbildschirm schließen">✕</button></div>';
     if (!state.started) { $('tv').innerHTML = head + '<div class="tvone"><div class="tve">Noch kein Turnier gestartet.</div></div>'; return; }
     if (mtSingle()) { $('tv').innerHTML = head + '<div class="tvone">' + mtBoardHtml(false) + '</div>'; return; }
     const d = hallData(), R = tvRotPages();
@@ -3034,7 +3124,7 @@ const Core = (() => {
       '<div class="dots">' + R.map((x, i) => '<i class="' + (i === tvPage ? 'on' : '') + '"></i>').join('') + '</div></div>' +
       '<div class="bar"><i style="animation-duration:' + TV_SEC + 's;animation-delay:-' + Math.min(el, TV_SEC).toFixed(1) + 's"></i></div>' +
       '<div class="slide' + (anim ? ' anim' : '') + '">' + pg.h + '</div></div>' +
-      '<div class="tvp tvfix"><div class="pt">📊 ' + esc(fx.t) + '</div><div class="fit">' + fx.h + '</div></div></div></div>';
+      '<div class="tvp tvfix"><div class="pt">📊 ' + esc(fx.t) + '</div><div class="fit">' + fx.h + '</div></div></div></div>' + tvTickerHtml();
     $('tv').innerHTML = h;
     tvFitAll(pg);
   }
@@ -3067,6 +3157,12 @@ const Core = (() => {
     try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
   }
   $('btnTV').addEventListener('click', openTV);
+  $('btnTicker').addEventListener('click', () => {
+    const v = window.prompt('Text für den Live-Ticker auf dem Hallenbildschirm (leer lassen = keine Meldung):', state.ticker || '');
+    if (v === null) return;
+    state.ticker = v.trim().slice(0, 160); save();
+    if (tvOpen) renderTV();
+  });
   $('tv').addEventListener('click', e => {
     if (e.target.closest('#tvClose')) { closeTV(); return; }
     if (e.target.closest('#tvRot')) tvNext();
@@ -3241,7 +3337,7 @@ const Core = (() => {
     });
     h += '</div><div class="mfoot"><span id="st-' + ri + '-' + mi + '">' + statusHtml(m) + '</span>' +
       (m.locked ? '<button type="button" class="btn sec" data-act="edit" data-r="' + ri + '" data-m="' + mi + '">Ändern</button>'
-                : '<button type="button" class="btn" data-act="save" data-r="' + ri + '" data-m="' + mi + '">Speichern</button>') +
+                : '<button type="button" class="btn savebig" data-act="save" data-r="' + ri + '" data-m="' + mi + '">✓ Speichern &amp; Beenden</button>') +
       '</div></div>';
     return h;
   }
@@ -3338,7 +3434,45 @@ const Core = (() => {
     hideKeypad(); tagMatches();
     const nb = document.querySelector('#fbar [data-rf="' + b.dataset.rf + '"]'); if (nb) nb.focus();
   });
+  // V37: Ansicht auf der Rundenseite (Runden | Gruppen | KO-Baum)
+  const rSeg = () => { try { return localStorage.getItem('sd_rseg') || 'rounds'; } catch (e) { return 'rounds'; } };
+  function renderSeg() {
+    const bar = $('rseg'), view = $('rsegView');
+    const on = state.started && state.rounds.length && hasKO() && !isMT();
+    if (!on) { bar.classList.add('hidden'); view.classList.add('hidden'); document.body.classList.remove('rseg-alt'); return; }
+    let v = rSeg(); if (v === 'groups' && !isGroup()) v = 'rounds';
+    const b = (k, t) => '<button type="button" data-seg="' + k + '" class="' + (v === k ? 'on' : '') + '" aria-pressed="' + (v === k) + '">' + t + '</button>';
+    const h = (isGroup() ? b('groups', 'Gruppen') : '') + b('rounds', 'Runden') + b('ko', '🏆 KO-Baum');
+    if (bar.innerHTML !== h) bar.innerHTML = h;
+    bar.classList.remove('hidden');
+    document.body.classList.toggle('rseg-alt', v !== 'rounds');
+    if (v === 'rounds') { view.classList.add('hidden'); view.innerHTML = ''; return; }
+    let x = '';
+    if (v === 'ko') {
+      const c = champion(), fin = finishedNow(), fs = Core.finStw(state);
+      x = '<div class="card"><h2>🏆 KO-Turnierbaum' + (fs ? ' <small class="rsub">Finale Best of ' + (2 * fs - 1) + '</small>' : '') + '</h2>' +
+        (fin && c ? '<div class="champ">🏆 Turniersieger: ' + esc(nameOf(c)) + '</div>' : '') + '<div class="kobr">' + bracketHtml() + '</div></div>';
+      if (isGroup()) x += '<div class="card"><h2>Vorrunde &amp; Gruppen-Rückblick</h2>' + groupReviewHtml() + '<button type="button" class="btn sec rall" data-seg="rounds">Alle Runden &amp; Gruppenspiele anzeigen →</button></div>';
+    } else x = '<div class="card"><h2>Gruppen – ' + (state.rounds.length > 1 ? 'Endstand' : 'aktueller Stand') + '</h2>' + groupTablesHtml() + '</div>';
+    view.innerHTML = x; view.classList.remove('hidden');
+  }
+  function groupReviewHtml() {
+    const adv = state.settings.adv;
+    let h = '<div class="grev">';
+    for (let g = 0; g < state.settings.groups; g++) {
+      const t = Core.groupTable(state, g), done = Core.groupDone(state, g);
+      h += '<div class="grc" style="--gc:' + gc(g) + '"><h4>Gruppe ' + GL[g] + (done ? ' (Endstand)' : ' (läuft)') + '</h4><ol>' +
+        t.map(x => '<li class="' + (x.grank <= adv ? 'q' : '') + '"><b>' + x.grank + '.</b> ' + esc(x.name) + (x.grank <= adv && done ? ' <span class="ql">Qualifiziert</span>' : '') + '</li>').join('') + '</ol></div>';
+    }
+    return h + '</div>';
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-seg]'); if (!b || !b.closest('#view-rounds')) return;
+    try { localStorage.setItem('sd_rseg', b.dataset.seg); } catch (err) {}
+    renderSeg(); window.scrollTo(0, 0);
+  });
   function renderRounds(keep) {
+    renderSeg();
     const list = $('roundsList');
     const prevOpen = {};
     list.querySelectorAll('details.round').forEach(d => { prevOpen[d.dataset.round] = d.open; });
