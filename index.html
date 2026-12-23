@@ -926,6 +926,9 @@
   #tv table.tvr.big { font-size:1.3em; }
   #tv table.tvr.big td { padding:.28em .5em; }
   #tv table.tvr.big th { font-size:.65em; }
+  /* V47: Stift-Button neben den Sätzen */
+  .sets .btn.pen { align-self:center; margin:0 0 0 2px; padding:6px 10px !important; font-size:1rem !important; line-height:1; min-width:0; width:auto; flex:none; }
+  .mfoot.pfoot:has(> span:only-child:empty) { display:none; }
   /* V45 */
   .prev, .prev.a, .prev.b { color:var(--grey) !important; font-weight:600; }
   .mst { display:inline-block; font-size:.7rem; font-weight:700; border-radius:999px; padding:1px 8px; white-space:nowrap; background:#f3f4f6; color:var(--grey); }
@@ -3551,9 +3554,9 @@ const Core = (() => {
         '<span class="pname' + (ga ? ' win' : '') + '">' + esc(memNames(m.a, g.a)) + '</span><span>–</span>' +
         '<span class="pname' + (gb ? ' win' : '') + '">' + esc(memNames(m.b, g.b)) + '</span>' +
         '<span class="tg-r">' + (ev.sets.length ? ev.sa + ':' + ev.sb : '') + '</span>' + mPill(g) + '</div>' +
-        setsInputs(g, ri, mi, gi, false) +
-        '<div class="mfoot"><span id="st-' + gKey(ri, mi, gi) + '">' + statusHtml(m, g) + '</span>' +
-        (g.locked ? '<button type="button" class="btn sec small" data-act="edit" data-r="' + ri + '" data-m="' + mi + '" data-g="' + gi + '">Ändern</button>'
+        (g.locked ? setsInputs(g, ri, mi, gi, false).replace(/<\/div>\s*$/, '<button type="button" class="btn sec pen" data-act="edit" data-r="' + ri + '" data-m="' + mi + '" data-g="' + gi + '" title="Ergebnis ändern" aria-label="Ergebnis ändern">✏️</button>' + '</div>') : setsInputs(g, ri, mi, gi, false)) +
+        '<div class="mfoot' + (g.locked ? ' pfoot' : '') + '"><span id="st-' + gKey(ri, mi, gi) + '">' + statusHtml(m, g) + '</span>' +
+        (g.locked ? ''
                   : '<button type="button" class="btn small" data-act="save" data-r="' + ri + '" data-m="' + mi + '" data-g="' + gi + '">Speichern</button>') +
         '</div></div>';
     });
@@ -3587,8 +3590,8 @@ const Core = (() => {
         ' data-r="' + ri + '" data-m="' + mi + '" data-s="' + si + '" value="' + esc(v) + '"' + (dis ? ' disabled' : '') + '>' +
         '<div class="' + previewClass(v) + '" id="pv-' + ri + '-' + mi + '-' + si + '">' + previewHtml(v) + '</div></div>';
     });
-    h += '</div><div class="mfoot"><span id="st-' + ri + '-' + mi + '">' + statusHtml(m) + '</span>' +
-      (m.locked ? '<button type="button" class="btn sec" data-act="edit" data-r="' + ri + '" data-m="' + mi + '">Ändern</button>'
+    h += (m.locked ? '<button type="button" class="btn sec pen" data-act="edit" data-r="' + ri + '" data-m="' + mi + '" title="Ergebnis ändern" aria-label="Ergebnis ändern">✏️</button>' : '') + '</div><div class="mfoot' + (m.locked ? ' pfoot' : '') + '"><span id="st-' + ri + '-' + mi + '">' + statusHtml(m) + '</span>' +
+      (m.locked ? ''
                 : '<button type="button" class="btn savebig" data-act="save" data-r="' + ri + '" data-m="' + mi + '">✓ Speichern &amp; Beenden</button>') +
       '</div></div>';
     return h;
