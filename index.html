@@ -929,6 +929,7 @@
   /* V47: Stift-Button neben den Sätzen */
   .sets .btn.pen { align-self:center; margin:0 0 0 2px; padding:6px 10px !important; font-size:1rem !important; line-height:1; min-width:0; width:auto; flex:none; }
   .mfoot.pfoot:has(> span:only-child:empty) { display:none; }
+  svg.pad { width:1.1em; height:1.1em; vertical-align:-.18em; display:inline-block; }
   /* V45 */
   .prev, .prev.a, .prev.b { color:var(--grey) !important; font-weight:600; }
   .mst { display:inline-block; font-size:.7rem; font-weight:700; border-radius:999px; padding:1px 8px; white-space:nowrap; background:#f3f4f6; color:var(--grey); }
@@ -1799,7 +1800,7 @@ const Core = (() => {
     if (off && state.rounds.length > 1) {
       const G = state.settings.groups, adv = state.settings.adv;
       for (let g = 0; g < G; g++) groupTable(state, g).forEach(x => {
-        if (x.grank > adv) { st[x.id].place = size + (x.grank - adv - 1) * G + 1; st[x.id].out = 'Gruppe ' + GL[g] + ', Platz ' + x.grank; }
+        if (x.grank > adv) { st[x.id].place = size + (x.grank - adv - 1) * G + 1; st[x.id].out = 'Platz ' + x.grank + ' - Gruppe ' + GL[g]; }
       });
     }
     state.rounds.forEach((round, r) => round.forEach(m => {
@@ -2895,6 +2896,7 @@ const Core = (() => {
     const ev = Core.evalMatch(m.raw || [], stw(m)); return { a: ev.sa, b: ev.sb, has: ev.sets.length > 0 };
   }
   // Tischplatte: links Sätze Spieler A, rechts Sätze Spieler B
+  const PAD = '<svg class="pad" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="#1d6fd1"/><rect x="14.2" y="14.6" width="3.4" height="8" rx="1.4" transform="rotate(-45 15.9 18.6)" fill="#0b3f7a"/><circle cx="19.5" cy="5" r="2.6" fill="#fff" stroke="#9ab" stroke-width=".6"/></svg>';
   function plateHtml(a, b, cls) {
     const na = typeof a === 'number', nb = typeof b === 'number';
     return '<span class="tplate' + (cls ? ' ' + cls : '') + '" role="img" aria-label="' + (na && nb ? 'Sätze ' + a + ' zu ' + b : 'Tisch frei') + '">' +
@@ -2958,7 +2960,7 @@ const Core = (() => {
     const admin = !document.body.classList.contains('viewer-mode');
     if (!state.started || !state.rounds.length) {
       const n = (state.players || []).length || (state.draft || []).filter(x => x && x.name).length;
-      el.innerHTML = '<div class="card dempty"><h3>\uD83C\uDFD3 Noch kein Turnier gestartet</h3>' +
+      el.innerHTML = '<div class="card dempty"><h3>' + PAD + ' Noch kein Turnier gestartet</h3>' +
         '<p>' + (admin ? 'Turnier einrichten, Teilnehmer eintragen und starten.' : 'Sobald die Spielleitung startet, siehst du hier Tische, Ergebnisse und Stand.') + '</p>' +
         (n ? '<p><b>' + n + '</b> Teilnehmer gemeldet</p>' : '') +
         (admin ? '<button type="button" class="btn" data-dgo="setup-all">⚙️ Turnier einrichten</button>' : '<button type="button" class="btn sec" data-dgo="setup">Teilnehmer ansehen</button>') + '</div>';
@@ -2976,7 +2978,7 @@ const Core = (() => {
       (d.tables.length ? '<div class="kpi"><small>Tische belegt</small><b>' + live + ' <span>/ ' + d.tables.length + '</span></b></div>' : '') +
       '<div class="kpi"><small>' + (isMT() ? 'Mannschaften' : isTeam() ? 'Teams' : 'Teilnehmer') + '</small><b>' + state.players.length + '</b></div></div>';
     if (!fin && !isMT() && (d.tables.length || d.wait.length)) {
-      h += '<div class="dsec"><div class="dhd"><h3>\uD83C\uDFD3 Aktuelle Tischbelegung</h3><button type="button" class="lnk" data-dgo="rounds">Alle Spiele →</button></div><div class="dtabs">';
+      h += '<div class="dsec"><div class="dhd"><h3>' + PAD + ' Aktuelle Tischbelegung</h3><button type="button" class="lnk" data-dgo="rounds">Alle Spiele →</button></div><div class="dtabs">';
       d.tables.forEach(t => {
         const x = d.busy[t];
         if (!x) return;
@@ -3079,7 +3081,7 @@ const Core = (() => {
     if (!d.tables.length && !d.wait.length) { el.classList.add('hidden'); el.innerHTML = ''; nb.classList.add('hidden'); return; }
     const admin = !document.body.classList.contains('viewer-mode');
     const hMe = (() => { if (meOff()) return null; const me = meGet(); return me ? me.id : null; })(), nLive = d.tables.filter(t => d.busy[t]).length;
-    let h = '<div class="hall-hd"><h3>🏓 Aktuelle Tischbelegung</h3><small class="hall-inf">' + esc(roundName(d.ri)) + ' · ' + nLive + ' von ' + d.tables.length + ' Tischen belegt</small><div class="hall-lg"><span><i style="background:var(--blue)"></i>aufgerufen</span><span><i style="background:#e0a100"></i>läuft</span></div></div><div class="hall-t2">';
+    let h = '<div class="hall-hd"><h3>' + PAD + ' Aktuelle Tischbelegung</h3><small class="hall-inf">' + esc(roundName(d.ri)) + ' · ' + nLive + ' von ' + d.tables.length + ' Tischen belegt</small><div class="hall-lg"><span><i style="background:var(--blue)"></i>aufgerufen</span><span><i style="background:#e0a100"></i>läuft</span></div></div><div class="hall-t2">';
     d.tables.forEach(t => {
       const x = d.busy[t];
       if (!x) return;
@@ -3145,7 +3147,7 @@ const Core = (() => {
     const now = open.find(x => x.m.table != null);
     if (now) {
       const sc = liveScore(now.m);
-      return { key: ri + ':' + now.mi + ':' + now.m.table, now: true, cls: 'now', html: '<b>🏓 Jetzt Tisch ' + now.m.table + ':</b> ' + esc(nameOf(now.m.a)) + ' – ' + esc(nameOf(now.m.b)) + (sc ? ' · <b>' + sc + '</b> akt. Ergebnis' : '') + '<small>' + esc(roundName(ri)) + '</small>' };
+      return { key: ri + ':' + now.mi + ':' + now.m.table, now: true, cls: 'now', html: '<b>' + PAD + ' Jetzt Tisch ' + now.m.table + ':</b> ' + esc(nameOf(now.m.a)) + ' – ' + esc(nameOf(now.m.b)) + (sc ? ' · <b>' + sc + '</b> akt. Ergebnis' : '') + '<small>' + esc(roundName(ri)) + '</small>' };
     }
     if (open.length) {
       const all = round.filter(m => m.b !== null && !m.played && m.table == null);
@@ -3223,7 +3225,7 @@ const Core = (() => {
   });
   /* Hallenbildschirm: links live an den Tischen, rechts oben wechselnd alle Runden/Ergebnisse, rechts unten der aktuelle Stand */
   let tvOpen = false, tvPage = 0, tvTimer = null, tvClock = null, tvT0 = 0, tvShown = -1, tvPer = 12, tvTick = 0;
-  const TV_LIVE_MAX = 18, TV_FIX_MAX = 10;
+  const TV_LIVE_MAX = 18, TV_FIX_MAX = 6;
   const TV_SEC = 12;
   const tvTime = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0'); };
   function tvName(id, cls) {
@@ -3282,10 +3284,10 @@ const Core = (() => {
       }
       const np = Math.max(1, Math.ceil(kr.length / TV_FIX_MAX)), pi = tvTick % np, krp = kr.slice(pi * TV_FIX_MAX, (pi + 1) * TV_FIX_MAX);
       return { t: 'KO-Phase – aktueller Stand' + (np > 1 ? ' · Plätze ' + (pi * TV_FIX_MAX + 1) + '–' + (pi * TV_FIX_MAX + krp.length) : ''), dots: np > 1 ? [pi, np] : null, h: '<table class="tvr big"><thead><tr><th class="c">Pl.</th><th>Name</th><th>Status</th><th class="c">Siege</th><th class="c">Sätze</th></tr></thead><tbody>' +
-        krp.map(x => '<tr' + (x.out === 'im Turnier' ? ' class="in"' : '') + '><td class="c">' + (x.rank ? x.rank + '.' : '–') + '</td><td>' + esc(x.name) + '</td><td>' + (x.out === 'im Turnier' ? '<span class="tvin">● im Turnier</span>' : esc(String(x.out || '').replace(/^Gruppe /, 'Vorrunde Gr. '))) + '</td><td class="c">' + x.wins + '</td><td class="c">' + x.setsW + ':' + x.setsL + '</td></tr>').join('') + '</tbody></table>' };
+        krp.map(x => '<tr' + (x.out === 'im Turnier' ? ' class="in"' : '') + '><td class="c">' + (x.rank ? x.rank + '.' : '–') + '</td><td>' + esc(x.name) + '</td><td>' + (x.out === 'im Turnier' ? '<span class="tvin">● im Turnier</span>' : esc(String(x.out || ''))) + '</td><td class="c">' + x.wins + '</td><td class="c">' + x.setsW + ':' + x.setsL + '</td></tr>').join('') + '</tbody></table>' };
     }
-    const rk = Core.ranking(state).slice(0, 10), mt = isMT(), fin = finishedNow();
-    return { t: fin ? '🏆 Endstand' : 'Rangliste – aktueller Stand', h: '<table class="tvr"><thead><tr><th class="c">Pl.</th><th>Name</th><th class="c">' + (mt ? 'Punkte' : 'Siege') + '</th><th class="c">' + (isTeam() ? 'Spiele' : 'Sätze') + '</th><th class="c">Diff</th></tr></thead><tbody>' +
+    const rkAll = Core.ranking(state), rnp = Math.max(1, Math.ceil(rkAll.length / TV_FIX_MAX)), rpi = tvTick % rnp, rk = rkAll.slice(rpi * TV_FIX_MAX, (rpi + 1) * TV_FIX_MAX), mt = isMT(), fin = finishedNow();
+    return { t: (fin ? '🏆 Endstand' : 'Rangliste – aktueller Stand') + (rnp > 1 ? ' · Plätze ' + (rpi * TV_FIX_MAX + 1) + '–' + (rpi * TV_FIX_MAX + rk.length) : ''), dots: rnp > 1 ? [rpi, rnp] : null, h: '<table class="tvr big"><thead><tr><th class="c">Pl.</th><th>Name</th><th class="c">' + (mt ? 'Punkte' : 'Siege') + '</th><th class="c">' + (isTeam() ? 'Spiele' : 'Sätze') + '</th><th class="c">Diff</th></tr></thead><tbody>' +
       rk.map(x => { const df = isTeam() ? x.gameDiff : x.setDiff; return '<tr class="' + (x.rank === 1 && fin ? 'r1' : '') + '"><td class="c"><span class="rk' + (x.rank <= 3 ? ' g' + x.rank : '') + '">' + x.rank + '</span></td><td>' + esc(x.name) + '</td><td class="c">' + (mt ? x.points + ':' + x.pointsL : x.wins) + '</td><td class="c">' + (isTeam() ? x.gamesW + ':' + x.gamesL : x.setsW + ':' + x.setsL) + '</td><td class="c ' + (df > 0 ? 'dp' : df < 0 ? 'dn' : '') + '">' + (df > 0 ? '+' : '') + (df || 0) + '</td></tr>'; }).join('') + '</tbody></table>' };
   }
   // V38: QR-Code aus cloud.js übernehmen (falls vorhanden), Live-Ticker
