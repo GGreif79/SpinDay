@@ -907,6 +907,25 @@
   #tv table.mtt td.sres { font-size:1.15em !important; } #tv table.mtt td.c-s { font-size:.85em !important; color:#8fa6c4; }
   #tv table.mtt td.c-st::before { content:none !important; }
   #tv .mtb .tn { font-size:1.5em !important; } #tv .mtb .sc { font-size:3.5em !important; }
+
+  /* V46: Hallenbildschirm */
+  #tv .tvh .tn { font-size:1.75em !important; font-weight:800 !important; }
+  #tv .tvh .tc { font-size:1.75em; }
+  #tv .tvlive .pt .dots, #tv .tvfix .pt .dots { margin-left:auto; }
+  #tv .tvg.cmp { height:100%; gap:.45em; }
+  #tv .tvt.c { padding:.3em .6em .35em; display:flex; flex-direction:column; justify-content:center; min-height:0; overflow:hidden; }
+  #tv .tvt.c .th { margin-bottom:.2em; font-size:.75em; white-space:nowrap; overflow:hidden; }
+  #tv .tvt.c .th .grp, #tv .tvt.c .th span:not(.s) { flex:none; }
+  #tv .tvt.c .cl { display:flex; align-items:center; gap:.5em; font-weight:700; font-size:1.02em; line-height:1.3; }
+  #tv .tvt.c .cn { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #tv .tvt.c .cl b { flex:none; min-width:1.4em; text-align:center; font-size:1.15em; font-weight:800; color:#cbd5e1; }
+  #tv .tvt.c .cl b.ld { color:#ffd54a; }
+  #tv .tvmsg { flex:none; border-color:#a3842a; background:rgba(255,213,74,.1); }
+  #tv .tvmsg .pt { color:#ffd54a; margin-bottom:.35em; }
+  #tv .tvmsg .mtx { font-size:1.2em; font-weight:700; color:#fff; line-height:1.3; overflow-wrap:anywhere; }
+  #tv table.tvr.big { font-size:1.3em; }
+  #tv table.tvr.big td { padding:.28em .5em; }
+  #tv table.tvr.big th { font-size:.65em; }
   /* V45 */
   .prev, .prev.a, .prev.b { color:var(--grey) !important; font-weight:600; }
   .mst { display:inline-block; font-size:.7rem; font-weight:700; border-radius:999px; padding:1px 8px; white-space:nowrap; background:#f3f4f6; color:var(--grey); }
@@ -3200,7 +3219,8 @@ const Core = (() => {
     Notification.requestPermission().then(() => renderMe());
   });
   /* Hallenbildschirm: links live an den Tischen, rechts oben wechselnd alle Runden/Ergebnisse, rechts unten der aktuelle Stand */
-  let tvOpen = false, tvPage = 0, tvTimer = null, tvClock = null, tvT0 = 0, tvShown = -1, tvPer = 12;
+  let tvOpen = false, tvPage = 0, tvTimer = null, tvClock = null, tvT0 = 0, tvShown = -1, tvPer = 12, tvTick = 0;
+  const TV_LIVE_MAX = 18, TV_FIX_MAX = 10;
   const TV_SEC = 12;
   const tvTime = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0'); };
   function tvName(id, cls) {
@@ -3208,14 +3228,18 @@ const Core = (() => {
     if (p && p.members && !isMT()) return '<div class="nm ' + cls + '">' + p.members.map(x => esc(x.name)).join('<br>') + '</div>';
     return '<div class="nm ' + cls + '">' + esc(nameOf(id)) + (tt && p && p.ttr != null ? '<small>TTR ' + p.ttr + '</small>' : '') + '</div>';
   }
-  function tvLive(d) {
-    return d.tables.map(t => {
-      const x = d.busy[t];
-      if (!x) return '<div class="tvt free"><div class="th"><b>Tisch ' + t + '</b><span class="s">frei</span></div><div class="row"><div class="nm l"></div>' + plateHtml('', '', 'off') + '<div class="nm"></div></div></div>';
-      const m = x.m, st = tStatus(m), sc = liveSA(m);
-      const lbl = m.p3 ? 'Spiel um Platz 3' : (hasKO() && !(isGroup() && d.ri === 0) ? roundName(d.ri) : '');
-      const stt = st.cls === 'late' ? '⚠ Ergebnis fehlt?' : (st.cls === 'run' ? '▶ läuft' : '📢 aufgerufen');
-      return '<div class="tvt ' + st.cls + '"><div class="th"><b>Tisch ' + t + '</b>' + grpTag(m) + (lbl ? '<span>' + esc(lbl) + '</span>' : '') +
+  // V46: nur belegte Tische; ab 7 Tischen kompakte Kacheln (bis 18 je Seite)
+  function tvLive(list, compact) {
+    return list.map(t => {
+      const m = t.m, st = tStatus(m), sc = liveSA(m);
+      const lbl = m.p3 ? 'Spiel um Platz 3' : (hasKO() && !(isGroup() && t.ri === 0) ? roundName(t.ri) : '');
+      const stt = st.cls === 'late' ? '⚠ Ergebnis fehlt?' : (st.cls === 'run' ? '▶ läuft' : '\uD83D\uDCE2 aufgerufen');
+      if (compact) {
+        const ln = (id, v, o) => '<div class="cl"><span class="cn">' + esc(nameOf(id)) + '</span><b class="' + (typeof v === 'number' && typeof o === 'number' && v > o ? 'ld' : '') + '">' + (typeof v === 'number' ? v : '') + '</b></div>';
+        return '<div class="tvt c ' + st.cls + '"><div class="th"><b>Tisch ' + t.t + '</b>' + grpTag(m) + '<span class="s">' + stt + '</span></div>' +
+          ln(m.a, sc.a, sc.b) + ln(m.b, sc.b, sc.a) + '</div>';
+      }
+      return '<div class="tvt ' + st.cls + '"><div class="th"><b>Tisch ' + t.t + '</b>' + grpTag(m) + (lbl ? '<span>' + esc(lbl) + '</span>' : '') +
         '<span class="s">' + stt + (st.min != null ? ' · ' + st.min + ' Min.' : '') + '</span></div>' +
         '<div class="row">' + tvName(m.a, 'l') + plateHtml(sc.a, sc.b) + tvName(m.b, '') + '</div></div>';
     }).join('');
@@ -3253,8 +3277,9 @@ const Core = (() => {
         const nm = r => kr.filter(x => x.rank === r).map(x => esc(x.name)).join('<br>') || '–';
         return { t: 'Siegerehrung', h: '<div class="tvpod"><div class="p p2"><span class="md">🥈</span><b>' + nm(2) + '</b><div class="st">2</div></div><div class="p p1"><span class="cup">🏆</span><b>' + nm(1) + '</b><div class="st">1</div></div><div class="p p3"><span class="md">🥉</span><b>' + nm(3) + '</b><div class="st">3</div></div></div>' };
       }
-      return { t: 'KO-Phase – aktueller Stand', h: '<table class="tvr"><thead><tr><th class="c">Pl.</th><th>Name</th><th>Status</th><th class="c">Siege</th><th class="c">Sätze</th></tr></thead><tbody>' +
-        kr.map(x => '<tr' + (x.out === 'im Turnier' ? ' class="in"' : '') + '><td class="c">' + (x.rank ? x.rank + '.' : '–') + '</td><td>' + esc(x.name) + '</td><td>' + (x.out === 'im Turnier' ? '<span class="tvin">● im Turnier</span>' : esc(String(x.out || '').replace(/^Gruppe /, 'Vorrunde Gr. '))) + '</td><td class="c">' + x.wins + '</td><td class="c">' + x.setsW + ':' + x.setsL + '</td></tr>').join('') + '</tbody></table>' };
+      const np = Math.max(1, Math.ceil(kr.length / TV_FIX_MAX)), pi = tvTick % np, krp = kr.slice(pi * TV_FIX_MAX, (pi + 1) * TV_FIX_MAX);
+      return { t: 'KO-Phase – aktueller Stand' + (np > 1 ? ' · Plätze ' + (pi * TV_FIX_MAX + 1) + '–' + (pi * TV_FIX_MAX + krp.length) : ''), dots: np > 1 ? [pi, np] : null, h: '<table class="tvr big"><thead><tr><th class="c">Pl.</th><th>Name</th><th>Status</th><th class="c">Siege</th><th class="c">Sätze</th></tr></thead><tbody>' +
+        krp.map(x => '<tr' + (x.out === 'im Turnier' ? ' class="in"' : '') + '><td class="c">' + (x.rank ? x.rank + '.' : '–') + '</td><td>' + esc(x.name) + '</td><td>' + (x.out === 'im Turnier' ? '<span class="tvin">● im Turnier</span>' : esc(String(x.out || '').replace(/^Gruppe /, 'Vorrunde Gr. '))) + '</td><td class="c">' + x.wins + '</td><td class="c">' + x.setsW + ':' + x.setsL + '</td></tr>').join('') + '</tbody></table>' };
     }
     const rk = Core.ranking(state).slice(0, 10), mt = isMT(), fin = finishedNow();
     return { t: fin ? '🏆 Endstand' : 'Rangliste – aktueller Stand', h: '<table class="tvr"><thead><tr><th class="c">Pl.</th><th>Name</th><th class="c">' + (mt ? 'Punkte' : 'Siege') + '</th><th class="c">' + (isTeam() ? 'Spiele' : 'Sätze') + '</th><th class="c">Diff</th></tr></thead><tbody>' +
@@ -3271,10 +3296,10 @@ const Core = (() => {
     if (tvQrTry === 1) { try { b.click(); const mo = $('sd-qr-modal'); if (mo) mo.style.display = 'none'; } catch (e) {} }
     setTimeout(() => { if (tvOpen) tvQrLoad(); }, 800);
   }
-  function tvTickerHtml() {
+  function tvTickerHtml(withMsg) {
     if (!state.started || !state.rounds.length) return '';
     const it = [];
-    if (state.ticker && String(state.ticker).trim()) it.push('<span class="ti tim">📣 SPIELLEITUNG: ' + esc(String(state.ticker).trim()) + '</span>');
+    if (withMsg && state.ticker && String(state.ticker).trim()) it.push('<span class="ti tim">📣 SPIELLEITUNG: ' + esc(String(state.ticker).trim()) + '</span>');
     const res = [];
     for (let ri = state.rounds.length - 1; ri >= 0 && res.length < 8; ri--) {
       const rd = state.rounds[ri].filter(m => m.b !== null && m.result && m.locked && !m.sub);
@@ -3309,22 +3334,28 @@ const Core = (() => {
     const head = '<div class="tvh">' + logo + '<span class="tsl">Let´s SPIN with PASSION</span><span class="tn">' + esc(state.name || '') + '</span>' + livePill +
       '<span class="tc" id="tvClk">' + tvTime() + '</span>' + qr + '<button type="button" class="tvx" id="tvClose" aria-label="Hallenbildschirm schließen">✕</button></div>';
     if (!state.started) { $('tv').innerHTML = head + '<div class="tvone"><div class="tve">Noch kein Turnier gestartet.</div></div>'; return; }
-    if (mtSingle()) { $('tv').innerHTML = head + '<div class="tvone"><div class="tvfitall">' + mtBoardHtml(false) + '</div></div>' + tvTickerHtml(); tvFitScreen(); return; }
+    if (mtSingle()) { $('tv').innerHTML = head + '<div class="tvone"><div class="tvfitall">' + mtBoardHtml(false) + '</div></div>' + tvTickerHtml(true); tvFitScreen(); return; }
     const d = hallData(), R = tvRotPages();
     if (tvPage >= R.length) tvPage = 0;
     const pg = R[tvPage], fx = tvFix(), el = Math.max(0, (Date.now() - tvT0) / 1000), anim = tvShown !== tvPage;
     tvShown = tvPage;
-    const tiles = tvLive(d);
-    let h = head + '<div class="tvm"><div class="tvl"><div class="tvp tvlive"><div class="pt"><span class="live"></span>Jetzt an den Tischen</div>' +
-      (tiles ? '<div class="fit"><div class="tvg' + (d.tables.length > 6 ? ' many' : '') + '">' + tiles + '</div></div>' : '<div class="tve">Gerade läuft kein Spiel.</div>') + '</div>';
+    const busy = d.tables.filter(t => d.busy[t]).map(t => ({ t, m: d.busy[t].m, ri: d.ri }));
+    const lp = Math.max(1, Math.ceil(busy.length / TV_LIVE_MAX)), li = tvTick % lp, part = busy.slice(li * TV_LIVE_MAX, (li + 1) * TV_LIVE_MAX);
+    const compact = busy.length > 6, cols = !compact ? 0 : (part.length <= 8 ? 2 : 3), rows = cols ? Math.ceil(part.length / cols) : 0;
+    const tiles = tvLive(part, compact);
+    const lDots = lp > 1 ? '<span class="dots">' + Array.from({ length: lp }, (x, i) => '<i class="' + (i === li ? 'on' : '') + '"></i>').join('') + '</span>' : '';
+    let h = head + '<div class="tvm"><div class="tvl"><div class="tvp tvlive"><div class="pt"><span class="live"></span>Jetzt an den Tischen' + (lp > 1 ? ' (' + (li + 1) + '/' + lp + ')' : '') + lDots + '</div>' +
+      (tiles ? '<div class="fit"><div class="tvg' + (compact ? ' cmp' : '') + '"' + (compact ? ' style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr));grid-template-rows:repeat(' + rows + ',minmax(0,1fr))"' : '') + '>' + tiles + '</div></div>' : '<div class="tve">Gerade läuft kein Spiel.</div>') + '</div>';
     if (d.wait.length) h += '<div class="tvp tvq"><div class="pt">⏳ Als Nächstes (' + d.wait.length + ')</div><div class="chips">' +
       d.wait.slice(0, 6).map((x, i) => '<span class="chip"><b>' + (i + 1) + '.</b> ' + grpTag(x.m) + vsTxt(x.m) + '</span>').join('') +
       (d.wait.length > 6 ? '<span class="chip">+ ' + (d.wait.length - 6) + ' weitere</span>' : '') + '</div></div>';
+    const msg = state.ticker && String(state.ticker).trim();
+    if (msg) h += '<div class="tvp tvmsg"><div class="pt">\uD83D\uDCE3 Meldung der Spielleitung</div><div class="mtx">' + esc(String(state.ticker).trim()) + '</div></div>';
     h += '</div><div class="tvr2"><div class="tvp tvrot" id="tvRot" tabindex="0" title="Antippen = nächste Seite"><div class="rh"><div class="pt">' + (pg.c ? '<i class="gd" style="background:' + pg.c + '"></i>' : '') + esc(pg.t) + '</div>' +
       '<div class="dots">' + R.map((x, i) => '<i class="' + (i === tvPage ? 'on' : '') + '"></i>').join('') + '</div></div>' +
       '<div class="bar"><i style="animation-duration:' + TV_SEC + 's;animation-delay:-' + Math.min(el, TV_SEC).toFixed(1) + 's"></i></div>' +
       '<div class="slide' + (anim ? ' anim' : '') + '">' + pg.h + '</div></div>' +
-      '<div class="tvp tvfix"><div class="pt">📊 ' + esc(fx.t) + '</div><div class="fit">' + fx.h + '</div></div></div></div>' + tvTickerHtml();
+      '<div class="tvp tvfix"><div class="pt">📊 ' + esc(fx.t) + (fx.dots ? '<span class="dots">' + Array.from({ length: fx.dots[1] }, (x, i) => '<i class="' + (i === fx.dots[0] ? 'on' : '') + '"></i>').join('') + '</span>' : '') + '</div><div class="fit">' + fx.h + '</div></div></div></div>' + tvTickerHtml(false);
     $('tv').innerHTML = h;
     tvFitAll(pg);
     tvFitScreen();
@@ -3359,10 +3390,10 @@ const Core = (() => {
     if (!ok && pg && /class="rrl"/.test(pg.h) && tvPer > 4) { tvPer = Math.max(4, tvPer - 2); tvShown = -2; renderTV(); }
   }
   window.addEventListener('resize', () => { if (tvOpen) { tvPer = 12; renderTV(); } });
-  function tvRestart() { clearInterval(tvTimer); tvT0 = Date.now(); tvTimer = setInterval(() => { tvPage++; tvT0 = Date.now(); renderTV(); }, TV_SEC * 1000); }
-  function tvNext() { tvPage++; tvRestart(); renderTV(); }
+  function tvRestart() { clearInterval(tvTimer); tvT0 = Date.now(); tvTimer = setInterval(() => { tvPage++; tvTick++; tvT0 = Date.now(); renderTV(); }, TV_SEC * 1000); }
+  function tvNext() { tvPage++; tvTick++; tvRestart(); renderTV(); }
   function openTV() {
-    tvOpen = true; tvPage = 0; tvShown = -1; tvPer = 12; $('tv').classList.add('show'); tvRestart(); renderTV();
+    tvOpen = true; tvPage = 0; tvTick = 0; tvShown = -1; tvPer = 12; $('tv').classList.add('show'); tvRestart(); renderTV();
     clearInterval(tvClock); tvClock = setInterval(() => { const c = $('tvClk'); if (c) c.textContent = tvTime(); }, 1000);
     const el = document.documentElement; try { if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); } catch (e) {}
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
@@ -3374,7 +3405,7 @@ const Core = (() => {
   }
   $('btnTV').addEventListener('click', openTV);
   $('btnTicker').addEventListener('click', () => {
-    const v = window.prompt('Text für den Live-Ticker auf dem Hallenbildschirm (leer lassen = keine Meldung):', state.ticker || '');
+    const v = window.prompt('Meldung der Spielleitung für den Hallenbildschirm (leer lassen = keine Meldung):', state.ticker || '');
     if (v === null) return;
     state.ticker = v.trim().slice(0, 160); save();
     if (tvOpen) renderTV();
