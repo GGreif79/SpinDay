@@ -1283,8 +1283,8 @@
   <section id="view-table">
     <div class="card">
       <h2 id="tableTitle">Rangliste</h2>
-      <div id="bracket"></div>
       <div id="rankPod" class="rpod"></div>
+      <div id="bracket"></div>
       <div id="rankTools" class="rtools hidden" role="group" aria-label="Tabellenansicht">
         <button type="button" data-cols="cmp">Kompakt</button><button type="button" data-cols="all">Alle Spalten</button>
       </div>
@@ -2997,11 +2997,11 @@ const Core = (() => {
     }
     let t, body;
     if (isGroup() && state.rounds.length === 1) { t = 'Gruppen – aktueller Stand'; body = groupTablesHtml(); }
-    else if (hasKO()) { const c = champion(); t = fin ? '\uD83C\uDFC6 Endstand' : 'Turnierbaum'; body = (fin && c ? '<div class="champ">\uD83C\uDFC6 Turniersieger: ' + esc(nameOf(c)) + '</div>' : '') + bracketHtml(); }
+    else if (hasKO()) { const c = champion(); t = fin ? '\uD83C\uDFC6 Endstand' : 'Turnierbaum'; body = (fin ? koPodHtml() : '') + bracketHtml(); }
     else {
       const nR = state.rounds.filter(roundComplete).length, RT = rankTableHtml(nR, fin);
       t = fin ? '\uD83C\uDFC6 Endstand' : 'Rangliste';
-      body = '<div class="tablewrap"><table class="rank rtab cmp">' + RT.h + '</table></div>';
+      body = (fin && !mtSingle() && RT.rk.length >= 3 ? '<div class="rpod">' + rankPodHtml(RT.rk, true, RT.mt, RT.tm, RT.meId) + '</div>' : '') + '<div class="tablewrap"><table class="rank rtab cmp">' + RT.h + '</table></div>';
     }
     h += '<div class="dsec"><div class="dhd"><h3>\uD83D\uDCCA ' + esc(t) + '</h3><button type="button" class="lnk" data-dgo="table">Details →</button></div><div class="dbox">' + body + '</div></div>';
     el.innerHTML = h;
@@ -4107,12 +4107,23 @@ const Core = (() => {
     }
     return h + '</div>';
   }
+  // V49: Siegertreppchen auch für K.-o. und Gruppen + K.-o. (nach Turnierende)
+  function koPodHtml() {
+    if (!finishedNow() || mtSingle()) return '';
+    const kr = Core.koRanking(state), md = ['\uD83E\uDD47', '\uD83E\uDD48', '\uD83E\uDD49'], tm = isTeam();
+    const meId = (typeof meGet === 'function' && meGet()) ? meGet().id : null;
+    const card = r => { const xs = kr.filter(x => x.rank === r); if (!xs.length) return '<div></div>';
+      const lb = r === 1 ? 'Turniersieger' : 'Platz ' + r;
+      const vl = xs.length === 1 ? xs[0].wins + (xs[0].wins === 1 ? ' Sieg' : ' Siege') + ' · ' + (tm ? 'Spiele ' + xs[0].gamesW + ':' + xs[0].gamesL : 'Sätze ' + xs[0].setsW + ':' + xs[0].setsL) : '';
+      return '<div class="rpc p' + r + (xs.some(x => meId != null && x.id === meId) ? ' rme' : '') + '"><span class="md" aria-hidden="true">' + md[r - 1] + '</span>' + xs.map(x => '<span class="nm">' + esc(x.name) + '</span>').join('') + '<span class="lb">' + lb + '</span>' + (vl ? '<span class="vl">' + vl + '</span>' : '') + '</div>'; };
+    return '<div class="rpod">' + card(2) + card(1) + card(3) + '</div>';
+  }
   function renderKO() {
     const n = state.rounds.length, R = state.settings.rounds;
     const finished = n === R && roundComplete(state.rounds[n - 1]);
     const c = champion();
     $('tableTitle').textContent = (finished ? '\uD83C\uDFC6 Endstand' : 'Turnierbaum – ' + roundName(n - 1) + ' läuft') + (state.name ? ' – ' + state.name : '');
-    $('bracket').innerHTML = (finished && c ? '<div class="champ">\uD83C\uDFC6 Turniersieger: ' + esc(nameOf(c)) + '</div>' : '') + bracketHtml();
+    $('bracket').innerHTML = bracketHtml(); $('rankPod').innerHTML = finished ? koPodHtml().replace(/^<div class="rpod">|<\/div>$/g, '') : '';
     renderKOTable();
     $('legend').textContent = 'KO-System: Wer in derselben Runde ausscheidet, teilt sich den Platz.' + (state.settings.third ? '' : ' Ohne Spiel um Platz 3 gibt es zwei 3. Plätze.');
   }
@@ -4151,8 +4162,8 @@ const Core = (() => {
     const finished = n === R && roundComplete(state.rounds[n - 1]);
     const c = champion();
     $('tableTitle').textContent = (finished ? '\uD83C\uDFC6 Endstand' : (n === 1 ? 'Gruppenphase läuft' : 'KO-Phase – ' + roundName(n - 1) + ' läuft')) + (state.name ? ' – ' + state.name : '');
-    $('bracket').innerHTML = (finished && c ? '<div class="champ">\uD83C\uDFC6 Turniersieger: ' + esc(nameOf(c)) + '</div>' : '') +
-      '<div class="vko"><h3 style="color:var(--blue);margin:4px 0 8px">K.-o.-Runde</h3>' + bracketHtml() + '</div>' +
+    $('rankPod').innerHTML = finished ? koPodHtml().replace(/^<div class="rpod">|<\/div>$/g, '') : '';
+    $('bracket').innerHTML = '<div class="vko"><h3 style="color:var(--blue);margin:4px 0 8px">K.-o.-Runde</h3>' + bracketHtml() + '</div>' +
       '<h3 style="color:var(--blue);margin:10px 0 8px">Gruppenphase</h3>' + groupTablesHtml();
     $('rankTable').innerHTML = '';
     if (n === 1) {
