@@ -907,6 +907,67 @@
   #tv table.mtt td.sres { font-size:1.15em !important; } #tv table.mtt td.c-s { font-size:.85em !important; color:#8fa6c4; }
   #tv table.mtt td.c-st::before { content:none !important; }
   #tv .mtb .tn { font-size:1.5em !important; } #tv .mtb .sc { font-size:3.5em !important; }
+  /* V45 */
+  .prev, .prev.a, .prev.b { color:var(--grey) !important; font-weight:600; }
+  .mst { display:inline-block; font-size:.7rem; font-weight:700; border-radius:999px; padding:1px 8px; white-space:nowrap; background:#f3f4f6; color:var(--grey); }
+  .mst.run { background:#fdf3d4; color:#7a5200; } .mst.done { background:#e7f5ea; color:var(--green); }
+  .mhead .mst { margin-left:2px; }
+  .match .mhead .mres, .tg-h .tg-r { order:10; }
+  html.dark .mst { background:#1f2a3c; } html.dark .mst.run { background:#4a3a0c; color:#fde68a; } html.dark .mst.done { background:#14391f; color:#86efac; }
+  .tfree { margin:8px 2px 0; font-size:.8rem; color:var(--grey); font-weight:600; }
+  .match.flash { animation:mflash4 4s ease 1 !important; }
+  @keyframes mflash4 { 0%,85% { box-shadow:0 0 0 4px #fbbf24; background:#fffbea; } 100% { box-shadow:none; } }
+  html.dark .match.flash { animation-name:mflash4d !important; } @keyframes mflash4d { 0%,85% { box-shadow:0 0 0 4px #fbbf24; background:#2c260c; } 100% { box-shadow:none; } }
+  /* KO-Baum: Namenskästen + Satzanzahl + Linien */
+  .bm { border:none !important; background:none !important; overflow:visible !important; position:relative; margin-right:22px; font-size:.92rem; }
+  .bm .bpair { position:relative; display:flex; flex-direction:column; gap:4px; }
+  .bm .bpair::after { content:""; position:absolute; right:-12px; top:25%; bottom:25%; width:10px; border:2.5px solid #9db6d6; border-left:none; border-radius:0 7px 7px 0; }
+  .bm .bpair::before { content:""; position:absolute; right:-22px; top:50%; width:10px; border-top:2.5px solid #9db6d6; }
+  .fincol .bm .bpair::before, .vko .bm .bpair::before, .fincol .bm .bpair::after { display:none; }
+  .kobr .bm, #view-table .bm { max-width:340px; }
+  .bm .bp { display:flex !important; align-items:stretch; gap:5px; padding:0 !important; background:none !important; border:none !important; color:inherit; font-weight:400; }
+  .bm .bn { flex:1; min-width:0; border:1.5px solid var(--border); border-radius:10px; padding:5px 10px; background:#fff; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bm .bs { flex:none; width:2em; display:flex; align-items:center; justify-content:center; border-radius:8px; background:#eef2f7; font-weight:800; color:#111827; }
+  .bm .bp.w .bn { border-color:var(--green); background:#f1f8f3; color:var(--green); font-weight:800; } .bm .bp.w .bs { background:var(--green); color:#fff; }
+  .bm .bp.l .bn { color:var(--grey); }
+  .bm .bp.tbd .bn { color:#9ca3af; font-style:italic; border-style:dashed; }
+  .bm .bt { display:inline-block; margin-top:4px; font-size:.72rem; font-weight:700; color:var(--blue); background:var(--blue-l); border-radius:999px; padding:1px 9px; }
+  .bm.bye { opacity:.75; }
+  .kobr .bcol .bwrap > .bm::before, .kobr .bcol .bwrap > .bm::after { display:none !important; }
+  .bcol h4 { font-size:.9rem; font-weight:800; }
+  .bwrap { gap:12px; }
+  html.dark .bm .bn { background:#111c2e; border-color:#2d4060; } html.dark .bm .bs { background:#1f2a3c; color:#e5ecf5; }
+  html.dark .bm .bp.w .bn { background:#12301f; border-color:#1f7a45; color:#86efac; } html.dark .bm .bp.w .bs { background:#1e7b34; }
+  html.dark .bm .bpair::after, html.dark .bm .bpair::before { border-color:#3b5a80; }
+  #tv .bm { font-size:.9em; } #tv .bm .bn { background:#0d1c33; border-color:#1f3a5f; color:#eaf2ff; padding:.25em .6em; } #tv .bm .bs { background:#1b3354; color:#eaf2ff; }
+  #tv .bm .bp.w .bn { background:rgba(34,197,94,.15); border-color:#22c55e; color:#4ade80; } #tv .bm .bp.w .bs { background:#16a34a; color:#fff; }
+  #tv .bm .bpair::after, #tv .bm .bpair::before { border-color:#3b5a80; } #tv .bm .bt { background:#1b3354; color:#93c5fd; }
+  .pd-sec .bm .bn { padding:1mm 2mm; } .pd-sec .bm .bt { display:none; }
+  /* Teilnehmer-Kacheln gleich hoch */
+  .tcards.show { grid-auto-rows:1fr; } .tcards.show > .pcard { height:100%; }
+  /* Rangliste auch im Dashboard */
+  .rtab .rbg { display:inline-flex; min-width:1.7em; height:1.7em; padding:0 .3em; border-radius:999px; align-items:center; justify-content:center; font-weight:800; font-size:.85em; background:#eef2f7; color:#374151; }
+  .rtab .rbg.g1 { background:#ffd54a; color:#3b2f00; } .rtab .rbg.g2 { background:#e5e7eb; color:#1f2937; } .rtab .rbg.g3 { background:#bfdbfe; color:#0b2a55; }
+  .rtab.cmp .xc { display:none; } .rtab tr.rme td { background:#e8f0fa; }
+  html.dark .rtab .rbg { background:#26364f; color:#dbe7f5; } html.dark .rtab .rbg.g1 { background:#ffd54a; color:#3b2f00; } html.dark .rtab .rbg.g2 { background:#cbd5e1; color:#1f2937; } html.dark .rtab .rbg.g3 { background:#93c5fd; color:#0b2a55; }
+  /* Nie seitlich scrollen (Handy) */
+  html, body { overflow-x:hidden; max-width:100%; }
+  main, section, .card, .dbox { min-width:0; max-width:100%; }
+  .dbox { overflow-x:visible !important; }
+  @media (max-width:700px) {
+    .tablewrap { overflow-x:visible !important; }
+    table.rank { table-layout:auto; font-size:.84rem; }
+    table.rank th, table.rank td { white-space:normal !important; padding:6px 3px !important; overflow-wrap:break-word; word-break:normal; }
+    table.rank th { font-size:.66rem; hyphens:auto; -webkit-hyphens:auto; letter-spacing:-.01em; }
+    #rankTable .xc, .rtab .xc { display:none !important; } #rankTools { display:none !important; }
+    .groups { grid-template-columns:1fr !important; }
+    .bracket { overflow:visible !important; }
+    #view-table .bracket, #dash .bracket, .kobr .bracket { flex-direction:column-reverse !important; }
+    #view-table .fincol, #dash .fincol, .kobr .fincol { order:0 !important; margin-bottom:0 !important; }
+    .bm .bpair::before { display:none; }
+    .fbar, .rseg { flex-wrap:wrap; }
+    .mhead { min-width:0; } .mhead .pname { overflow-wrap:anywhere; min-width:0; }
+  }
 </style>
 <script>
   // Hell/Dunkel: 'auto' folgt dem Gerät, sonst feste Wahl (nur auf diesem Gerät gespeichert)
@@ -1262,7 +1323,7 @@
       <ul>
         <li><b>„Nächste Runde auslosen“</b> ist aktiv, sobald alle Spiele der Runde gespeichert sind.</li>
         <li>Faire Runden: Spieler mit gleich vielen Siegen spielen gegeneinander, keine Paarung wiederholt sich.</li>
-        <li>Bei ungerader Teilnehmerzahl erhält der Schwächste ohne bisheriges Freilos ein <b>Freilos</b> – es wird neutral gewertet (kein Sieg, keine Niederlage).</li>
+        <li>Bei ungerader Teilnehmerzahl erhält der Tabellenletzte ohne bisheriges Freilos ein <b>Freilos</b> (jeder höchstens einmal). Wie beim BTTV Bavarian TT-Race zählt es als <b>gewonnenes Spiel</b> (ohne Sätze und Bälle); in der Buchholz-Wertung zählt ein Freilos mit der Siegzahl des Tabellenletzten.</li>
         <li><b>„Letzte Runde zurücknehmen“</b> löscht eine falsch ausgeloste Runde.</li>
       </ul>
       <h3>Jeder gegen Jeden (Rundenturnier)</h3>
@@ -1418,13 +1479,13 @@ const Core = (() => {
   // Sieger einer Partie/Begegnung: 1 = A, -1 = B, 0 = unentschieden
   function wside(r) { if (!r) return 0; if (r.w != null) return r.w; return r.sa > r.sb ? 1 : r.sb > r.sa ? -1 : 0; }
   function computeStats(state) {
-    const st = {};
+    const st = {}, swissBye = (state.settings.mode || 'swiss') === 'swiss';
     state.players.forEach((p, i) => {
       st[p.id] = { id: p.id, name: p.name, ttr: p.ttr, seed: i, played: 0, wins: 0, losses: 0, byes: 0,
         setsW: 0, setsL: 0, ballsW: 0, ballsL: 0, gamesW: 0, gamesL: 0, draws: 0, opps: [], h2h: {} };
     });
     state.rounds.forEach(round => round.forEach(m => {
-      if (m.b === null) { st[m.a].byes++; return; }     // Freilos = neutral
+      if (m.b === null) { st[m.a].byes++; if (swissBye) { st[m.a].played++; st[m.a].wins++; } return; }     // Schweizer System (BTTV): Freilos = gewonnenes Spiel; sonst neutral
       if (!m.result || !m.locked) return;
       const A = st[m.a], B = st[m.b], r = m.result;
       A.played++; B.played++;
@@ -1441,7 +1502,8 @@ const Core = (() => {
     }));
     const all = Object.values(st), two = +state.settings.tsize === 4;
     all.forEach(s => { s.points = two ? 2 * s.wins + s.draws : s.wins; s.pointsL = two ? 2 * s.losses + s.draws : s.losses; s.gameDiff = s.gamesW - s.gamesL; s.setDiff = s.setsW - s.setsL; s.ballDiff = s.ballsW - s.ballsL; });
-    all.forEach(s => { s.bhz = s.opps.reduce((t, o) => t + st[o].points, 0); });
+    const minPts = all.length ? Math.min.apply(null, all.map(s => s.points)) : 0;   // Freilos zählt in der Buchholz mit der Siegzahl des Tabellenletzten
+    all.forEach(s => { s.bhz = s.opps.reduce((t, o) => t + st[o].points, 0) + (swissBye ? s.byes * minPts : 0); });
     all.forEach(s => { s.fbhz = s.opps.reduce((t, o) => t + st[o].bhz, 0); });
     return st;
   }
@@ -2416,7 +2478,7 @@ const Core = (() => {
       const info = [];
       if (tt && r.ttr != null && r.ttr !== '') info.push('TTR ' + esc(r.ttr));
       return '<div class="pcard"' + (grp && r.g != null ? ' style="--gc:' + gc(r.g) + '"' : '') + '><span class="pno" title="Setzliste ' + (i + 1) + '">' + (i + 1) + '</span>' +
-        '<div class="pnm">' + esc(r.name) + (info.length ? '<small>' + info.join(' · ') + '</small>' : '') + '</div></div>';
+        '<div class="pnm">' + esc(r.name) + (info.length ? '<small>' + info.join(' · ') + '</small>' : (tt ? '<small>&nbsp;</small>' : '')) + '</div></div>';
     };
     box.classList.toggle('grpd', grp);
     if (grp) {
@@ -2429,7 +2491,7 @@ const Core = (() => {
       if (tt && r.ttr != null && r.ttr !== '') info.push('TTR ' + esc(r.ttr));
       if (grp && r.g != null) info.push('Gruppe ' + GL[r.g]);
       return '<div class="pcard"' + (grp && r.g != null ? ' style="--gc:' + gc(r.g) + '"' : '') + '><span class="pno" title="Setzliste ' + (i + 1) + '">' + (i + 1) + '</span>' +
-        '<div class="pnm">' + esc(r.name) + (info.length ? '<small>' + info.join(' · ') + '</small>' : '') + '</div></div>';
+        '<div class="pnm">' + esc(r.name) + (info.length ? '<small>' + info.join(' · ') + '</small>' : (tt ? '<small>&nbsp;</small>' : '')) + '</div></div>';
     }).join('');
   }
   function renderSetup() {
@@ -2895,7 +2957,7 @@ const Core = (() => {
       h += '<div class="dsec"><div class="dhd"><h3>\uD83C\uDFD3 Aktuelle Tischbelegung</h3><button type="button" class="lnk" data-dgo="rounds">Alle Spiele →</button></div><div class="dtabs">';
       d.tables.forEach(t => {
         const x = d.busy[t];
-        if (!x) { h += '<div class="dt free"><div class="dth"><b>Tisch ' + t + '</b><span class="dst">frei</span></div><div class="dp"><span style="color:var(--grey)">' + (d.wait.length ? 'wartet auf Spieler' : '–') + '</span></div></div>'; return; }
+        if (!x) return;
         const m = x.m, st = tStatus(m), sc = liveSA(m), mine = meId != null && (m.a === meId || m.b === meId);
         const lbl = st.cls === 'run' ? 'läuft' : 'aufgerufen';
         const sa = sc.has ? sc.a : '', sb = sc.has ? sc.b : '';
@@ -2905,7 +2967,7 @@ const Core = (() => {
         const cls = 'dt ' + st.cls + (mine ? ' mine' : '');
         h += '<button type="button" class="' + cls + '" data-dgoto="' + ri + '-' + x.mi + '" title="' + (admin ? 'Zur Partie springen' : 'Partie unter Runden ansehen') + '">' + inner + '</button>';
       });
-      h += '</div>';
+      h += '</div>' + freeLine(d);
       if (d.wait.length) h += '<div class="dwait">' + d.wait.slice(0, 6).map((x, i) => '<span><b>' + (i + 1) + '.</b> ' + grpTag(x.m) + vsTxt(x.m) + '</span>').join('') + (d.wait.length > 6 ? '<span>+ ' + (d.wait.length - 6) + ' weitere</span>' : '') + '</div>';
       h += '</div>';
     }
@@ -2913,10 +2975,9 @@ const Core = (() => {
     if (isGroup() && state.rounds.length === 1) { t = 'Gruppen – aktueller Stand'; body = groupTablesHtml(); }
     else if (hasKO()) { const c = champion(); t = fin ? '\uD83C\uDFC6 Endstand' : 'Turnierbaum'; body = (fin && c ? '<div class="champ">\uD83C\uDFC6 Turniersieger: ' + esc(nameOf(c)) + '</div>' : '') + bracketHtml(); }
     else {
-      const rk = Core.ranking(state).slice(0, 8), mt = isMT();
-      t = fin ? '\uD83C\uDFC6 Endstand' : 'Rangliste – Top ' + rk.length;
-      body = '<table class="rank"><thead><tr><th>Pl.</th><th>Name</th><th>' + (mt ? 'Punkte' : 'Siege') + '</th><th>' + (isTeam() ? 'Spiele' : 'Sätze') + '</th></tr></thead><tbody>' +
-        rk.map(x => '<tr' + (x.rank === 1 && fin ? ' class="rank1"' : '') + '><td>' + x.rank + '.</td><td><b>' + esc(x.name) + '</b>' + (meId === x.id ? ' ⭐' : '') + '</td><td>' + (mt ? x.points + ':' + x.pointsL : x.wins) + '</td><td>' + (isTeam() ? x.gamesW + ':' + x.gamesL : x.setsW + ':' + x.setsL) + '</td></tr>').join('') + '</tbody></table>';
+      const nR = state.rounds.filter(roundComplete).length, RT = rankTableHtml(nR, fin);
+      t = fin ? '\uD83C\uDFC6 Endstand' : 'Rangliste';
+      body = '<div class="tablewrap"><table class="rank rtab cmp">' + RT.h + '</table></div>';
     }
     h += '<div class="dsec"><div class="dhd"><h3>\uD83D\uDCCA ' + esc(t) + '</h3><button type="button" class="lnk" data-dgo="table">Details →</button></div><div class="dbox">' + body + '</div></div>';
     el.innerHTML = h;
@@ -2983,6 +3044,10 @@ const Core = (() => {
     const m = $('actMenu'); if (!m || !m.open) return;
     if (!m.contains(e.target) || e.target.closest('.actlist button')) m.open = false;
   });
+  function freeLine(d) {
+    const fr = d.tables.filter(t => !d.busy[t]);
+    return fr.length ? '<div class="tfree">Freie Tische: ' + fr.join(' – ') + '</div>' : '';
+  }
   function renderHall() {
     renderMe(); if (tvOpen) renderTV();
     if ($('view-dash').classList.contains('active')) renderDash();
@@ -2992,18 +3057,17 @@ const Core = (() => {
     if (!d.tables.length && !d.wait.length) { el.classList.add('hidden'); el.innerHTML = ''; nb.classList.add('hidden'); return; }
     const admin = !document.body.classList.contains('viewer-mode');
     const hMe = (() => { if (meOff()) return null; const me = meGet(); return me ? me.id : null; })(), nLive = d.tables.filter(t => d.busy[t]).length;
-    let h = '<div class="hall-hd"><h3>🏓 Aktuelle Tischbelegung</h3><small class="hall-inf">' + esc(roundName(d.ri)) + ' · ' + nLive + ' von ' + d.tables.length + ' Tischen belegt</small><div class="hall-lg"><span><i style="background:#22a04b"></i>frei</span><span><i style="background:var(--blue)"></i>aufgerufen</span><span><i style="background:#e0a100"></i>läuft</span></div></div><div class="hall-t2">';
+    let h = '<div class="hall-hd"><h3>🏓 Aktuelle Tischbelegung</h3><small class="hall-inf">' + esc(roundName(d.ri)) + ' · ' + nLive + ' von ' + d.tables.length + ' Tischen belegt</small><div class="hall-lg"><span><i style="background:var(--blue)"></i>aufgerufen</span><span><i style="background:#e0a100"></i>läuft</span></div></div><div class="hall-t2">';
     d.tables.forEach(t => {
       const x = d.busy[t];
-      if (!x) { h += '<div class="tt free"><div class="tn"><span>Tisch ' + t + '</span><span class="st">frei</span></div><div class="pl" style="color:var(--grey)">' + (d.wait.length ? 'wartet auf freie Spieler' : '–') + '</div></div>'; return; }
+      if (!x) return;
       const m = x.m, st = tStatus(m), sc = liveSA(m), hmine = hMe != null && (m.a === hMe || m.b === hMe);
       const inner = (hmine ? '<span class="mtag">⭐ Mein Spieler</span>' : '') + '<div class="tn"><span>' + grpTag(m) + 'Tisch ' + t + '</span><span class="st">' + st.txt + '</span></div>' +
         '<div class="trow"><span class="na">' + esc(nameOf(m.a)) + '</span>' + plateHtml(sc.a, sc.b, 'sm') + '<span class="nb">' + esc(nameOf(m.b)) + '</span></div>' +
         '';
-      h += admin ? '<button type="button" class="tt ' + st.cls + (hmine ? ' mine' : '') + '" data-goto="' + d.ri + '-' + x.mi + '" title="Zur Partie springen">' + inner + '</button>'
-                 : '<div class="tt ' + st.cls + (hmine ? ' mine' : '') + '">' + inner + '</div>';
+      h += '<button type="button" class="tt ' + st.cls + (hmine ? ' mine' : '') + '" data-goto="' + d.ri + '-' + x.mi + '" title="' + (admin ? 'Zur Partie springen' : 'Partie ansehen') + '">' + inner + '</button>';
     });
-    h += '</div>';
+    h += '</div>' + freeLine(d);
     if (d.wait.length) {
       h += '<div class="hall-next"><b class="h">⏳ Als Nächstes (' + d.wait.length + ')</b><ol>' + d.wait.slice(0, 5).map(x => '<li>' + grpTag(x.m) + vsTxt(x.m) + (x.m.hold ? ' <i>(zurückgestellt)</i>' : '') + '</li>').join('') + '</ol>' +
         (d.wait.length > 5 ? '<div class="hint">+ ' + (d.wait.length - 5) + ' weitere</div>' : '') + '</div>';
@@ -3023,10 +3087,12 @@ const Core = (() => {
   });
   function gotoMatch(key) {
     const [ri, mi] = key.split('-').map(Number);
+    if (document.body.classList.contains('rseg-alt')) { try { localStorage.setItem('sd_rseg', 'rounds'); } catch (err) {} renderSeg(); }
     let el = $('mc-' + ri + '-' + mi);
     if (!el || el.offsetParent === null) { try { localStorage.setItem('sd_gtab', 'all'); } catch (err) {} renderRounds(true); el = $('mc-' + ri + '-' + mi); }
     if (!el) return;
     const det = el.closest('details'); if (det) det.open = true;
+    clearTimeout(el._fl); el._fl = setTimeout(() => el.classList.remove('flash'), 4200);
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
   }
@@ -3238,8 +3304,8 @@ const Core = (() => {
     const lg = document.querySelector('header .logo'), logo = lg ? lg.outerHTML.replace(/id="swoosh"/, 'id="swooshTv"').replace(/href="#swoosh"/g, 'href="#swooshTv"') : '';
     tvQrLoad();
     const hd0 = state.started && state.rounds.length && !mtSingle() ? hallData() : null, nAct = hd0 ? hd0.tables.filter(t => hd0.busy[t]).length : 0;
-    const livePill = sub ? (finishedNow() ? '<span class="ph">🏁 ' + sub + ' · beendet</span>' : '<span class="tvlv"><b><i></i>LIVE · ' + sub + '</b>' + (hd0 && hd0.tables.length ? '<small>' + nAct + ' von ' + hd0.tables.length + ' Tischen aktiv</small>' : '') + '</span>') : '';
-    const qr = tvQr ? '<span class="tvqr"><span class="qt"><b>Live am Handy verfolgen</b><small>QR-Code scannen</small></span><span class="qi">' + tvQr + '</span></span>' : '';
+    const livePill = sub ? (finishedNow() ? '<span class="ph">🏁 ' + sub + ' · beendet</span>' : '<span class="tvlv"><b><i></i>LIVE · ' + sub + '</b></span>') : '';
+    const qr = tvQr ? '<span class="tvqr"><span class="qi">' + tvQr + '</span></span>' : '';
     const head = '<div class="tvh">' + logo + '<span class="tsl">Let´s SPIN with PASSION</span><span class="tn">' + esc(state.name || '') + '</span>' + livePill +
       '<span class="tc" id="tvClk">' + tvTime() + '</span>' + qr + '<button type="button" class="tvx" id="tvClose" aria-label="Hallenbildschirm schließen">✕</button></div>';
     if (!state.started) { $('tv').innerHTML = head + '<div class="tvone"><div class="tve">Noch kein Turnier gestartet.</div></div>'; return; }
@@ -3271,11 +3337,12 @@ const Core = (() => {
       const box = one.parentElement; let f = 1; one.style.fontSize = '';
       while ((one.scrollHeight > box.clientHeight + 1 || one.scrollWidth > box.clientWidth + 1) && f > 0.3) { f -= 0.04; one.style.fontSize = f.toFixed(2) + 'em'; }
     }
-    const ov = () => { let o = tv.scrollHeight > tv.clientHeight + 1 || tv.scrollWidth > tv.clientWidth + 1;
-      tv.querySelectorAll('.tvp, .fit, .slide').forEach(p => { if (p.scrollHeight > p.clientHeight + 2 || p.scrollWidth > p.clientWidth + 2) o = true; }); return o; };
+    tv.querySelectorAll('.fit').forEach(el => { if (el.scrollHeight > el.clientHeight + 1) tvFit(el, 0.3); });
+    const sl = tv.querySelector('.slide'); if (sl && sl.scrollHeight > sl.clientHeight + 1 && !/rrl/.test(sl.innerHTML)) tvFit(sl, 0.3);
+    // Nur wenn der ganze Bildschirm überläuft (Kopf/Ticker), die Grundschrift verkleinern
     let k = 0; tv.style.fontSize = '';
     const base = parseFloat(getComputedStyle(tv).fontSize) || 14;
-    while (ov() && k < 12) { k++; tv.style.fontSize = (base * (1 - k * 0.06)).toFixed(1) + 'px'; tv.querySelectorAll('.fit').forEach(el => tvFit(el, 0.4)); const sl = tv.querySelector('.slide'); if (sl) tvFit(sl, 0.4); }
+    while ((tv.scrollHeight > tv.clientHeight + 1 || tv.scrollWidth > tv.clientWidth + 1) && k < 8) { k++; tv.style.fontSize = (base * (1 - k * 0.06)).toFixed(1) + 'px'; }
   }
   /* Inhalt so verkleinern, dass nichts abgeschnitten wird; Ergebnislisten notfalls auf mehr Seiten verteilen */
   function tvFit(el, min) {
@@ -3393,28 +3460,33 @@ const Core = (() => {
   function previewClass(raw) {
     const p = Core.parseSet(raw);
     const full = /^\s*\d{1,2}:\d{1,2}\s*$/.test(String(raw || '')) ? ' full' : '';
-    return p.score ? (p.score[0] > p.score[1] ? 'prev a' : 'prev b') + full : 'prev';
+    return 'prev' + (p.score ? full : '');
   }
 
+  // Status hinter der Paarung: offen / läuft / beendet
+  function mPill(m) {
+    let k;
+    if (m.sub) { const base = m.sub.filter(g => !g.x); k = m.locked && m.result ? 'done' : base.some(g => g.locked || (g.raw || []).some(v => String(v || '').trim())) ? 'run' : 'open'; }
+    else k = m.locked && m.result ? 'done' : (m.raw || []).some(v => String(v || '').trim()) ? 'run' : 'open';
+    return '<span class="mst ' + k + '">' + ({ open: 'offen', run: 'läuft', done: 'beendet' })[k] + '</span>';
+  }
   function statusHtml(m, sub) {
     if (m.sub && !sub) {
       if (m.locked && m.result) {
         const w = Core.wside(m.result);
-        if (!w) return '<span class="status-ok">✔ Begegnung beendet – Unentschieden ' + m.result.sa + ':' + m.result.sb + '</span>';
-        return '<span class="status-ok">✔ Begegnung entschieden – Sieger: ' + esc(nameOf(w > 0 ? m.a : m.b)) + (m.result.tb ? ' (' + (m.sub.some(g => g.x && g.locked) ? 'Entscheidungsspiel' : m.result.ssa !== m.result.ssb ? 'Sätze ' + m.result.ssa + ':' + m.result.ssb : 'Bälle') + ')' : '') + '</span>';
+        if (!w) return '<span class="status-open">Unentschieden ' + m.result.sa + ':' + m.result.sb + '</span>';
+        return m.result.tb ? '<span class="status-open">entschieden durch ' + (m.sub.some(g => g.x && g.locked) ? 'Entscheidungsspiel' : m.result.ssa !== m.result.ssb ? 'Sätze ' + m.result.ssa + ':' + m.result.ssb : 'Bälle') + '</span>' : '';
       }
       const base = m.sub.filter(g => !g.x), d = base.filter(g => g.locked && g.result).length, xg = m.sub.find(g => g.x);
       if (xg && d === base.length) return '<span class="status-open">Gleichstand nach Spielen, Sätzen und Bällen – Entscheidungsspiel offen</span>';
-      return '<span class="status-open">' + (d ? d + ' von ' + base.length + ' Spielen gespeichert' : 'offen') + '</span>';
+      return d ? '<span class="status-open">' + d + ' von ' + base.length + ' Spielen</span>' : '';
     }
     if (sub) m = sub;
     const ev = Core.evalMatch(m.raw, Core.matchStw(m));
     if (ev.error) return '<span class="status-err">⚠ ' + esc(ev.error) + '</span>';
-    if (sub && m.locked && m.result) return '<span class="status-ok" title="gespeichert">✔</span>';
-    if (m.locked && m.result) return '<span class="status-ok" title="gespeichert">✔ Sieger: ' + esc(nameOf(m.result.sa > m.result.sb ? m.a : m.b)) + '</span>';
+    if (m.locked && m.result) return '';
     if (ev.decided) return '<span class="status-open">entschieden – bitte speichern</span>';
-    if (ev.sets.length) return '<span class="status-open">läuft (' + ev.sa + ':' + ev.sb + ')</span>';
-    return '<span class="status-open">offen</span>';
+    return '';
   }
 
   function setsInputs(g, ri, mi, gi, lockedAll) {
@@ -3439,7 +3511,7 @@ const Core = (() => {
       '<span class="pname' + (wa ? ' win' : '') + '">' + labelOf(m.a) + '</span><span>–</span>' +
       '<span class="pname' + (wb ? ' win' : '') + '">' + labelOf(m.b) + '</span>' +
       '<span class="mres">' + (r.sa + r.sb ? r.sa + ':' + r.sb : '') + '</span>' +
-      (mixedSets() ? '<span class="bo">Best of ' + (2 * stw(m) - 1) + '</span>' : '') + '</div>';
+      mPill(m) + '</div>';
     let ne = 0;
     m.sub.forEach((g, gi) => {
       if (g.k === 'E') ne++;
@@ -3447,7 +3519,7 @@ const Core = (() => {
       h += '<div class="tg" id="tg-' + gKey(ri, mi, gi) + '"><div class="tg-h"><span class="tg-k' + (g.x ? ' x' : g.k === 'D' ? ' d' : '') + '">' + esc(subLbl(g, ne)) + '</span>' +
         '<span class="pname' + (ga ? ' win' : '') + '">' + esc(memNames(m.a, g.a)) + '</span><span>–</span>' +
         '<span class="pname' + (gb ? ' win' : '') + '">' + esc(memNames(m.b, g.b)) + '</span>' +
-        '<span class="tg-r">' + (ev.sets.length ? ev.sa + ':' + ev.sb : '') + '</span></div>' +
+        '<span class="tg-r">' + (ev.sets.length ? ev.sa + ':' + ev.sb : '') + '</span>' + mPill(g) + '</div>' +
         setsInputs(g, ri, mi, gi, false) +
         '<div class="mfoot"><span id="st-' + gKey(ri, mi, gi) + '">' + statusHtml(m, g) + '</span>' +
         (g.locked ? '<button type="button" class="btn sec small" data-act="edit" data-r="' + ri + '" data-m="' + mi + '" data-g="' + gi + '">Ändern</button>'
@@ -3462,7 +3534,7 @@ const Core = (() => {
     if (m.sub && m.b !== null) return teamMatchHtml(ri, mi);
     if (m.b === null) {
       return '<div class="match locked"><div class="mhead"><span class="tisch">Freilos</span><span class="pname">' + labelOf(m.a) +
-        '</span><span class="bye">' + (isKO() ? 'kommt direkt in die nächste Runde' : 'spielfrei – wird neutral gewertet') + '</span></div></div>';
+        '</span><span class="bye">' + (isKO() ? 'kommt direkt in die nächste Runde' : (state.settings.mode || 'swiss') === 'swiss' ? 'spielfrei – zählt als gewonnenes Spiel' : 'spielfrei – wird neutral gewertet') + '</span></div></div>';
     }
     const ev = Core.evalMatch(m.raw, stw(m));
     const decided = m.locked && m.result;
@@ -3474,7 +3546,7 @@ const Core = (() => {
       '<span class="pname' + (wa ? ' win' : '') + '">' + labelOf(m.a) + '</span><span>–</span>' +
       '<span class="pname' + (wb ? ' win' : '') + '">' + labelOf(m.b) + '</span>' +
       '<span class="mres">' + (ev.sets.length ? ev.sa + ':' + ev.sb : '') + '</span>' +
-      (mixedSets() ? '<span class="bo">Best of ' + (2 * stw(m) - 1) + '</span>' : '') + '</div><div class="sets">';
+      mPill(m) + '</div><div class="sets">';
     m.raw.forEach((v, si) => {
       const q = Core.parseSet(v);
       if (q.score && (m.locked || si < lastEnabled || ev.decided)) { v = q.score[0] + ':' + q.score[1]; m.raw[si] = v; }
@@ -3546,7 +3618,7 @@ const Core = (() => {
   }
 
   /* ---------- V31: Filter Offen / Alle / Beendet / Mein Spieler ---------- */
-  function rFilter() { let v = 'all'; try { v = localStorage.getItem('sd_rf') || 'all'; } catch (e) {} if (v === 'me' && !meFid()) v = 'all'; return v; }
+  function rFilter() { return 'all'; }
   function meFid() { if (!document.body.classList.contains('viewer-mode') || meOff()) return null; const me = meGet(); return me ? me.id : null; }
   const mDone = m => !!(m.result && m.locked);
   function tagMatches() {
@@ -3568,6 +3640,7 @@ const Core = (() => {
   }
   function renderFbar() {
     const fb = $('fbar'); if (!fb) return;
+    if (true) { fb.classList.add('hidden'); fb.innerHTML = ''; return; }
     if (!state.started || !state.rounds.length || mtSingle()) { fb.classList.add('hidden'); fb.innerHTML = ''; return; }
     const ri = state.rounds.length - 1, g = state.rounds[ri].filter(m => m.b !== null);
     const nd = g.filter(mDone).length, f = rFilter(), meId = meFid();
@@ -3599,7 +3672,7 @@ const Core = (() => {
     let x = '';
     if (v === 'ko') {
       const c = champion(), fin = finishedNow(), fs = Core.finStw(state);
-      x = '<div class="card"><h2>🏆 KO-Turnierbaum' + (fs ? ' <small class="rsub">Finale Best of ' + (2 * fs - 1) + '</small>' : '') + '</h2>' +
+      x = '<div class="card"><h2>🏆 KO-Turnierbaum' + '' + '</h2>' +
         (fin && c ? '<div class="champ">🏆 Turniersieger: ' + esc(nameOf(c)) + '</div>' : '') + '<div class="kobr">' + bracketHtml() + '</div></div>';
       if (isGroup()) x += '<div class="card"><h2>Vorrunde &amp; Gruppen-Rückblick</h2>' + groupReviewHtml() + '<button type="button" class="btn sec rall" data-seg="rounds">Alle Runden &amp; Gruppenspiele anzeigen →</button></div>';
     } else x = '<div class="card"><h2>Gruppen – ' + (state.rounds.length > 1 ? 'Endstand' : 'aktueller Stand') + '</h2>' + groupTablesHtml() + '</div>';
@@ -3962,11 +4035,13 @@ const Core = (() => {
   /* ---------- Rangliste ---------- */
   function bmHtml(x) {
     const m = x.m;
-    if (m && m.b === null) return '<div class="bm bye"><div class="bp w"><span>' + esc(nameOf(m.a)) + '</span><span></span></div><div class="bp tbd"><span>Freilos</span><span></span></div></div>';
+    if (m && m.b === null) return '<div class="bm bye"><div class="bpair"><div class="bp w"><span class="bn">' + esc(nameOf(m.a)) + '</span><span class="bs"></span></div><div class="bp tbd"><span class="bn">Freilos</span><span class="bs"></span></div></div></div>';
     const done = !!(m && m.result && m.locked), w = done ? Core.winnerOf(m) : null;
-    const row = (id, v, lbl) => '<div class="bp' + (id == null ? ' tbd' : (w === id ? ' w' : '')) + '"><span>' + (id == null ? esc(lbl || '…') : esc(nameOf(id))) + '</span><span>' + v + '</span></div>';
-    const t = m && !done && !isMT() && m.table != null && state.rounds.indexOf(state.rounds.find(r => r.includes(m))) === state.rounds.length - 1 ? '<div class="bt">Tisch ' + m.table + '</div>' : '';
-    return '<div class="bm">' + row(x.a, done ? m.result.sa : '', x.la) + row(x.b, done ? m.result.sb : '', x.lb) + t + '</div>';
+    const live = m && !done && m.b !== null ? liveSA(m) : null;
+    const sv = (side) => done ? (side ? m.result.sa : m.result.sb) : (live && live.has ? (side ? live.a : live.b) : '');
+    const row = (id, v, lbl) => '<div class="bp' + (id == null ? ' tbd' : (w === id ? ' w' : (done ? ' l' : ''))) + '"><span class="bn">' + (id == null ? esc(lbl || '…') : esc(nameOf(id))) + '</span><span class="bs">' + v + '</span></div>';
+    const t = m && !done && !isMT() && m.table != null && state.rounds.indexOf(state.rounds.find(r => r.includes(m))) === state.rounds.length - 1 ? '<div class="bt">● Tisch ' + m.table + '</div>' : '';
+    return '<div class="bm"><div class="bpair">' + row(x.a, sv(1), x.la) + row(x.b, sv(0), x.lb) + '</div>' + t + '</div>';
   }
   function bracketHtml() {
     const off = isGroup() ? 1 : 0;
@@ -3983,7 +4058,7 @@ const Core = (() => {
       const fm = isFin ? (ms[0].m || null) : null, fdone = !!(fm && fm.result && fm.locked);
       const fst = isFin ? (fdone ? '✔ beendet' : (fm && fm.table != null && !fm.played ? '● läuft · Tisch ' + fm.table : (ms[0].a != null && ms[0].b != null ? 'steht an' : 'wartet auf Halbfinale'))) : '';
       h += '<div class="bcol' + (isFin ? ' fincol' : '') + '"><h4>' + esc(Core.koRoundName(size, r)) + '</h4><div class="bwrap">' +
-        (isFin ? '<div class="bfinal"><div class="bfh">\uD83C\uDFC6 Finale · ' + fst + '</div>' + bmHtml(ms[0]) + '<span class="bcup" aria-hidden="true">\uD83C\uDFC6</span></div>' : ms.map(bmHtml).join('')) + '</div>';
+        ms.map(bmHtml).join('') + '</div>';
       if (r === R - 1 && R >= 2 && state.settings.third && !(off && !state.rounds[R - 2 + off] && R < 2)) {
         const p3 = actual && actual.find(m => m.p3);
         const sf = state.rounds[R - 2 + off];
@@ -4007,14 +4082,14 @@ const Core = (() => {
   }
   function renderKOTable() {
     const tt = !!state.settings.useTTR;
-    let h = '<thead><tr><th class="num">Platz</th><th>Name</th>' + (tt ? '<th class="num">TTR</th>' : '') +
-      '<th>Ergebnis</th><th class="num">' + (isTeam() ? 'Begegn.' : 'Spiele') + '</th><th class="num">Siege</th><th class="num">Niederl.</th><th class="num">Sätze</th><th class="num">Bälle</th></tr></thead><tbody>';
+    let h = '<thead><tr><th class="num">Platz</th><th>Name</th>' + (tt ? '<th class="num xc">TTR</th>' : '') +
+      '<th>Ergebnis</th><th class="num xc">' + (isTeam() ? 'Begegn.' : 'Spiele') + '</th><th class="num">Siege</th><th class="num xc">Niederl.</th><th class="num">Sätze</th><th class="num xc">Bälle</th></tr></thead><tbody>';
     Core.koRanking(state).forEach(s => {
       h += '<tr class="' + (s.rank === 1 ? 'rank1' : '') + '"><td class="num"><b>' + (s.rank ? s.rank + '.' : '–') + '</b></td><td>' + esc(s.name) + '</td>' +
-        (tt ? '<td class="num">' + (s.ttr != null ? s.ttr : '') + '</td>' : '') +
+        (tt ? '<td class="num xc">' + (s.ttr != null ? s.ttr : '') + '</td>' : '') +
         '<td>' + (s.out === 'im Turnier' ? '<span class="status-ok">im Turnier</span>' : esc(s.out.indexOf('Gruppe ') === 0 ? 'ausgeschieden: ' + s.out : s.out)) + '</td>' +
-        '<td class="num">' + s.played + '</td><td class="num"><b>' + s.wins + '</b></td><td class="num">' + s.losses + '</td>' +
-        '<td class="num">' + s.setsW + ':' + s.setsL + '</td><td class="num">' + s.ballsW + ':' + s.ballsL + '</td></tr>';
+        '<td class="num xc">' + s.played + '</td><td class="num"><b>' + s.wins + '</b></td><td class="num xc">' + s.losses + '</td>' +
+        '<td class="num">' + s.setsW + ':' + s.setsL + '</td><td class="num xc">' + s.ballsW + ':' + s.ballsL + '</td></tr>';
     });
     $('rankTable').innerHTML = h + '</tbody>';
   }
@@ -4083,23 +4158,8 @@ const Core = (() => {
       return '<div class="rpc p' + (i + 1) + (meId != null && meId === s.id ? ' rme' : '') + '"><span class="md" aria-hidden="true">' + md[i] + '</span><span class="nm">' + esc(s.name) + '</span><span class="lb">' + lb + '</span><span class="vl">' + vl + '</span></div>'; };
     return card(list[1], 1) + card(list[0], 0) + card(list[2], 2);
   }
-  function renderTable() {
-    $('bracket').innerHTML = '';
-    $('rankPod').innerHTML = ''; rankToolsSync(false);
-    updPrintBtns();
-    if (state.started && isGroup()) return renderGroups();
-    if (state.started && isKO()) return renderKO();
-    navMT();
-    if (mtSingle()) return renderMTBoard();
-    if (!state.started) {
-      $('tableTitle').textContent = 'Rangliste';
-      $('rankTable').innerHTML = '<tr><td>Noch kein Turnier gestartet.</td></tr>';
-      $('legend').textContent = ''; return;
-    }
-    const n = state.rounds.length, total = state.settings.rounds;
-    const done = state.rounds.filter(roundComplete).length;
-    const finished = n === total && roundComplete(state.rounds[n - 1]);
-    $('tableTitle').textContent = (finished ? '🏆 Endstand' : 'Zwischenstand nach ' + done + ' von ' + total + ' Runden') + (state.name ? ' – ' + state.name : '');
+  // Ranglisten-Tabelle (Schweizer System / Jeder gegen Jeden) – auch fürs Dashboard
+  function rankTableHtml(done, finished) {
     const tt = !!state.settings.useTTR, tm = isTeam(), mt = isMT(), rr = isRR(), fl = !rr || state.players.length % 2 === 1, nb = rr || tm;
     const sign = v => (v > 0 ? '+' : '') + v;
     const X = ' xc';
@@ -4119,9 +4179,29 @@ const Core = (() => {
         '<td class="num' + (tm ? X : '') + '">' + s.setsW + ':' + s.setsL + '</td><td class="num">' + sign(s.setDiff) + '</td>' +
         '<td class="num' + X + '">' + s.ballsW + ':' + s.ballsL + '</td><td class="num' + X + '">' + sign(s.ballDiff) + '</td></tr>';
     });
+    return { h: h + '</tbody>', rk, mt, tm, meId };
+  }
+  function renderTable() {
+    $('bracket').innerHTML = '';
+    $('rankPod').innerHTML = ''; rankToolsSync(false);
+    updPrintBtns();
+    if (state.started && isGroup()) return renderGroups();
+    if (state.started && isKO()) return renderKO();
+    navMT();
+    if (mtSingle()) return renderMTBoard();
+    if (!state.started) {
+      $('tableTitle').textContent = 'Rangliste';
+      $('rankTable').innerHTML = '<tr><td>Noch kein Turnier gestartet.</td></tr>';
+      $('legend').textContent = ''; return;
+    }
+    const n = state.rounds.length, total = state.settings.rounds;
+    const done = state.rounds.filter(roundComplete).length;
+    const finished = n === total && roundComplete(state.rounds[n - 1]);
+    $('tableTitle').textContent = (finished ? '🏆 Endstand' : 'Zwischenstand nach ' + done + ' von ' + total + ' Runden') + (state.name ? ' – ' + state.name : '');
+    const RT = rankTableHtml(done, finished), rk = RT.rk, mt = RT.mt, tm = RT.tm, meId = RT.meId, tt = !!state.settings.useTTR, rr = isRR();
     if (done) $('rankPod').innerHTML = rankPodHtml(rk, finished, mt, tm, meId);
     rankToolsSync(true);
-    $('rankTable').innerHTML = h + '</tbody>';
+    $('rankTable').innerHTML = RT.h;
     const labels = { points: 'Siege', bhz: 'Buchholz', fbhz: 'Feinbuchholz', setDiff: 'Satzdifferenz', ballDiff: 'Balldifferenz' };
     const keys = Core.CRITERIA[state.settings.tieMode] || Core.CRITERIA.bhz;
     if (mt) { $('legend').textContent = 'Wertung: Punkte (Sieg 2:0, Unentschieden 1:1, Niederlage 0:2) → ' + (rr ? 'direkter Vergleich (Punkte, Spiele, Bälle) → Spieldifferenz' : 'Spieldifferenz') + ' → Satzdifferenz → Balldifferenz → ' + (rr ? '' : 'direkter Vergleich → ') + 'Setzliste' + (tt ? ' (TTR)' : ''); return; }
