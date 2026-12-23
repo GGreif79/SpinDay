@@ -960,6 +960,10 @@
   .pmsg { min-height:1.3em; margin:8px 0 0; font-weight:700; font-size:.88rem; }
   .pmsg.err { color:var(--red); } .pmsg.ok { color:var(--green); }
   .pbtns { display:flex; gap:8px; margin-top:10px; } .pbtns .btn { flex:1; margin:0; }
+  /* V51: Entwurf auf dem Handy */
+  .pdraft { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:8px 0 0; font-size:.76rem; color:var(--grey); }
+  .pdraft button { border:none; background:none; color:var(--grey); font:inherit; text-decoration:underline; cursor:pointer; padding:4px 0; }
+  .pinbtn .pdt { font-weight:600; font-size:.78rem; opacity:.85; background:rgba(255,255,255,.2); border-radius:999px; padding:1px 8px; white-space:nowrap; }
   .pltab { width:100%; border-collapse:collapse; font-size:.92rem; margin:8px 0; }
   .pltab td, .pltab th { padding:6px 4px; border-bottom:1px solid var(--border); text-align:left; overflow-wrap:anywhere; }
   .pltab td.pn { font-family:ui-monospace,Consolas,monospace; font-weight:800; font-size:1.1rem; letter-spacing:.12em; text-align:right; white-space:nowrap; }
@@ -4521,10 +4525,41 @@ const Core = (() => {
   function pinBtn(ri, mi, gi) {
     if (!pinOn() || !state.started) return '';
     const m = state.rounds[ri][mi]; if (!m || m.a == null || m.b == null) return '';
-    const t = gi >= 0 ? m.sub[gi] : m; if (!t || t.locked) return '';
+    const t = gi >= 0 ? m.sub[gi] : m; if (!t) return '';
+    if (t.locked) { if (pdAll && Object.keys(pdAll()).length) pdDel(ri, mi, gi); return ''; }
     if (gi < 0 && m.sub) return '';
-    return '<button type="button" class="pinbtn" data-pr="' + ri + '" data-pm="' + mi + '" data-pg="' + gi + '">✍ Ergebnis eintragen</button>';
+    return '<button type="button" class="pinbtn" data-pr="' + ri + '" data-pm="' + mi + '" data-pg="' + gi + '">' + pinBtnTxt(ri, mi, gi) + '</button>';
   }
+  /* V51: Satz-Entwurf nur auf diesem Handy merken */
+  var PDK = 'sd_pindraft';
+  function pdAll() { try { return JSON.parse(localStorage.getItem(PDK) || '{}') || {}; } catch (e) { return {}; } }
+  function pdPut(all) { try { if (Object.keys(all).length) localStorage.setItem(PDK, JSON.stringify(all)); else localStorage.removeItem(PDK); } catch (e) {} }
+  function pdKey(ri, mi, gi) {
+    const m = state.rounds[ri] && state.rounds[ri][mi]; if (!m) return null;
+    const t = gi >= 0 ? (m.sub || [])[gi] : m; if (!t) return null;
+    const c = pinCloud(), tid = (c && c.tid && c.tid()) || state.name || '';
+    return tid + '|' + ri + '|' + mi + '|' + gi + '|' + JSON.stringify([m.a, m.b, gi >= 0 ? [t.a, t.b] : null]);
+  }
+  function pdGet(ri, mi, gi) { const k = pdKey(ri, mi, gi); const d = k && pdAll()[k]; return d && Array.isArray(d.s) ? d : null; }
+  function pdSet(ri, mi, gi, sets) {
+    const k = pdKey(ri, mi, gi); if (!k) return;
+    const all = pdAll(), now = Date.now();
+    Object.keys(all).forEach(x => { if (!all[x] || now - (all[x].t || 0) > 864e5) delete all[x]; }); // nach 24 h verwerfen
+    if (sets.some(x => x[0] !== '' || x[1] !== '')) all[k] = { s: sets, t: now }; else delete all[k];
+    pdPut(all);
+  }
+  function pdDel(ri, mi, gi) { const k = pdKey(ri, mi, gi); if (!k) return; const all = pdAll(); if (all[k]) { delete all[k]; pdPut(all); } }
+  function pdScore(d, sw) {
+    let a = 0, b = 0;
+    (d.s || []).forEach(x => { if (a === sw || b === sw || x[0] === '' || x[1] === '') return; const p = Core.parseSet((+x[0]) + ':' + (+x[1])); if (p.error) return; if (p.score[0] > p.score[1]) a++; else b++; });
+    return a + ':' + b;
+  }
+  function pinBtnTxt(ri, mi, gi) {
+    const d = pdGet(ri, mi, gi); if (!d) return '✍ Ergebnis eintragen';
+    const m = state.rounds[ri][mi], t = gi >= 0 ? m.sub[gi] : m, sw = gi >= 0 ? Core.matchStw(t) : stw(m);
+    return '✍ Weiter eintragen <span class="pdt">Entwurf ' + pdScore(d, sw) + '</span>';
+  }
+  function pinBtnRefresh() { document.querySelectorAll('.pinbtn').forEach(b => { b.innerHTML = pinBtnTxt(+b.dataset.pr, +b.dataset.pm, +b.dataset.pg); }); }
   // Personen, die eine PIN bekommen (bei Teams/Mannschaften jedes Mitglied)
   function pinPersons() {
     const out = [];
@@ -4618,13 +4653,25 @@ const Core = (() => {
       '<div class="ppin"><div><label for="pinA">' + esc(la) + '</label><input id="pinA" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></div>' +
       '<div><label for="pinB">' + esc(lb) + '</label><input id="pinB" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></div></div>' +
       '<div class="pmsg" id="pinMsg" role="status"></div>' +
-      '<div class="pbtns"><button type="button" class="btn sec" id="pinNo">Abbrechen</button><button type="button" class="btn" id="pinGo" disabled>✓ Bestätigen &amp; speichern</button></div>';
+      '<div class="pbtns"><button type="button" class="btn sec" id="pinNo">Später weiter</button><button type="button" class="btn" id="pinGo" disabled>✓ Bestätigen &amp; speichern</button></div>' +
+      '<div class="pdraft"><span>Sätze werden auf diesem Handy gemerkt</span><button type="button" id="pinDraftDel" hidden>Entwurf löschen</button></div>';
     $('pinBody').innerHTML = h;
+    const d = pdGet(ri, mi, gi);
+    if (d) Array.from($('pinBody').querySelectorAll('.psr')).forEach((r, i) => { const x = d.s[i]; if (!x) return; const [ia, ib] = r.querySelectorAll('input'); ia.value = x[0] || ''; ib.value = x[1] || ''; });
+    $('pinDraftDel').hidden = !d;
     $('pinDlg').classList.add('show');
     pinEval();
-    const f = $('pinBody').querySelector('.psr input'); if (f) setTimeout(() => f.focus(), 60);
+    // V51: beim Weitermachen direkt ins erste leere Feld
+    const f = $('pinBody').querySelector('.psr input:not(:disabled):placeholder-shown') || Array.from($('pinBody').querySelectorAll('.psr input:not(:disabled)')).find(x => !x.value) || $('pinA');
+    if (f) setTimeout(() => f.focus(), 60);
   }
-  function pinClose() { $('pinDlg').classList.remove('show'); $('pinBody').innerHTML = ''; pinCtx = null; }
+  function pinDraftSave() {
+    if (!pinCtx) return;
+    const sets = Array.from($('pinBody').querySelectorAll('.psr')).map(r => { const [ia, ib] = r.querySelectorAll('input'); return [ia.value.trim(), ib.value.trim()]; });
+    pdSet(pinCtx.ri, pinCtx.mi, pinCtx.gi, sets);
+    const b = $('pinDraftDel'); if (b) b.hidden = !pdGet(pinCtx.ri, pinCtx.mi, pinCtx.gi);
+  }
+  function pinClose() { $('pinDlg').classList.remove('show'); $('pinBody').innerHTML = ''; pinCtx = null; pinBtnRefresh(); }
   // Sätze auswerten, nach Entscheidung weitere Sätze sperren
   function pinEval() {
     if (!pinCtx) return null;
@@ -4681,6 +4728,7 @@ const Core = (() => {
     const t = e.target; if (!t || t.tagName !== 'INPUT') return;
     t.value = t.value.replace(/\D/g, '');
     pinEval();
+    if (t.closest('.psr')) pinDraftSave();
     // nach 2 Ziffern bzw. 11 automatisch weiter
     if (t.closest('.psr') && t.value.length >= 2) {
       const all = Array.from($('pinBody').querySelectorAll('.psr input:not(:disabled)'));
@@ -4689,13 +4737,20 @@ const Core = (() => {
     if (t.id === 'pinA' && t.value.length === 4) $('pinB').focus();
   });
   $('pinDlg').addEventListener('click', async e => {
-    if (e.target === $('pinDlg') || e.target.closest('#pinNo')) { pinClose(); return; }
+    if (e.target === $('pinDlg') || e.target.closest('#pinNo')) { pinDraftSave(); pinClose(); return; }
+    if (e.target.closest('#pinDraftDel') && pinCtx) {
+      if (!confirm('Eingetragene Sätze verwerfen?')) return;
+      pdDel(pinCtx.ri, pinCtx.mi, pinCtx.gi);
+      $('pinBody').querySelectorAll('.psr input').forEach(x => { x.value = ''; });
+      $('pinDraftDel').hidden = true; pinEval(); return;
+    }
     if (!e.target.closest('#pinGo') || !pinCtx) return;
     const raws = pinEval(), msg = $('pinMsg'), go = $('pinGo');
     if (!raws) return;
     const c = pinCloud();
     if (!c) { msg.className = 'pmsg err'; msg.textContent = 'Keine Cloud-Verbindung – bitte Seite neu laden.'; return; }
     const cur = state.rounds[pinCtx.ri] && state.rounds[pinCtx.ri][pinCtx.mi], t = pinTarget(pinCtx.ri, pinCtx.mi, pinCtx.gi);
+    if (cur && t && t.locked) pdDel(pinCtx.ri, pinCtx.mi, pinCtx.gi);
     if (!cur || !t || t.locked || JSON.stringify([cur.a, cur.b, pinCtx.gi >= 0 ? [t.a, t.b] : null]) !== pinCtx.key) { msg.className = 'pmsg err'; msg.textContent = 'Das Spiel wurde inzwischen geändert oder schon gespeichert.'; return; }
     const nm = pinBuild(pinCtx.ri, pinCtx.mi, pinCtx.gi, raws);
     if (!nm) return;
@@ -4705,6 +4760,7 @@ const Core = (() => {
     catch (err) { r = { ok: false, msg: pinErr(err) }; }
     if (!pinCtx) return;
     if (r && r.ok) {
+      pdDel(pinCtx.ri, pinCtx.mi, pinCtx.gi);
       msg.className = 'pmsg ok'; msg.textContent = '✓ Ergebnis bestätigt und gespeichert.';
       setTimeout(pinClose, 1400); return;
     }
