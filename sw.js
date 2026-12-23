@@ -1,5 +1,5 @@
 /* SpinDay Service Worker – bei jeder neuen index.html die Version erhöhen */
-const CACHE = 'spinday-v113';
+const CACHE = 'spinday-v114';
 const FILES = ['./', './index.html', './cloud.js', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png'];
 

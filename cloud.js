@@ -392,6 +392,7 @@ let autoSwitched = false;
         const url = new URL(location.href);
         url.searchParams.set('t', tid);
         history.replaceState(null, '', url.toString());
+        try { await sb.from('turnier_pins').update({ tid }).eq('tid', oldTid); } catch (e) {}
         const { error: delErr } = await sb.from('turniere').delete().eq('id', oldTid);
         if (delErr) sdWarn('Alter Turniername konnte nicht entfernt werden: ' + delErr.message);
         await loadTournamentList();
@@ -505,6 +506,7 @@ let autoSwitched = false;
       } catch (e) {}
       const { error: dErr } = await sb.from('turniere').delete().eq('id', currentName);
       if (dErr) { sdWarn('Löschen fehlgeschlagen: ' + dErr.message); return; }
+      try { await sb.from('turnier_pins').delete().eq('tid', currentName); } catch (e) {}
       const { data } = await sb.from('turniere').select('id').order('updated_at', { ascending: false }).limit(1);
       const firstRow = Array.isArray(data) ? data.at(0) : null;
       const nextId = firstRow ? firstRow.id : 'Aktuelles-Turnier';
@@ -638,7 +640,7 @@ let autoSwitched = false;
     }
     const mSig = m => m ? stable([m.raw || [], m.result || null, !!m.locked, m.table == null ? null : m.table, !!m.hold, m.sub || null]) : '';
     function structSig(st) {
-      const se = Object.assign({}, st.settings || {}); ['tables', 'tieMode', 'setsKO', 'setsFinal', 'gman', 'tman', 'mt', 'mtE'].forEach(k => delete se[k]);
+      const se = Object.assign({}, st.settings || {}); ['tables', 'tieMode', 'setsKO', 'setsFinal', 'gman', 'tman', 'mt', 'mtE', 'entry'].forEach(k => delete se[k]);
       return stable([!!st.started, (st.players || []).map(p => [p.id, p.name, p.group]), se, (st.rounds || []).map(r => r.map(m => [m.a, m.b, !!m.p3]))]);
     }
     // 3-Wege-Zusammenführung des Turnierstands: Basis (letzter gemeinsamer Stand), lokal, Cloud
@@ -670,13 +672,13 @@ let autoSwitched = false;
         if (outSig === oSig) return;
         const onlyTable = stable([om.raw, om.result, !!om.locked, om.sub || null]) === stable([m.raw, m.result, !!m.locked, m.sub || null]);
         if (outSig === bSig || onlyTable) {
-          if (outSig === bSig) { ['raw', 'sub', 'result', 'locked', 'played', 'table', 'hold'].forEach(k => { om[k] = m[k] === undefined ? om[k] : JSON.parse(JSON.stringify(m[k])); }); }
+          if (outSig === bSig) { ['raw', 'sub', 'result', 'locked', 'played', 'table', 'hold', 'tEnd'].forEach(k => { om[k] = m[k] === undefined ? om[k] : JSON.parse(JSON.stringify(m[k])); }); }
           return;
         }
         conf.push(nm(m.a) + ' – ' + nm(m.b) + ': hier ' + res(base === L ? om : m) + ' · anderes Gerät ' + res(base === L ? m : om));
       }));
       ['name', 'draft', 'listDone'].forEach(k => { if (stable(other[k]) !== stable(B[k]) && stable(out[k]) === stable(B[k])) out[k] = other[k]; });
-      ['tables', 'tieMode', 'setsKO', 'setsFinal', 'gman', 'tman', 'mt', 'mtE'].forEach(k => {
+      ['tables', 'tieMode', 'setsKO', 'setsFinal', 'gman', 'tman', 'mt', 'mtE', 'entry'].forEach(k => {
         const o = other.settings || {}, b0 = B.settings || {}; out.settings = out.settings || {};
         if (stable(o[k]) !== stable(b0[k]) && stable(out.settings[k]) === stable(b0[k])) out.settings[k] = o[k];
       });
@@ -988,6 +990,28 @@ let autoSwitched = false;
       if (pollTick >= every) { pollTick = 0; catchUp(); }
     }, 5000);
 
+
+    /* V50: Schnittstelle für die Ergebniseingabe mit PIN */
+    window.SDcloud = {
+      isAdmin: () => isAdmin,
+      tid: () => tid,
+      async pins() {
+        const { data, error } = await sb.from('turnier_pins').select('pid, name, pin').eq('tid', tid);
+        if (error) throw error;
+        return Array.isArray(data) ? data : [];
+      },
+      async savePins(rows) {
+        const { error } = await sb.from('turnier_pins').upsert(rows.map(r => ({ tid, pid: String(r.pid), name: r.name, pin: String(r.pin) })));
+        if (error) throw error;
+      },
+      async submit(o) {
+        if (!navigator.onLine) return { ok: false, msg: 'Keine Internetverbindung.' };
+        const { data, error } = await sb.rpc('sd_pin_ergebnis', { p_tid: tid, p_ri: o.ri, p_mi: o.mi, p_gi: o.gi, p_match: o.match, p_pin_a: String(o.pinA), p_pin_b: String(o.pinB) });
+        if (error) throw error;
+        if (data && data.ok) setTimeout(catchUp, 300);
+        return data || { ok: false };
+      }
+    };
     document.getElementById('sd-login-form').addEventListener('submit', e => { e.preventDefault(); document.getElementById('sd-go').click(); });
     const loginMsg = m => {
       const t = String(m || '');

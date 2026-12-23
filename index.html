@@ -930,6 +930,45 @@
   .sets .btn.pen { align-self:center; margin:0 0 0 2px; padding:6px 10px !important; font-size:1rem !important; line-height:1; min-width:0; width:auto; flex:none; }
   .mfoot.pfoot:has(> span:only-child:empty) { display:none; }
   svg.pad { width:1.1em; height:1.1em; vertical-align:-.18em; display:inline-block; }
+
+  /* V50: Ergebniseingabe durch Spieler mit PIN */
+  .flb { display:inline-block; margin-left:.4em; padding:0 .45em; border-radius:999px; font-size:.7em; font-weight:700; background:#eef2f7; color:#6b7280; vertical-align:.1em; white-space:nowrap; }
+  html.dark .flb { background:#26364f; color:#94a3b8; } #tv .flb { background:#1b3354; color:#93c5fd; font-size:.62em; }
+  .pinopt { margin-top:8px; display:flex; flex-direction:column; gap:6px; align-items:flex-start; } .pinopt.hidden { display:none; }
+  .pinbtn { display:none; }
+  body.viewer-mode .pinbtn { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; margin:8px 0 2px; min-height:44px; border:none; border-radius:10px; background:var(--blue); color:#fff; font:inherit; font-weight:800; font-size:.95rem; cursor:pointer; }
+  body.viewer-mode .tg .pinbtn { min-height:38px; font-size:.86rem; margin:6px 0; }
+  body.viewer-mode.sd-offline .pinbtn { opacity:.45; pointer-events:none; }
+  .pinbtn:focus-visible, #pinDlg button:focus-visible, #pinDlg input:focus-visible { outline:3px solid #0e9aa7; outline-offset:2px; }
+  #pinDlg, #pinList { position:fixed; inset:0; background:rgba(17,24,39,.55); display:none; align-items:flex-start; justify-content:center; z-index:120; padding:12px; overflow-y:auto; }
+  #pinDlg.show, #pinList.show { display:flex; }
+  .pbox { width:100%; max-width:420px; margin:auto 0; }
+  .pbox h3 { margin:0 0 6px; color:var(--blue); font-size:1.1rem; }
+  .pvs { font-weight:800; font-size:1rem; margin:0 0 10px; overflow-wrap:anywhere; }
+  .pvs small { display:block; font-weight:600; color:var(--grey); font-size:.78rem; }
+  .psets { display:flex; flex-direction:column; gap:6px; }
+  .psr { display:grid; grid-template-columns:4.2em minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:6px; }
+  .psr span { font-size:.8rem; color:var(--grey); font-weight:700; } .psr b { text-align:center; }
+  .psr input, .ppin input { width:100%; min-width:0; min-height:44px; box-sizing:border-box; text-align:center; font-size:1.15rem; font-weight:800; border:2px solid var(--border); border-radius:10px; background:transparent; color:inherit; }
+  .psr input:disabled { opacity:.35; }
+  .psr.bad input { border-color:var(--red); }
+  .pres { margin:12px 0 8px; padding:10px; border-radius:10px; background:var(--blue-l); text-align:center; font-weight:800; font-size:1.05rem; overflow-wrap:anywhere; }
+  .pres.err { background:#fdecea; color:#b3261e; font-size:.9rem; } html.dark .pres.err { background:#3b1717; color:#fca5a5; }
+  .ppin { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px; }
+  .ppin label { display:block; font-size:.78rem; font-weight:700; color:var(--grey); margin-bottom:3px; overflow-wrap:anywhere; }
+  .ppin input { -webkit-text-security:disc; letter-spacing:.3em; }
+  .pmsg { min-height:1.3em; margin:8px 0 0; font-weight:700; font-size:.88rem; }
+  .pmsg.err { color:var(--red); } .pmsg.ok { color:var(--green); }
+  .pbtns { display:flex; gap:8px; margin-top:10px; } .pbtns .btn { flex:1; margin:0; }
+  .pltab { width:100%; border-collapse:collapse; font-size:.92rem; margin:8px 0; }
+  .pltab td, .pltab th { padding:6px 4px; border-bottom:1px solid var(--border); text-align:left; overflow-wrap:anywhere; }
+  .pltab td.pn { font-family:ui-monospace,Consolas,monospace; font-weight:800; font-size:1.1rem; letter-spacing:.12em; text-align:right; white-space:nowrap; }
+  .pltab small { color:var(--grey); }
+  .pcards { display:grid; grid-template-columns:repeat(3,1fr); gap:3mm; }
+  .pcards .pc { border:1px dashed #9ca3af; border-radius:3mm; padding:4mm; text-align:center; break-inside:avoid; }
+  .pcards .pc .n { font-weight:800; font-size:12pt; } .pcards .pc .t { font-size:8pt; color:#6b7280; }
+  .pcards .pc .p { font-family:Consolas,monospace; font-size:22pt; font-weight:800; letter-spacing:.2em; margin:2mm 0; color:#0b5394; }
+  .pcards .pc .h { font-size:7pt; color:#6b7280; }
   /* V45 */
   .prev, .prev.a, .prev.b { color:var(--grey) !important; font-weight:600; }
   .mst { display:inline-block; font-size:.7rem; font-weight:700; border-radius:999px; padding:1px 8px; white-space:nowrap; background:#f3f4f6; color:var(--grey); }
@@ -1236,6 +1275,21 @@
         </div>
       </div>
       </div>
+      <div class="ogrp"><h3>Ergebniseingabe</h3>
+      <div class="optgrid">
+        <div id="wEntry" class="opt">
+          <label for="tEntry">Wer trägt die Ergebnisse ein?</label>
+          <select id="tEntry">
+            <option value="admin" selected>Nur Spielleiter</option>
+            <option value="pin">Spieler selbst (PIN beider Seiten)</option>
+          </select>
+          <div class="pinopt" id="pinOpt">
+            <button type="button" class="btn sec small" id="btnPins">🔑 PINs anzeigen &amp; drucken</button>
+            <div class="hint" id="pinHint" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+      </div>
     </div>
 
     <div class="scard" id="cardStart">
@@ -1437,6 +1491,22 @@
   </div>
 </div>
 
+<!-- ===== V50: Ergebnis mit PIN ===== -->
+<div id="pinDlg" role="dialog" aria-modal="true" aria-labelledby="pinTtl">
+  <div class="dlgbox pbox">
+    <h3 id="pinTtl">Ergebnis eintragen</h3>
+    <div id="pinBody"></div>
+  </div>
+</div>
+<div id="pinList" role="dialog" aria-modal="true" aria-labelledby="pinLTtl">
+  <div class="dlgbox pbox">
+    <h3 id="pinLTtl">🔑 Turnier-PINs</h3>
+    <p class="hint">Jeder Spieler bekommt seine PIN persönlich (Kärtchen ausdrucken und ausschneiden). Mit den PINs beider Seiten wird ein Ergebnis bestätigt.</p>
+    <div id="pinLBody"></div>
+    <div class="dlgbtns"><button type="button" class="btn sec" id="pinLClose">Schließen</button><button type="button" class="btn" id="pinLPrint">🖨 Kärtchen drucken</button></div>
+  </div>
+</div>
+
 <!-- ===== TASTENFELD ===== -->
 <nav class="bnav" aria-label="Hauptnavigation">
   <button type="button" data-view="dash" class="active"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="nl">Dashboard</span></button>
@@ -1504,11 +1574,12 @@ const Core = (() => {
   function computeStats(state) {
     const st = {}, swissBye = (state.settings.mode || 'swiss') === 'swiss';
     state.players.forEach((p, i) => {
-      st[p.id] = { id: p.id, name: p.name, ttr: p.ttr, seed: i, played: 0, wins: 0, losses: 0, byes: 0,
+      st[p.id] = { id: p.id, name: p.name, ttr: p.ttr, seed: i, played: 0, wins: 0, losses: 0, byes: 0, byesC: 0,
         setsW: 0, setsL: 0, ballsW: 0, ballsL: 0, gamesW: 0, gamesL: 0, draws: 0, opps: [], h2h: {} };
     });
-    state.rounds.forEach(round => round.forEach(m => {
-      if (m.b === null) { st[m.a].byes++; if (swissBye) { st[m.a].played++; st[m.a].wins++; } return; }     // Schweizer System (BTTV): Freilos = gewonnenes Spiel; sonst neutral
+    state.rounds.forEach(round => { const rDone = round.every(x => x.b === null || (x.result && x.locked)); round.forEach(m => {
+      // V50: Schweizer System (BTTV): Freilos = gewonnenes Spiel – aber erst, wenn die Runde fertig ist; sonst neutral
+      if (m.b === null) { st[m.a].byes++; if (swissBye && rDone) { st[m.a].byesC++; st[m.a].played++; st[m.a].wins++; } return; }
       if (!m.result || !m.locked) return;
       const A = st[m.a], B = st[m.b], r = m.result;
       A.played++; B.played++;
@@ -1522,11 +1593,11 @@ const Core = (() => {
       if (w > 0) { A.wins++; B.losses++; A.h2h[B.id] = 1; B.h2h[A.id] = -1; }
       else if (w < 0) { B.wins++; A.losses++; B.h2h[A.id] = 1; A.h2h[B.id] = -1; }
       else { A.draws++; B.draws++; A.h2h[B.id] = 0; B.h2h[A.id] = 0; }      // Unentschieden (Mannschaft 5:5)
-    }));
+    }); });
     const all = Object.values(st), two = +state.settings.tsize === 4;
     all.forEach(s => { s.points = two ? 2 * s.wins + s.draws : s.wins; s.pointsL = two ? 2 * s.losses + s.draws : s.losses; s.gameDiff = s.gamesW - s.gamesL; s.setDiff = s.setsW - s.setsL; s.ballDiff = s.ballsW - s.ballsL; });
     const minPts = all.length ? Math.min.apply(null, all.map(s => s.points)) : 0;   // Freilos zählt in der Buchholz mit der Siegzahl des Tabellenletzten
-    all.forEach(s => { s.bhz = s.opps.reduce((t, o) => t + st[o].points, 0) + (swissBye ? s.byes * minPts : 0); });
+    all.forEach(s => { s.bhz = s.opps.reduce((t, o) => t + st[o].points, 0) + (swissBye ? s.byesC * minPts : 0); });
     all.forEach(s => { s.fbhz = s.opps.reduce((t, o) => t + st[o].bhz, 0); });
     return st;
   }
@@ -2546,6 +2617,8 @@ const Core = (() => {
     $('tDraw').value = state.settings.draw || 'seed';
     $('tThird').value = state.settings.third === false ? '0' : '1';
     $('tTables').value = limitT() || '';
+    if (state.started && /Turnierstart/.test($('pinHint').textContent)) $('pinHint').textContent = '';
+    $('tEntry').value = pinOn() ? 'pin' : 'admin'; $('pinOpt').classList.toggle('hidden', !pinOn());
     $('tGroups').value = String(state.settings.groups || 2);
     $('tAdv').value = String(state.settings.adv || 2);
     $('tGdraw').value = state.settings.gdraw || 'snake';
@@ -2674,7 +2747,7 @@ const Core = (() => {
       setsKO: mode === 'group' ? parseInt($('tSetsKO').value, 10) : parseInt($('tSets').value, 10), setsFinal: (mode === 'swiss' || mode === 'rr') ? 0 : (parseInt($('tSetsFin').value, 10) || 0),
       tieMode: $('tTie').value, firstRound: $('tFirst').value, draw: $('tDraw').value, third: $('tThird').value === '1', tables: readTables(),
       groups: parseInt($('tGroups').value, 10), adv: parseInt($('tAdv').value, 10), gdraw: $('tGdraw').value, gman,
-      teams, tsize: mteam ? 4 : 2, msys: $('tMsys').value, mtE: state.settings.mtE, tdraw: $('tTdraw').value, tfmt: parseInt($('tTfmt').value, 10), tpair: $('tTpair').value, tman };
+      teams, tsize: mteam ? 4 : 2, msys: $('tMsys').value, mtE: state.settings.mtE, tdraw: $('tTdraw').value, tfmt: parseInt($('tTfmt').value, 10), tpair: $('tTpair').value, tman, entry: $('tEntry').value === 'pin' ? 'pin' : 'admin' };
     if (mode === 'group') {
       const G = state.settings.groups, ga = manMap || Core.groupAssign(state);
       state.players.forEach((p, i) => { p.group = ga[i]; });
@@ -2695,6 +2768,7 @@ const Core = (() => {
     state.started = true;
     assignTables();
     save(); renderSetup(); clearMsg($('listMsg')); showView('rounds');
+    if (pinOn()) pinSync(false);
   }
   $('btnStart').addEventListener('click', () => {
     const msg = $('setupMsg'); clearMsg(msg);
@@ -3286,9 +3360,10 @@ const Core = (() => {
       return { t: 'KO-Phase – aktueller Stand' + (np > 1 ? ' · Plätze ' + (pi * TV_FIX_MAX + 1) + '–' + (pi * TV_FIX_MAX + krp.length) : ''), dots: np > 1 ? [pi, np] : null, h: '<table class="tvr big"><thead><tr><th class="c">Pl.</th><th>Name</th><th>Status</th><th class="c">Siege</th><th class="c">Sätze</th></tr></thead><tbody>' +
         krp.map(x => '<tr' + (x.out === 'im Turnier' ? ' class="in"' : '') + '><td class="c">' + (x.rank ? x.rank + '.' : '–') + '</td><td>' + esc(x.name) + '</td><td>' + (x.out === 'im Turnier' ? '<span class="tvin">● im Turnier</span>' : esc(String(x.out || ''))) + '</td><td class="c">' + x.wins + '</td><td class="c">' + x.setsW + ':' + x.setsL + '</td></tr>').join('') + '</tbody></table>' };
     }
+    const swissFl = (state.settings.mode || 'swiss') === 'swiss' && !isRR();
     const rkAll = Core.ranking(state), rnp = Math.max(1, Math.ceil(rkAll.length / TV_FIX_MAX)), rpi = tvTick % rnp, rk = rkAll.slice(rpi * TV_FIX_MAX, (rpi + 1) * TV_FIX_MAX), mt = isMT(), fin = finishedNow();
-    return { t: (fin ? '🏆 Endstand' : 'Rangliste – aktueller Stand') + (rnp > 1 ? ' · Plätze ' + (rpi * TV_FIX_MAX + 1) + '–' + (rpi * TV_FIX_MAX + rk.length) : ''), dots: rnp > 1 ? [rpi, rnp] : null, h: '<table class="tvr big"><thead><tr><th class="c">Pl.</th><th>Name</th><th class="c">' + (mt ? 'Punkte' : 'Siege') + '</th><th class="c">' + (isTeam() ? 'Spiele' : 'Sätze') + '</th><th class="c">Diff</th></tr></thead><tbody>' +
-      rk.map(x => { const df = isTeam() ? x.gameDiff : x.setDiff; return '<tr class="' + (x.rank === 1 && fin ? 'r1' : '') + '"><td class="c"><span class="rk' + (x.rank <= 3 ? ' g' + x.rank : '') + '">' + x.rank + '</span></td><td>' + esc(x.name) + '</td><td class="c">' + (mt ? x.points + ':' + x.pointsL : x.wins) + '</td><td class="c">' + (isTeam() ? x.gamesW + ':' + x.gamesL : x.setsW + ':' + x.setsL) + '</td><td class="c ' + (df > 0 ? 'dp' : df < 0 ? 'dn' : '') + '">' + (df > 0 ? '+' : '') + (df || 0) + '</td></tr>'; }).join('') + '</tbody></table>' };
+    return { t: (fin ? '🏆 Endstand' : 'Rangliste – aktueller Stand') + (rnp > 1 ? ' · Plätze ' + (rpi * TV_FIX_MAX + 1) + '–' + (rpi * TV_FIX_MAX + rk.length) : ''), dots: rnp > 1 ? [rpi, rnp] : null, h: '<table class="tvr big"><thead><tr><th class="c">Pl.</th><th>Name</th><th class="c">Sp.</th><th class="c">' + (mt ? 'Punkte' : 'Siege') + '</th><th class="c">' + (isTeam() ? 'Spiele' : 'Sätze') + '</th><th class="c">Diff</th></tr></thead><tbody>' +
+      rk.map(x => { const df = isTeam() ? x.gameDiff : x.setDiff; return '<tr class="' + (x.rank === 1 && fin ? 'r1' : '') + '"><td class="c"><span class="rk' + (x.rank <= 3 ? ' g' + x.rank : '') + '">' + x.rank + '</span></td><td>' + esc(x.name) + (swissFl && x.byes ? '<span class="flb">Freilos</span>' : '') + '</td><td class="c">' + x.played + '</td><td class="c">' + (mt ? x.points + ':' + x.pointsL : x.wins) + '</td><td class="c">' + (isTeam() ? x.gamesW + ':' + x.gamesL : x.setsW + ':' + x.setsL) + '</td><td class="c ' + (df > 0 ? 'dp' : df < 0 ? 'dn' : '') + '">' + (df > 0 ? '+' : '') + (df || 0) + '</td></tr>'; }).join('') + '</tbody></table>' };
   }
   // V38: QR-Code aus cloud.js übernehmen (falls vorhanden), Live-Ticker
   let tvQr = '', tvQrTry = 0;
@@ -3555,7 +3630,7 @@ const Core = (() => {
       h += '<div class="tg" id="tg-' + gKey(ri, mi, gi) + '"><div class="tg-h"><span class="tg-k' + (g.x ? ' x' : g.k === 'D' ? ' d' : '') + '">' + esc(subLbl(g, ne)) + '</span>' +
         '<span class="pname' + (ga ? ' win' : '') + '">' + esc(memNames(m.a, g.a)) + '</span><span>–</span>' +
         '<span class="pname' + (gb ? ' win' : '') + '">' + esc(memNames(m.b, g.b)) + '</span>' +
-        '<span class="tg-r">' + (ev.sets.length ? ev.sa + ':' + ev.sb : '') + '</span>' + mPill(g) + '</div>' +
+        '<span class="tg-r">' + (ev.sets.length ? ev.sa + ':' + ev.sb : '') + '</span>' + mPill(g) + '</div>' + pinBtn(ri, mi, gi) +
         (g.locked ? setsInputs(g, ri, mi, gi, false).replace(/<\/div>\s*$/, '<button type="button" class="btn sec pen" data-act="edit" data-r="' + ri + '" data-m="' + mi + '" data-g="' + gi + '" title="Ergebnis ändern" aria-label="Ergebnis ändern">✏️</button>' + '</div>') : setsInputs(g, ri, mi, gi, false)) +
         '<div class="mfoot' + (g.locked ? ' pfoot' : '') + '"><span id="st-' + gKey(ri, mi, gi) + '">' + statusHtml(m, g) + '</span>' +
         (g.locked ? ''
@@ -3570,7 +3645,7 @@ const Core = (() => {
     if (m.sub && m.b !== null) return teamMatchHtml(ri, mi);
     if (m.b === null) {
       return '<div class="match locked"><div class="mhead"><span class="tisch">Freilos</span><span class="pname">' + labelOf(m.a) +
-        '</span><span class="bye">' + (isKO() ? 'kommt direkt in die nächste Runde' : (state.settings.mode || 'swiss') === 'swiss' ? 'spielfrei – zählt als gewonnenes Spiel' : 'spielfrei – wird neutral gewertet') + '</span></div></div>';
+        '</span><span class="bye">' + (isKO() ? 'kommt direkt in die nächste Runde' : (state.settings.mode || 'swiss') === 'swiss' ? 'spielfrei – zählt nach Rundenende als gewonnenes Spiel' : 'spielfrei – wird neutral gewertet') + '</span></div></div>';
     }
     const ev = Core.evalMatch(m.raw, stw(m));
     const decided = m.locked && m.result;
@@ -3582,7 +3657,7 @@ const Core = (() => {
       '<span class="pname' + (wa ? ' win' : '') + '">' + labelOf(m.a) + '</span><span>–</span>' +
       '<span class="pname' + (wb ? ' win' : '') + '">' + labelOf(m.b) + '</span>' +
       '<span class="mres">' + (ev.sets.length ? ev.sa + ':' + ev.sb : '') + '</span>' +
-      mPill(m) + '</div><div class="sets">';
+      mPill(m) + '</div>' + pinBtn(ri, mi, -1) + '<div class="sets">';
     m.raw.forEach((v, si) => {
       const q = Core.parseSet(v);
       if (q.score && (m.locked || si < lastEnabled || ev.decided)) { v = q.score[0] + ':' + q.score[1]; m.raw[si] = v; }
@@ -4216,9 +4291,10 @@ const Core = (() => {
       (tm ? '<th class="num' + X + '">Spiele</th><th class="num">Spieldiff.</th>' : '') + '<th class="num' + (tm ? X : '') + '">Sätze</th><th class="num">Satzdiff.</th>' +
       '<th class="num' + X + '">Bälle</th><th class="num' + X + '">Balldiff.</th></tr></thead><tbody>';
     const rk = Core.ranking(state), meId = (() => { if (meOff()) return null; const me = meGet(); return me ? me.id : null; })();
+    const swissFl = (state.settings.mode || 'swiss') === 'swiss' && !isRR() && !hasKO();
     rk.forEach(s => {
       const mine = meId != null && meId === s.id;
-      h += '<tr class="' + (s.rank === 1 && finished ? 'rank1' : '') + (mine ? ' rme' : '') + '"><td class="num"><span class="rbg' + (s.rank <= 3 && done ? ' g' + s.rank : '') + '">' + s.rank + '.</span></td><td>' + esc(s.name) + (mine ? '<span class="mestar"> ⭐</span>' : '') + '</td>' +
+      h += '<tr class="' + (s.rank === 1 && finished ? 'rank1' : '') + (mine ? ' rme' : '') + '"><td class="num"><span class="rbg' + (s.rank <= 3 && done ? ' g' + s.rank : '') + '">' + s.rank + '.</span></td><td>' + esc(s.name) + (swissFl && s.byes ? '<span class="flb">Freilos' + (s.byes > 1 ? ' ×' + s.byes : '') + '</span>' : '') + (mine ? '<span class="mestar"> ⭐</span>' : '') + '</td>' +
         (tt ? '<td class="num' + X + '">' + (s.ttr != null ? s.ttr : '') + '</td>' : '') +
         '<td class="num">' + s.played + '</td>' + (mt ? '<td class="num"><b>' + s.points + ':' + s.pointsL + '</b></td><td class="num">' + s.wins + '</td><td class="num' + X + '">' + s.draws + '</td>' : '<td class="num"><b>' + s.wins + '</b></td>') + '<td class="num">' + s.losses + '</td>' +
         (fl ? '<td class="num' + X + '">' + s.byes + '</td>' : '') + (nb ? '' : '<td class="num">' + s.bhz + '</td><td class="num' + X + '">' + s.fbhz + '</td>') +
@@ -4438,6 +4514,219 @@ const Core = (() => {
   $('btnPrintBracket').addEventListener('click', printBracket);
   $('btnReport').addEventListener('click', printReport);
 
+
+  /* ---------- V50: Ergebniseingabe durch Spieler mit PIN ---------- */
+  function pinOn() { return !!state && !!state.settings && state.settings.entry === 'pin'; }
+  function pinCloud() { return window.SDcloud || null; }
+  function pinBtn(ri, mi, gi) {
+    if (!pinOn() || !state.started) return '';
+    const m = state.rounds[ri][mi]; if (!m || m.a == null || m.b == null) return '';
+    const t = gi >= 0 ? m.sub[gi] : m; if (!t || t.locked) return '';
+    if (gi < 0 && m.sub) return '';
+    return '<button type="button" class="pinbtn" data-pr="' + ri + '" data-pm="' + mi + '" data-pg="' + gi + '">✍ Ergebnis eintragen</button>';
+  }
+  // Personen, die eine PIN bekommen (bei Teams/Mannschaften jedes Mitglied)
+  function pinPersons() {
+    const out = [];
+    state.players.forEach(p => {
+      if (p.members && p.members.length) p.members.forEach((x, k) => { if (x && x.name) out.push({ pid: p.id + '-' + k, name: x.name, team: p.name }); });
+      else out.push({ pid: String(p.id), name: p.name, team: '' });
+    });
+    return out;
+  }
+  function pinRand(used) {
+    const a = new Uint32Array(1);
+    for (let i = 0; i < 200; i++) { (window.crypto || window.msCrypto).getRandomValues(a); const v = String(1000 + a[0] % 9000); if (!used.has(v)) { used.add(v); return v; } }
+    return String(1000 + Math.floor(Math.random() * 9000));
+  }
+  let pinCache = null, pinBusy = null;
+  // fehlende PINs erzeugen und in der Cloud ablegen (nur Spielleiter)
+  function pinSync(force) {
+    const c = pinCloud();
+    if (!c || !c.isAdmin() || !state.started) return Promise.resolve(null);
+    if (pinBusy && !force) return pinBusy;
+    pinBusy = (async () => {
+      const rows = await c.pins();
+      const have = {}; rows.forEach(r => { have[r.pid] = r; });
+      const used = new Set(rows.map(r => r.pin)), add = [];
+      const list = pinPersons().map(p => {
+        const h = have[p.pid];
+        if (h && h.name === p.name) return Object.assign({}, p, { pin: h.pin });
+        const n = Object.assign({}, p, { pin: pinRand(used) }); add.push(n); return n;
+      });
+      if (add.length) await c.savePins(add.map(x => ({ pid: x.pid, name: x.name, pin: x.pin })));
+      pinCache = list;
+      return list;
+    })().finally(() => { setTimeout(() => { pinBusy = null; }, 0); });
+    return pinBusy;
+  }
+  $('tEntry').addEventListener('change', () => {
+    state.settings.entry = $('tEntry').value === 'pin' ? 'pin' : 'admin';
+    save(); $('pinOpt').classList.toggle('hidden', !pinOn());
+    renderRounds(true);
+    if (pinOn()) {
+      const c = pinCloud();
+      $('pinHint').textContent = !c ? 'Hinweis: Die PIN-Eingabe funktioniert nur mit Cloud-Verbindung und Spielleiter-Anmeldung.' : (state.started ? '' : 'Die PINs werden beim Turnierstart automatisch erzeugt.');
+      if (state.started) pinSync(true).catch(e => { $('pinHint').textContent = pinErr(e); });
+    }
+  });
+  function pinErr(e) {
+    const t = String((e && e.message) || e || '');
+    if (/turnier_pins|sd_pin_ergebnis|does not exist|schema cache|not find/i.test(t)) return '⚠ Die PIN-Funktion ist in der Datenbank noch nicht eingerichtet (SQL-Skript im Supabase-Dashboard ausführen).';
+    if (/fetch|network/i.test(t) || !navigator.onLine) return '⚠ Keine Internetverbindung.';
+    return '⚠ ' + t;
+  }
+  // PIN-Liste für den Spielleiter
+  $('btnPins').addEventListener('click', async () => {
+    const box = $('pinLBody');
+    if (!state.started) { box.innerHTML = '<p class="hint">Die PINs werden beim Turnierstart automatisch erzeugt.</p>'; $('pinList').classList.add('show'); return; }
+    const c = pinCloud();
+    if (!c || !c.isAdmin()) { box.innerHTML = '<p class="hint">Bitte zuerst als Spielleiter anmelden (Cloud-Verbindung nötig).</p>'; $('pinList').classList.add('show'); return; }
+    box.innerHTML = '<p class="hint">PINs werden geladen …</p>'; $('pinList').classList.add('show');
+    try {
+      const list = (await pinSync(true)) || [];
+      box.innerHTML = '<table class="pltab"><tbody>' + list.slice().sort((a, b) => a.name.localeCompare(b.name, 'de')).map(p => '<tr><td>' + esc(p.name) + (p.team ? ' <small>(' + esc(p.team) + ')</small>' : '') + '</td><td class="pn">' + esc(p.pin) + '</td></tr>').join('') + '</tbody></table>';
+    } catch (e) { box.innerHTML = '<p class="pmsg err">' + esc(pinErr(e)) + '</p>'; }
+  });
+  $('pinLClose').addEventListener('click', () => $('pinList').classList.remove('show'));
+  $('pinLPrint').addEventListener('click', () => {
+    if (!pinCache || !pinCache.length) return;
+    const cards = pinCache.slice().sort((a, b) => a.name.localeCompare(b.name, 'de')).map(p => '<div class="pc"><div class="n">' + esc(p.name) + '</div>' + (p.team ? '<div class="t">' + esc(p.team) + '</div>' : '') +
+      '<div class="p">' + esc(p.pin) + '</div><div class="h">Deine Turnier-PIN – nicht weitergeben.<br>Damit bestätigst du deine Ergebnisse.</div></div>').join('');
+    $('pinList').classList.remove('show');
+    printDoc('<div class="pd-sec pd-port">' + pdHead('Turnier-PINs – Kärtchen ausschneiden') + '<div class="pcards">' + cards + '</div></div>');
+  });
+  // Ergebnis als Spieler eintragen
+  let pinCtx = null;
+  function pinTarget(ri, mi, gi) { const m = state.rounds[ri] && state.rounds[ri][mi]; if (!m) return null; return gi >= 0 ? (m.sub || [])[gi] : m; }
+  function pinSide(id, idx) {
+    const p = playerOf(id); if (!p) return '?';
+    if (idx && p.members) return memNames(id, idx);
+    return p.name;
+  }
+  function pinOpen(ri, mi, gi) {
+    const m = state.rounds[ri][mi], t = pinTarget(ri, mi, gi);
+    if (!t || t.locked) return;
+    const sw = gi >= 0 ? Core.matchStw(t) : stw(m), n = t.raw.length;
+    const na = gi >= 0 ? pinSide(m.a, t.a) : nameOf(m.a), nb = gi >= 0 ? pinSide(m.b, t.b) : nameOf(m.b);
+    pinCtx = { ri, mi, gi, sw, n, na, nb, key: JSON.stringify([m.a, m.b, gi >= 0 ? [t.a, t.b] : null]) };
+    const team = !!playerOf(m.a) && !!playerOf(m.a).members;
+    const la = team ? 'PIN eines Spielers von ' + nameOf(m.a) : 'PIN ' + nameOf(m.a), lb = team ? 'PIN eines Spielers von ' + nameOf(m.b) : 'PIN ' + nameOf(m.b);
+    let h = '<div class="pvs">' + esc(na) + ' – ' + esc(nb) + (gi >= 0 && (na + nb) !== (nameOf(m.a) + nameOf(m.b)) ? '<small>' + esc(nameOf(m.a)) + ' – ' + esc(nameOf(m.b)) + '</small>' : '') + '</div><div class="psets">';
+    for (let i = 0; i < n; i++) h += '<div class="psr" data-i="' + i + '"><span>Satz ' + (i + 1) + '</span><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" aria-label="Satz ' + (i + 1) + ' Punkte ' + esc(na) + '" data-s="a"><b>:</b><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" aria-label="Satz ' + (i + 1) + ' Punkte ' + esc(nb) + '" data-s="b"></div>';
+    h += '</div><div class="pres" id="pinRes" aria-live="polite"></div>' +
+      '<div class="ppin"><div><label for="pinA">' + esc(la) + '</label><input id="pinA" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></div>' +
+      '<div><label for="pinB">' + esc(lb) + '</label><input id="pinB" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></div></div>' +
+      '<div class="pmsg" id="pinMsg" role="status"></div>' +
+      '<div class="pbtns"><button type="button" class="btn sec" id="pinNo">Abbrechen</button><button type="button" class="btn" id="pinGo" disabled>✓ Bestätigen &amp; speichern</button></div>';
+    $('pinBody').innerHTML = h;
+    $('pinDlg').classList.add('show');
+    pinEval();
+    const f = $('pinBody').querySelector('.psr input'); if (f) setTimeout(() => f.focus(), 60);
+  }
+  function pinClose() { $('pinDlg').classList.remove('show'); $('pinBody').innerHTML = ''; pinCtx = null; }
+  // Sätze auswerten, nach Entscheidung weitere Sätze sperren
+  function pinEval() {
+    if (!pinCtx) return null;
+    const rows = Array.from($('pinBody').querySelectorAll('.psr')), raw = [];
+    let decided = false, err = '', sa = 0, sb = 0;
+    rows.forEach((r, i) => {
+      const [ia, ib] = r.querySelectorAll('input');
+      ia.disabled = ib.disabled = decided;
+      if (decided) { ia.value = ib.value = ''; raw.push(''); r.classList.remove('bad'); return; }
+      const a = ia.value.trim(), b = ib.value.trim();
+      r.classList.remove('bad');
+      if (a === '' && b === '') { raw.push(''); return; }
+      if (a === '' || b === '') { raw.push(''); if (!err) err = 'Satz ' + (i + 1) + ': bitte beide Punktzahlen eingeben'; return; }
+      const v = (+a) + ':' + (+b), p = Core.parseSet(v);
+      if (p.error) { r.classList.add('bad'); raw.push(''); if (!err) err = 'Satz ' + (i + 1) + ': ' + p.error; return; }
+      raw.push(v); if (p.score[0] > p.score[1]) sa++; else sb++;
+      if (sa === pinCtx.sw || sb === pinCtx.sw) decided = true;
+    });
+    // Lücken (leere Sätze vor gefüllten) sind nicht erlaubt
+    const firstEmpty = raw.indexOf(''), lastFull = raw.reduce((t, v, i) => v ? i : t, -1);
+    if (!err && firstEmpty >= 0 && firstEmpty < lastFull) err = 'Satz ' + (firstEmpty + 1) + ' fehlt';
+    const res = $('pinRes'), go = $('pinGo');
+    const ok = decided && !err;
+    res.className = 'pres' + (err ? ' err' : '');
+    res.innerHTML = err ? esc(err) : (sa + sb ? esc(pinCtx.na) + ' <span style="white-space:nowrap">' + sa + ' : ' + sb + '</span> ' + esc(pinCtx.nb) + (decided ? '' : '<br><small style="font-weight:600">noch nicht entschieden (' + pinCtx.sw + ' Gewinnsätze)</small>') : '<small style="font-weight:600">Satzergebnisse eintragen</small>');
+    const pa = ($('pinA') || {}).value || '', pb = ($('pinB') || {}).value || '';
+    go.disabled = !(ok && /^\d{4}$/.test(pa) && /^\d{4}$/.test(pb));
+    return ok ? raw : null;
+  }
+  // neue Partie wie beim Speichern durch den Spielleiter aufbauen (ohne Folgeaktionen – die erledigt das Spielleiter-Gerät)
+  function pinBuild(ri, mi, gi, raws) {
+    const m = JSON.parse(JSON.stringify(state.rounds[ri][mi]));
+    const t = gi >= 0 ? m.sub[gi] : m, sw = gi >= 0 ? Core.matchStw(t) : stw(m);
+    const raw = t.raw.map((x, i) => raws[i] || '');
+    const ev = Core.evalMatch(raw, sw);
+    if (!ev.decided || ev.error) return null;
+    for (let i = ev.sets.length; i < raw.length; i++) raw[i] = '';
+    t.raw = raw; t.result = { sa: ev.sa, sb: ev.sb, sets: ev.sets }; t.locked = true;
+    if (gi < 0) { m.played = true; m.hold = false; m.tEnd = Date.now(); return m; }
+    const base = m.sub.filter(x => !x.x);
+    if (base.every(x => x.locked && x.result)) {
+      const ko = hasKO(), xi = m.sub.findIndex(x => x.x);
+      if (ko) {
+        const r0 = Core.teamResult({ sub: base }, true);
+        if (!r0.w && xi < 0) { m.sub.push(Core.teamDecider(Core.matchStw(t))); m.locked = false; m.result = null; return m; }
+        if (r0.w && xi >= 0) m.sub.splice(xi, 1);
+      }
+      const r = Core.teamResult(m, ko);
+      if (r.w || !ko) { m.result = r; m.locked = true; m.played = true; m.hold = false; m.tEnd = Date.now(); }
+    }
+    return m;
+  }
+  $('pinDlg').addEventListener('input', e => {
+    const t = e.target; if (!t || t.tagName !== 'INPUT') return;
+    t.value = t.value.replace(/\D/g, '');
+    pinEval();
+    // nach 2 Ziffern bzw. 11 automatisch weiter
+    if (t.closest('.psr') && t.value.length >= 2) {
+      const all = Array.from($('pinBody').querySelectorAll('.psr input:not(:disabled)'));
+      const i = all.indexOf(t); if (i >= 0 && all[i + 1]) all[i + 1].focus(); else if ($('pinA') && !$('pinA').value) $('pinA').focus();
+    }
+    if (t.id === 'pinA' && t.value.length === 4) $('pinB').focus();
+  });
+  $('pinDlg').addEventListener('click', async e => {
+    if (e.target === $('pinDlg') || e.target.closest('#pinNo')) { pinClose(); return; }
+    if (!e.target.closest('#pinGo') || !pinCtx) return;
+    const raws = pinEval(), msg = $('pinMsg'), go = $('pinGo');
+    if (!raws) return;
+    const c = pinCloud();
+    if (!c) { msg.className = 'pmsg err'; msg.textContent = 'Keine Cloud-Verbindung – bitte Seite neu laden.'; return; }
+    const cur = state.rounds[pinCtx.ri] && state.rounds[pinCtx.ri][pinCtx.mi], t = pinTarget(pinCtx.ri, pinCtx.mi, pinCtx.gi);
+    if (!cur || !t || t.locked || JSON.stringify([cur.a, cur.b, pinCtx.gi >= 0 ? [t.a, t.b] : null]) !== pinCtx.key) { msg.className = 'pmsg err'; msg.textContent = 'Das Spiel wurde inzwischen geändert oder schon gespeichert.'; return; }
+    const nm = pinBuild(pinCtx.ri, pinCtx.mi, pinCtx.gi, raws);
+    if (!nm) return;
+    go.disabled = true; msg.className = 'pmsg'; msg.textContent = 'Wird geprüft …';
+    let r;
+    try { r = await c.submit({ ri: pinCtx.ri, mi: pinCtx.mi, gi: pinCtx.gi, match: nm, pinA: $('pinA').value, pinB: $('pinB').value }); }
+    catch (err) { r = { ok: false, msg: pinErr(err) }; }
+    if (!pinCtx) return;
+    if (r && r.ok) {
+      msg.className = 'pmsg ok'; msg.textContent = '✓ Ergebnis bestätigt und gespeichert.';
+      setTimeout(pinClose, 1400); return;
+    }
+    const code = r && r.err;
+    msg.className = 'pmsg err';
+    msg.textContent = code === 'pin' ? 'Mindestens eine PIN ist falsch.' + (r.rest > 0 ? ' Noch ' + r.rest + (r.rest === 1 ? ' Versuch.' : ' Versuche.') : '')
+      : code === 'gesperrt' ? 'Zu viele Fehlversuche – bitte in ' + Math.max(1, Math.ceil((r.sek || 60) / 60)) + ' Min. erneut versuchen oder den Spielleiter fragen.'
+      : code === 'aus' ? 'Die Eingabe durch Spieler ist ausgeschaltet.'
+      : code === 'fertig' ? 'Dieses Spiel ist bereits gespeichert.'
+      : code === 'geaendert' ? 'Das Spiel wurde inzwischen geändert – bitte Fenster schließen und neu öffnen.'
+      : (r && r.msg) ? r.msg : 'Speichern nicht möglich.';
+    if (code === 'pin') { $('pinA').value = ''; $('pinB').value = ''; $('pinA').focus(); }
+    pinEval();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('pinDlg').classList.contains('show')) pinClose(); if (e.key === 'Escape' && $('pinList').classList.contains('show')) $('pinList').classList.remove('show'); });
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.pinbtn'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    pinOpen(+b.dataset.pr, +b.dataset.pm, +b.dataset.pg);
+  }, true);
+  // Spielleiter: PINs für neue Teilnehmer nachziehen
+  setInterval(() => { if (pinOn() && state.started && pinCloud() && pinCloud().isAdmin() && !document.body.classList.contains('viewer-mode')) pinSync(false).catch(() => {}); }, 60000);
   /* ---------- Schnittstelle für cloud.js: neu zeichnen ohne Seiten-Reload ---------- */
   window.SpinDay = {
     refresh() {
